@@ -16,6 +16,7 @@ import com.faldo.hsk_quest.data.model.WeeklyLeaderboardResponse
 import com.faldo.hsk_quest.databinding.FragmentLeaderboardBinding
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.readableError
+import com.faldo.hsk_quest.util.showHqToast
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
@@ -75,12 +76,18 @@ class LeaderboardFragment : Fragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.state.collect(::renderState) }
                 launch { viewModel.secondsRemaining.collect(::renderCountdown) }
+                launch {
+                    viewModel.feedbackMessage.collect { msg ->
+                        showHqToast(readableError(msg))
+                    }
+                }
             }
         }
+    }
 
-        if (savedInstanceState == null) {
-            viewModel.loadLeaderboard(null)
-        }
+    override fun onResume() {
+        super.onResume()
+        viewModel.loadLeaderboard(viewModel.selectedLeague.value)
     }
 
     private fun renderState(state: LeaderboardViewModel.UiState) {
@@ -90,16 +97,19 @@ class LeaderboardFragment : Fragment() {
                 binding.rvLeaderboard.visibility = View.GONE
                 binding.layoutLeaderboardEmpty.visibility = View.GONE
                 binding.layoutLeaderboardError.visibility = View.GONE
+                binding.tvResetCountdown.visibility = View.GONE
             }
             is LeaderboardViewModel.UiState.Loaded -> {
                 binding.pbLeaderboardLoading.visibility = View.GONE
                 binding.layoutLeaderboardError.visibility = View.GONE
+                binding.tvResetCountdown.visibility = View.VISIBLE
                 bindLeaderboard(state.data)
             }
             is LeaderboardViewModel.UiState.Error -> {
                 binding.pbLeaderboardLoading.visibility = View.GONE
                 binding.rvLeaderboard.visibility = View.GONE
                 binding.layoutLeaderboardEmpty.visibility = View.GONE
+                binding.tvResetCountdown.visibility = View.GONE
                 binding.layoutLeaderboardError.visibility = View.VISIBLE
                 binding.tvLeaderboardErrorMsg.text = readableError(state.message)
             }
@@ -120,9 +130,9 @@ class LeaderboardFragment : Fragment() {
             suppressChipCallback = false
         }
 
-        // Bind player's own league banner
-        val (badgeEmoji, leagueLabel, colorRes) = formatLeagueVisuals(data.myLeague)
-        binding.tvMyLeagueTitle.text = "$badgeEmoji $leagueLabel"
+        // Bind player's own league banner (drawable emblem already depicts the tier)
+        val (_, leagueLabel, colorRes) = formatLeagueVisuals(data.myLeague)
+        binding.tvMyLeagueTitle.text = leagueLabel
         binding.tvMyLeagueTitle.setTextColor(ContextCompat.getColor(requireContext(), colorRes))
         val emblemRes = when (data.myLeague.lowercase()) {
             "radiant" -> R.drawable.ic_league_radiant

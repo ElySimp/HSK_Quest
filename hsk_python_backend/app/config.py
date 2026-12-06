@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     # --- AI ---
     GEMINI_API_KEY: str = ""
 
+    # --- Admin ---
+    ADMIN_API_KEY: str = "maocat-admin-dev"
+    DEV_MODE_PASSCODE: str = "admin"
+
     @property
     def ca_cert_path(self) -> Path:
         """Path to the Aiven CA certificate."""

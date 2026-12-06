@@ -3,12 +3,16 @@ package com.faldo.hsk_quest.ui.gacha
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.graphics.Typeface
 import android.os.Bundle
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -21,6 +25,7 @@ import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.data.model.GachaMultiPullResponse
 import com.faldo.hsk_quest.data.model.GachaPullResponse
 import com.faldo.hsk_quest.data.model.GachaRatesResponse
+import com.faldo.hsk_quest.databinding.DialogGachaRatesBinding
 import com.faldo.hsk_quest.databinding.DialogMultiSummonRevealBinding
 import com.faldo.hsk_quest.databinding.DialogSummonRevealBinding
 import com.faldo.hsk_quest.databinding.FragmentGachaBinding
@@ -57,6 +62,8 @@ class GachaFragment : Fragment() {
     private var activePreviewPetType: String? = null
     private var activeRevealAnimator: SpriteAnimator? = null
     private var ritualPulseAnimator: AnimatorSet? = null
+    private var confirmPullDialog: androidx.appcompat.app.AlertDialog? = null
+    private var ratesDialog: androidx.appcompat.app.AlertDialog? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -72,8 +79,9 @@ class GachaFragment : Fragment() {
 
         binding.btnPrevFeatured.setOnClickListener { viewModel.prevFeatured() }
         binding.btnNextFeatured.setOnClickListener { viewModel.nextFeatured() }
-        binding.btnPullSingle.setOnClickListener { viewModel.pullSingle() }
-        binding.btnPullTen.setOnClickListener { viewModel.pullTen() }
+        binding.btnPullSingle.setOnClickListener { confirmPull(count = 1) }
+        binding.btnPullTen.setOnClickListener { confirmPull(count = 10) }
+        binding.btnGachaRates.setOnClickListener { showRatesDialog(viewModel.rates.value) }
 
         binding.btnGoPetSanctuary.setOnClickListener {
             val navOptions = androidx.navigation.NavOptions.Builder()
@@ -91,13 +99,12 @@ class GachaFragment : Fragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     viewModel.diamonds.collect { balance ->
-                        binding.tvGachaDiamonds.text = "💎 $balance"
+                        binding.tvGachaDiamonds.text = "💎 %,d".format(balance)
                     }
                 }
 
                 launch {
                     viewModel.rates.collect { rates ->
-                        renderRatesCard(rates)
                         if (!viewModel.isLoading.value) {
                             renderPullButtonsIdle(rates)
                         }
@@ -128,6 +135,7 @@ class GachaFragment : Fragment() {
                         binding.btnPullSingle.isEnabled = !loading
                         binding.btnPullTen.isEnabled = !loading
                         if (loading) {
+                            binding.layoutFeaturedDots.visibility = View.GONE
                             binding.layoutSummonRitual.visibility = View.VISIBLE
                             binding.btnPullSingle.text = "✨ Summoning..."
                             binding.btnPullTen.text = "✨ Summoning..."
@@ -135,6 +143,7 @@ class GachaFragment : Fragment() {
                         } else {
                             stopRitualPulseAnimation()
                             binding.layoutSummonRitual.visibility = View.GONE
+                            binding.layoutFeaturedDots.visibility = View.VISIBLE
                             renderPullButtonsIdle(viewModel.rates.value)
                         }
                     }
@@ -159,8 +168,36 @@ class GachaFragment : Fragment() {
                 }
             }
         }
+    }
 
+    override fun onResume() {
+        super.onResume()
         viewModel.loadBalance()
+    }
+
+    private fun confirmPull(count: Int) {
+        if (viewModel.isLoading.value) return
+        val rates = viewModel.rates.value
+        val cost = if (count == 10) rates.costTen else rates.costSingle
+        val balance = viewModel.diamonds.value
+        if (balance < cost) {
+            if (count == 10) viewModel.pullTen() else viewModel.pullSingle()
+            return
+        }
+        confirmPullDialog?.dismiss()
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(if (count == 10) "Confirm 10x Summon" else "Confirm 1x Summon")
+            .setMessage("Spend $cost 💎 Gems to summon ${if (count == 10) "10 Spirits" else "1 Spirit"}?\n\nCurrent Balance: %,d 💎".format(balance))
+            .setPositiveButton("Summon ($cost 💎)") { _, _ ->
+                if (count == 10) viewModel.pullTen() else viewModel.pullSingle()
+            }
+            .setNegativeButton("Cancel", null)
+            .create()
+        dialog.setOnDismissListener {
+            if (confirmPullDialog === dialog) confirmPullDialog = null
+        }
+        confirmPullDialog = dialog
+        dialog.show()
     }
 
     private fun renderPullButtonsIdle(rates: GachaRatesResponse) {
@@ -223,40 +260,161 @@ class GachaFragment : Fragment() {
         val density = resources.displayMetrics.density
         for (i in 0 until totalCount) {
             val isSelected = i == selectedIndex
-            val dot = View(requireContext()).apply {
-                val widthDp = if (isSelected) 18 else 7
+            val wrapper = android.widget.FrameLayout(requireContext()).apply {
                 layoutParams = LinearLayout.LayoutParams(
-                    (widthDp * density).toInt(),
-                    (7 * density).toInt(),
+                    (24 * density).toInt(),
+                    (24 * density).toInt(),
                 ).apply {
-                    marginEnd = if (i < totalCount - 1) (6 * density).toInt() else 0
+                    marginEnd = if (i < totalCount - 1) (2 * density).toInt() else 0
                 }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { viewModel.selectFeatured(i) }
+            }
+            val dot = View(requireContext()).apply {
+                val widthDp = if (isSelected) 18 else 8
+                layoutParams = android.widget.FrameLayout.LayoutParams(
+                    (widthDp * density).toInt(),
+                    (8 * density).toInt(),
+                    android.view.Gravity.CENTER,
+                )
                 setBackgroundResource(
                     if (isSelected) R.drawable.bg_card_gold_border else R.drawable.bg_stat_box
                 )
-                alpha = if (isSelected) 1.0f else 0.5f
-                setOnClickListener { viewModel.selectFeatured(i) }
+                alpha = if (isSelected) 1.0f else 0.55f
             }
-            container.addView(dot)
+            wrapper.addView(dot)
+            container.addView(wrapper)
         }
     }
 
-    private fun renderRatesCard(rates: GachaRatesResponse) {
-        binding.tvActivePoolBadge.text = "Active Pool ${formatPercent(rates.activeTotalRate)}"
-        binding.tvRateCommon.text = "🟢 Common\n${formatPercent(rates.commonRate)}"
-        binding.tvRateRare.text = "🔵 Rare\n${formatPercent(rates.rareRate)}"
-        binding.tvRateEpic.text = "🟣 Epic\n${formatPercent(rates.epicRate)}"
-        binding.tvRateLegendary.text = "🟡 Legendary\n${formatPercent(rates.legendaryRate)}"
-        binding.tvRateSecret.text = "🔮 Secret · Soon\n${formatPercent(rates.secretRate)}"
+    private fun showRatesDialog(rates: GachaRatesResponse) {
+        ratesDialog?.dismiss()
+        val ctx = requireContext()
+        val dialogBinding = DialogGachaRatesBinding.inflate(layoutInflater)
+        val density = resources.displayMetrics.density
+        fun dp(v: Int): Int = (v * density).toInt()
 
-        binding.tvRatesDetail.text = buildString {
-            append("🔮 Secret (${formatPercent(rates.secretRate)}): ??? (Coming Soon)\n")
-            append("🟡 Legendary (${formatPercent(rates.legendaryRate)}): Azure Dragon, Sacred Qilin, Vermilion Bird\n")
-            append("🟣 Epic (${formatPercent(rates.epicRate)}): Immortal Fire Crane, Nine-Tail Sky Fox, Winged Qiongqi\n")
-            append("🔵 Rare (${formatPercent(rates.rareRate)}): Guardian Fu Dog, Celestial Sika Deer, White Thunder Tiger, Black Tortoise Xuanwu\n")
-            append("🟢 Common (${formatPercent(rates.commonRate)}): Wood Rat, Stone Rabbit, Bamboo Panda, Golden Koi, Cloud Fox Kit, Money Toad\n")
-            append("🔄 Duplicate Bonus: +15 ❤️ Affection & +40 🪙 Coins (Active Odds: ${formatPercent(rates.activeTotalRate)})")
+        fun addRateRow(
+            label: String,
+            pctText: String?,
+            colorRes: Int,
+            isHeader: Boolean,
+        ) {
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply {
+                    topMargin = if (isHeader) dp(12) else dp(4)
+                }
+                if (!isHeader) {
+                    setPadding(dp(20), 0, 0, 0)
+                }
+            }
+
+            val tvLabel = TextView(ctx).apply {
+                text = label
+                setTextColor(ContextCompat.getColor(ctx, colorRes))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isHeader) 13.5f else 12f)
+                typeface = if (isHeader) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                if (pctText == null && !isHeader) {
+                    setTypeface(typeface, Typeface.ITALIC)
+                }
+            }
+            row.addView(tvLabel)
+
+            if (pctText != null) {
+                val leader = View(ctx).apply {
+                    setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+                    setBackgroundResource(R.drawable.bg_dotted_leader)
+                    layoutParams = LinearLayout.LayoutParams(0, dp(2), 1f).apply {
+                        marginStart = dp(6)
+                        marginEnd = dp(6)
+                    }
+                }
+                row.addView(leader)
+
+                val tvVal = TextView(ctx).apply {
+                    text = pctText
+                    setTextColor(ContextCompat.getColor(ctx, colorRes))
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isHeader) 13.5f else 12f)
+                    typeface = Typeface.DEFAULT_BOLD
+                }
+                row.addView(tvVal)
+            }
+
+            dialogBinding.llRatesRows.addView(row)
         }
+
+        // Secret Tier
+        addRateRow("🔮 Secret", formatPercent(rates.secretRate), R.color.hq_crimson, isHeader = true)
+        addRateRow("Coming soon", null, R.color.hq_text_muted, isHeader = false)
+
+        // Legendary Tier
+        val legList = listOf(
+            "Azure Dragon (青龙)",
+            "Sacred Qilin (麒麟)",
+            "Vermilion Bird (朱雀)",
+        )
+        addRateRow("🟡 Legendary", formatPercent(rates.legendaryRate), R.color.hq_gold, isHeader = true)
+        val legPer = formatSpeciesPercent(rates.legendaryRate, legList.size)
+        legList.forEach { addRateRow(it, legPer, R.color.hq_text_secondary, isHeader = false) }
+
+        // Epic Tier
+        val epicList = listOf(
+            "Immortal Fire Crane (火鹤)",
+            "Nine-Tail Sky Fox (九尾天狐)",
+            "Winged Qiongqi (墨穷奇)",
+        )
+        addRateRow("🟣 Epic", formatPercent(rates.epicRate), R.color.hq_violet, isHeader = true)
+        val epicPer = formatSpeciesPercent(rates.epicRate, epicList.size)
+        epicList.forEach { addRateRow(it, epicPer, R.color.hq_text_secondary, isHeader = false) }
+
+        // Rare Tier
+        val rareList = listOf(
+            "Guardian Fu Dog (福狮)",
+            "Celestial Sika Deer (梅花鹿)",
+            "White Thunder Tiger (雷虎)",
+            "Black Tortoise Xuanwu (玄武)",
+        )
+        addRateRow("🔵 Rare", formatPercent(rates.rareRate), R.color.hq_sky, isHeader = true)
+        val rarePer = formatSpeciesPercent(rates.rareRate, rareList.size)
+        rareList.forEach { addRateRow(it, rarePer, R.color.hq_text_secondary, isHeader = false) }
+
+        // Common Tier
+        val commonList = listOf(
+            "Wood Rat (木鼠)",
+            "Stone Rabbit (石兔)",
+            "Bamboo Panda (竹熊)",
+            "Golden Koi (锦鲤)",
+            "Cloud Fox Kit (云狐)",
+            "Money Toad (金蟾)",
+        )
+        addRateRow("🟢 Common", formatPercent(rates.commonRate), R.color.hq_jade, isHeader = true)
+        val commonPer = formatSpeciesPercent(rates.commonRate, commonList.size)
+        commonList.forEach { addRateRow(it, commonPer, R.color.hq_text_secondary, isHeader = false) }
+
+        dialogBinding.tvRatesDuplicateNote.text =
+            "🔄 Duplicate Bonus: +15 ❤️ Affection & +40 🪙 Coins (Active Pool: ${formatPercent(rates.activeTotalRate)})"
+
+        val dialog = MaterialAlertDialogBuilder(ctx)
+            .setView(dialogBinding.root)
+            .setCancelable(true)
+            .create()
+        dialogBinding.btnCloseRates.setOnClickListener { dialog.dismiss() }
+        dialog.setOnDismissListener {
+            if (ratesDialog === dialog) ratesDialog = null
+        }
+        ratesDialog = dialog
+        dialog.show()
+    }
+
+    private fun formatSpeciesPercent(tierRate: Float, poolSize: Int): String {
+        val perSpeciesPct = (tierRate / poolSize.coerceAtLeast(1)) * 100f
+        return String.format(Locale.US, "%.2f%%", perSpeciesPct)
     }
 
     private fun formatPercent(rate: Float): String {
@@ -306,6 +464,13 @@ class GachaFragment : Fragment() {
         binding.ivAltarPreview.scaleX = 1.0f
         binding.ivAltarPreview.scaleY = 1.0f
         binding.ivAltarPreview.rotation = 0f
+        binding.viewAltarAura.scaleX = 1.0f
+        binding.viewAltarAura.scaleY = 1.0f
+        binding.viewAltarAura.alpha = 1.0f
+
+        if (appContainer.engineSettingsManager.reducedMotionEnabled.value) {
+            return
+        }
 
         val idleScaleX = ObjectAnimator.ofFloat(binding.viewAltarAura, View.SCALE_X, 0.96f, 1.05f).apply {
             duration = 1600L
@@ -520,11 +685,11 @@ class GachaFragment : Fragment() {
 
     private fun formatRarityLabel(rarity: String): String {
         return when (rarity.lowercase()) {
-            "secret" -> "SECRET 🔮"
-            "legendary" -> "LEGENDARY 🟡"
-            "epic" -> "EPIC 🟣"
-            "rare" -> "RARE 🔵"
-            else -> "COMMON 🟢"
+            "secret" -> "🔮 SECRET"
+            "legendary" -> "🟡 LEGENDARY"
+            "epic" -> "🟣 EPIC"
+            "rare" -> "🔵 RARE"
+            else -> "🟢 COMMON"
         }
     }
 
@@ -541,6 +706,10 @@ class GachaFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        confirmPullDialog?.dismiss()
+        confirmPullDialog = null
+        ratesDialog?.dismiss()
+        ratesDialog = null
         ritualPulseAnimator?.cancel()
         ritualPulseAnimator = null
         bannerAnimator?.stop()

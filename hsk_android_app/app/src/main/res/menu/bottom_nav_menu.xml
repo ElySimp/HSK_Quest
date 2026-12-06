@@ -11,7 +11,7 @@
     <item
         android:id="@+id/questFragment"
         android:icon="@drawable/ic_nav_quest"
-        android:title="Quest" />
+        android:title="Quests" />
     <item
         android:id="@+id/petFragment"
         android:icon="@drawable/ic_nav_sanctuary"

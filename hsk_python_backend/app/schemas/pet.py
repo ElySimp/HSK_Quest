@@ -26,19 +26,32 @@ class PetListResponse(BaseModel):
     active_pet: Optional[PetResponse] = None
 
 
-class RpsRequest(BaseModel):
-    choice: str = Field(..., description="rock, paper, or scissors")
+class TreasureDivePickRequest(BaseModel):
+    game_token: str
+    chest_index: int = Field(..., ge=0, le=2, description="Chest index 0, 1, or 2")
 
 
-class RpsResponse(BaseModel):
-    player_choice: str
-    pet_choice: str
-    outcome: str  # "win", "tie", "lose"
-    affection_gained: float
-    current_affection: float
-    coins_dropped: int
-    remaining_coins: Optional[int] = None
-    message: str
+class TreasureDiveCashoutRequest(BaseModel):
+    game_token: str
+
+
+class TreasureDiveStateResponse(BaseModel):
+    game_token: Optional[str] = None
+    status: str  # "playing", "cashed_out", "trapped", "jackpot"
+    floor: int
+    max_floors: int = 4
+    stake_coins: int = 10
+    current_payout_coins: int = 0
+    current_affection_reward: float = 0.0
+    next_payout_coins: int = 0
+    next_affection_reward: float = 0.0
+    revealed_trap_index: Optional[int] = None
+    picked_chest_index: Optional[int] = None
+    coins_delta: int = 0
+    remaining_coins: int = 0
+    affection_delta: float = 0.0
+    current_affection: float = 0.0
+    message: str = ""
 
 
 class BlackjackActionRequest(BaseModel):
@@ -73,16 +86,15 @@ class FeedPetResponse(BaseModel):
     message: str
 
 
-class RpsSettleRequest(BaseModel):
-    round_id: str = Field(..., min_length=6, max_length=64)
-    player_choice: str = Field(..., pattern=r"^(rock|paper|scissors)$")
-    pet_choice: str = Field(..., pattern=r"^(rock|paper|scissors)$")
-    outcome: str = Field(..., pattern=r"^(win|tie|lose)$")
-    coins_dropped: int = Field(default=0, ge=0, le=5)
-
-
 class BlackjackSettleRequest(BaseModel):
     round_id: str = Field(..., min_length=6, max_length=64)
     player_cards: list[str] = Field(..., min_length=2, max_length=11)
     dealer_cards: list[str] = Field(..., min_length=2, max_length=11)
     outcome: str = Field(..., pattern=r"^(player_win|pet_win|push|player_bust)$")
+
+
+class TreasureDiveSettleRequest(BaseModel):
+    round_id: str = Field(..., min_length=6, max_length=64)
+    trap_indices: list[int] = Field(..., min_length=4, max_length=4)
+    picked_chests: list[int] = Field(..., min_length=1, max_length=4)
+    outcome: str = Field(..., pattern=r"^(cashed_out|jackpot|trapped)$")

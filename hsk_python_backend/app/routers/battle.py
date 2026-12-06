@@ -3,17 +3,17 @@ Battle router — /api/battle endpoints for submitting battle results.
 Handles anti-cheat plausibility, sub-stage monster scaling, persistent HP,
 defeat penalties (Coins + Pet Affection), league promotion, and adaptive weakness logging.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import math
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.models.player import PlayerStats
 from app.models.pet import Pet
-from app.models.battle import BattleHistory, WeaknessLog, UserVocabMastery
+from app.models.battle import BattleHistory, QuestionAttemptLog, WeaknessLog, UserVocabMastery
 from app.schemas.battle import BattleResultRequest, BattleResultResponse
 from app.services.combat import (
     xp_to_next_level,
@@ -97,20 +97,73 @@ def _validate_plausibility(
 
 
 async def _update_weakness(db: AsyncSession, user_id: int, request: BattleResultRequest) -> None:
-    """Accumulate per-skill correct/wrong counters for the adaptive boss AI."""
-    if request.questions_answered == 0:
+    """Accumulate per-skill correct/wrong counters and rolling 3-day accuracy."""
+    skill_deltas: dict[str, list[int]] = {}
+    if request.question_logs:
+        for q in request.question_logs:
+            entry = skill_deltas.setdefault(q.skill_type, [0, 0])
+            if q.is_correct:
+                entry[0] += 1
+            else:
+                entry[1] += 1
+    elif request.questions_answered > 0:
+        skill_deltas[request.skill_type] = [
+            request.correct_answers,
+            max(0, request.questions_answered - request.correct_answers),
+        ]
+
+    if not skill_deltas:
         return
-    row = await db.execute(
-        select(WeaknessLog).where(
-            WeaknessLog.user_id == user_id, WeaknessLog.skill_type == request.skill_type
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=3)
+    for skill, (corr_delta, wrong_delta) in skill_deltas.items():
+        row = await db.execute(
+            select(WeaknessLog).where(
+                WeaknessLog.user_id == user_id, WeaknessLog.skill_type == skill
+            )
         )
-    )
-    log = row.scalar_one_or_none()
-    if log is None:
-        log = WeaknessLog(user_id=user_id, skill_type=request.skill_type, total_correct=0, total_wrong=0)
-        db.add(log)
-    log.total_correct = (log.total_correct or 0) + request.correct_answers
-    log.total_wrong = (log.total_wrong or 0) + (request.questions_answered - request.correct_answers)
+        log = row.scalar_one_or_none()
+        if log is None:
+            log = WeaknessLog(user_id=user_id, skill_type=skill, total_correct=0, total_wrong=0)
+            db.add(log)
+
+        log.total_correct = (log.total_correct or 0) + corr_delta
+        log.total_wrong = (log.total_wrong or 0) + wrong_delta
+
+        # Compute rolling 3-day accuracy from question telemetry first, then BattleHistory
+        q_res = await db.execute(
+            select(
+                func.count(QuestionAttemptLog.id),
+                func.coalesce(
+                    func.sum(case((QuestionAttemptLog.is_correct == True, 1), else_=0)),
+                    0,
+                ),
+            ).where(
+                QuestionAttemptLog.user_id == user_id,
+                QuestionAttemptLog.skill_type == skill,
+                QuestionAttemptLog.created_at >= cutoff,
+            )
+        )
+        q_total, q_correct = q_res.one()
+        if q_total and q_total > 0:
+            log.last_3_days_accuracy = round(float(q_correct) / float(q_total), 4)
+        else:
+            b_res = await db.execute(
+                select(
+                    func.coalesce(func.sum(BattleHistory.questions_answered), 0),
+                    func.coalesce(func.sum(BattleHistory.correct_answers), 0),
+                ).where(
+                    BattleHistory.user_id == user_id,
+                    BattleHistory.skill_type == skill,
+                    BattleHistory.created_at >= cutoff,
+                )
+            )
+            b_total, b_correct = b_res.one()
+            if b_total and b_total > 0:
+                log.last_3_days_accuracy = round(float(b_correct) / float(b_total), 4)
+            else:
+                lifetime_total = max(1, (log.total_correct or 0) + (log.total_wrong or 0))
+                log.last_3_days_accuracy = round(float(log.total_correct or 0) / float(lifetime_total), 4)
 
 
 async def _update_vocab_mastery(db: AsyncSession, user_id: int, request: BattleResultRequest) -> None:
@@ -198,6 +251,39 @@ async def submit_battle_result(
     6. Automatic league recalculation when Gatekeeper Boss advances highest_area_cleared
     7. Logging to battle_history and weakness_log
     """
+    clean_client_id = (
+        request.client_battle_id.strip()[:64]
+        if request.client_battle_id and request.client_battle_id.strip()
+        else None
+    )
+    if clean_client_id is not None:
+        existing_res = await db.execute(
+            select(BattleHistory).where(
+                BattleHistory.user_id == user_id,
+                BattleHistory.client_battle_id == clean_client_id,
+            )
+        )
+        existing_battle = existing_res.scalar_one_or_none()
+        if existing_battle is not None:
+            stats_res = await db.execute(select(PlayerStats).where(PlayerStats.user_id == user_id))
+            existing_stats = stats_res.scalar_one_or_none()
+            active_pet = await _get_active_pet(db, user_id)
+            return BattleResultResponse(
+                result=existing_battle.result,
+                xp_earned=existing_battle.xp_earned,
+                coins_earned=existing_battle.coins_earned,
+                damage_dealt=round(float(existing_battle.damage_dealt), 1),
+                level_up=False,
+                new_level=None,
+                stat_points_available=existing_stats.unspent_stat_points if existing_stats else 0,
+                survival_hp=existing_stats.hp if existing_stats else 0,
+                lost_item=None,
+                pet_affection_delta=0.0,
+                pet_affection=round(float(active_pet.affection), 1) if active_pet else None,
+                already_processed=True,
+                message="Battle result already synchronized.",
+            )
+
     result = await db.execute(select(PlayerStats).where(PlayerStats.user_id == user_id))
     stats = result.scalar_one_or_none()
     if not stats:
@@ -297,7 +383,7 @@ async def submit_battle_result(
         stats.hp = min(stats.max_hp, max(1, math.ceil(raw_remaining_hp)))
         stats.survival_hp = stats.hp
 
-    db.add(BattleHistory(
+    battle_row = BattleHistory(
         user_id=user_id,
         monster_id=request.monster_id,
         area_id=request.area_id,
@@ -308,9 +394,32 @@ async def submit_battle_result(
         questions_answered=request.questions_answered,
         correct_answers=request.correct_answers,
         skill_type=request.skill_type,
+        algorithm_mode=request.algorithm_mode,
+        client_battle_id=clean_client_id,
         xp_earned=xp_earned,
         coins_earned=coins_earned,
-    ))
+    )
+    db.add(battle_row)
+    await db.flush()
+
+    for q in request.question_logs:
+        db.add(
+            QuestionAttemptLog(
+                user_id=user_id,
+                battle_id=battle_row.id,
+                algorithm_mode=request.algorithm_mode,
+                hsk_level=q.hsk_level,
+                hanzi=q.hanzi.strip()[:32],
+                question_type=q.question_type,
+                skill_type=q.skill_type,
+                is_correct=q.is_correct,
+                response_time_ms=q.response_time_ms,
+                scheduler_reason=q.scheduler_reason,
+            )
+        )
+    if request.question_logs:
+        await db.flush()
+
     await _update_weakness(db, user_id, request)
     await _update_vocab_mastery(db, user_id, request)
 

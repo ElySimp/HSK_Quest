@@ -4,15 +4,20 @@ Admin Router — /api/admin endpoints and Web Dashboard for MaoCAT.
 Provides full LiveOps telemetry, player progression tweaking, instant health restoration,
 and automated/manual database maintenance for battle history pruning.
 """
+import csv
+import io
 from pathlib import Path
+import secrets
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import get_settings
 from app.database import get_db
+from app.models.battle import BattleHistory, QuestionAttemptLog
 from app.models.player import PlayerStats
 from app.models.user import User
 from app.services.maintenance_service import (
@@ -69,6 +74,7 @@ class AdminPlayerItem(BaseModel):
     user_id: int
     username: str
     hsk_target: int
+    is_test_account: bool = False
     level: int
     xp: int
     hp: int
@@ -86,6 +92,7 @@ class AdminPlayerItem(BaseModel):
 
 
 class AdminUpdateStatsRequest(BaseModel):
+    is_test_account: bool | None = None
     coins: int | None = None
     diamonds: int | None = None
     hp: int | None = None
@@ -102,10 +109,23 @@ class AdminUpdateStatsRequest(BaseModel):
     highest_area_cleared: int | None = None
 
 
+def verify_admin_key(
+    x_admin_key: str | None = Header(default=None, alias="X-Admin-Key"),
+) -> str:
+    """Validate admin endpoints using X-Admin-Key against ADMIN_API_KEY."""
+    expected = get_settings().ADMIN_API_KEY
+    if not x_admin_key or not secrets.compare_digest(x_admin_key, expected):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or missing X-Admin-Key header",
+        )
+    return x_admin_key
+
+
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
-@router.get("/players", response_model=list[AdminPlayerItem])
+@router.get("/players", response_model=list[AdminPlayerItem], dependencies=[Depends(verify_admin_key)])
 async def list_all_players(
     db: AsyncSession = Depends(get_db),
 ) -> list[AdminPlayerItem]:
@@ -143,6 +163,7 @@ async def list_all_players(
                 user_id=user.id,
                 username=user.username,
                 hsk_target=user.hsk_target,
+                is_test_account=bool(user.is_test_account),
                 level=level,
                 xp=xp,
                 hp=hp,
@@ -163,7 +184,7 @@ async def list_all_players(
     return players
 
 
-@router.put("/players/{user_id}/stats", response_model=AdminPlayerItem)
+@router.put("/players/{user_id}/stats", response_model=AdminPlayerItem, dependencies=[Depends(verify_admin_key)])
 async def update_player_stats(
     user_id: int,
     body: AdminUpdateStatsRequest,
@@ -192,6 +213,9 @@ async def update_player_stats(
         db.add(stats)
 
     # Apply provided updates with sensible bounds
+    if body.is_test_account is not None:
+        user.is_test_account = bool(body.is_test_account)
+
     if body.coins is not None:
         stats.coins = max(0, body.coins)
 
@@ -247,6 +271,7 @@ async def update_player_stats(
         user_id=user.id,
         username=user.username,
         hsk_target=user.hsk_target,
+        is_test_account=bool(user.is_test_account),
         level=stats.level,
         xp=stats.xp,
         hp=stats.hp,
@@ -264,7 +289,7 @@ async def update_player_stats(
     )
 
 
-@router.post("/players/{user_id}/quick-heal")
+@router.post("/players/{user_id}/quick-heal", dependencies=[Depends(verify_admin_key)])
 async def quick_heal_player(
     user_id: int,
     db: AsyncSession = Depends(get_db),
@@ -307,7 +332,7 @@ async def quick_heal_player(
     }
 
 
-@router.post("/maintenance/prune-battles")
+@router.post("/maintenance/prune-battles", dependencies=[Depends(verify_admin_key)])
 async def trigger_prune_battles(
     days: int = Query(
         default=30,
@@ -323,7 +348,7 @@ async def trigger_prune_battles(
     return await prune_battle_history(db=db, retention_days=days)
 
 
-@router.get("/maintenance/stats")
+@router.get("/maintenance/stats", dependencies=[Depends(verify_admin_key)])
 async def get_maintenance_telemetry(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
@@ -331,3 +356,127 @@ async def get_maintenance_telemetry(
     Fetch comprehensive database telemetry and row counts across all primary tables.
     """
     return await get_database_table_stats(db=db)
+
+
+@router.get("/telemetry/export.csv", dependencies=[Depends(verify_admin_key)])
+async def export_research_telemetry_csv(
+    dataset: str = Query(
+        default="attempts",
+        pattern=r"^(attempts|battles)$",
+        description="Select 'attempts' for question-level A/B logs or 'battles' for battle-level summary.",
+    ),
+    db: AsyncSession = Depends(get_db),
+) -> StreamingResponse:
+    """Export per-question or per-battle A/B research telemetry as downloadable CSV."""
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    if dataset == "battles":
+        writer.writerow([
+            "battle_id",
+            "user_id",
+            "username",
+            "is_test_account",
+            "algorithm_mode",
+            "client_battle_id",
+            "area_id",
+            "monster_id",
+            "monster_type",
+            "result",
+            "skill_type",
+            "questions_answered",
+            "correct_answers",
+            "accuracy",
+            "damage_dealt",
+            "damage_taken",
+            "xp_earned",
+            "coins_earned",
+            "created_at",
+        ])
+        stmt = (
+            select(BattleHistory, User.username, User.is_test_account)
+            .join(User, User.id == BattleHistory.user_id)
+            .order_by(BattleHistory.created_at.desc(), BattleHistory.id.desc())
+        )
+        rows = (await db.execute(stmt)).all()
+        for battle, username, is_test_account in rows:
+            accuracy = (
+                round(battle.correct_answers / battle.questions_answered, 4)
+                if battle.questions_answered > 0
+                else 0.0
+            )
+            writer.writerow([
+                battle.id,
+                battle.user_id,
+                username,
+                int(bool(is_test_account)),
+                battle.algorithm_mode,
+                battle.client_battle_id or "",
+                battle.area_id,
+                battle.monster_id,
+                battle.monster_type,
+                battle.result,
+                battle.skill_type,
+                battle.questions_answered,
+                battle.correct_answers,
+                accuracy,
+                battle.damage_dealt,
+                battle.damage_taken,
+                battle.xp_earned,
+                battle.coins_earned,
+                battle.created_at.isoformat() if battle.created_at else "",
+            ])
+        filename = "maocat_battles_telemetry.csv"
+    else:
+        writer.writerow([
+            "attempt_id",
+            "user_id",
+            "username",
+            "is_test_account",
+            "battle_id",
+            "algorithm_mode",
+            "hsk_level",
+            "hanzi",
+            "question_type",
+            "skill_type",
+            "is_correct",
+            "response_time_ms",
+            "scheduler_reason",
+            "monster_type",
+            "battle_result",
+            "created_at",
+        ])
+        stmt = (
+            select(QuestionAttemptLog, User.username, User.is_test_account, BattleHistory.monster_type, BattleHistory.result)
+            .join(User, User.id == QuestionAttemptLog.user_id)
+            .outerjoin(BattleHistory, BattleHistory.id == QuestionAttemptLog.battle_id)
+            .order_by(QuestionAttemptLog.created_at.desc(), QuestionAttemptLog.id.desc())
+        )
+        rows = (await db.execute(stmt)).all()
+        for attempt, username, is_test_account, monster_type, battle_result in rows:
+            writer.writerow([
+                attempt.id,
+                attempt.user_id,
+                username,
+                int(bool(is_test_account)),
+                attempt.battle_id if attempt.battle_id is not None else "",
+                attempt.algorithm_mode,
+                attempt.hsk_level,
+                attempt.hanzi,
+                attempt.question_type,
+                attempt.skill_type,
+                int(bool(attempt.is_correct)),
+                attempt.response_time_ms,
+                attempt.scheduler_reason or "",
+                monster_type or "",
+                battle_result or "",
+                attempt.created_at.isoformat() if attempt.created_at else "",
+            ])
+        filename = "maocat_question_attempts_telemetry.csv"
+
+    output.seek(0)
+    return StreamingResponse(
+        iter([output.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

@@ -115,6 +115,8 @@
   "num_tone_classes": 6,
   "grading_rules": {
     "min_phone_sim_pct": 65.0,
+    "short_word_max_phones": 3,
+    "short_word_min_phone_sim_pct": 50.0,
     "exact_match_tone_score_pct": 75.0,
     "all_tones_ok_floor_pct": 62.0,
     "sandhi_t3_t3_allowed": true,

@@ -6,8 +6,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -19,6 +19,7 @@ import androidx.navigation.fragment.findNavController
 import com.faldo.hsk_quest.MainActivity
 import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.data.model.Player
+import com.faldo.hsk_quest.data.remote.SessionEventBus
 import com.faldo.hsk_quest.databinding.FragmentCharacterBinding
 import com.faldo.hsk_quest.engine.ResolvedQuestionEngine
 import com.faldo.hsk_quest.util.Constants
@@ -30,6 +31,7 @@ import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class CharacterFragment : Fragment() {
@@ -60,29 +62,43 @@ class CharacterFragment : Fragment() {
         binding.btnAddDef.setOnClickListener { viewModel.allocateStat("def") }
         binding.btnAddVit.setOnClickListener { viewModel.allocateStat("vit") }
 
+        binding.btnEditProfile.isEnabled = false
         binding.btnEditProfile.setOnClickListener {
             val player = (viewModel.state.value as? CharacterViewModel.UiState.Loaded)?.player
             if (player != null) {
                 showEditProfileDialog(player)
+            } else {
+                showHqToast("Profile is still loading...")
             }
         }
+        binding.btnCharacterRetry.setOnClickListener { viewModel.loadProfile() }
 
         binding.cardOpenSettings.setOnClickListener {
             findNavController().navigate(R.id.action_character_to_settings)
         }
 
         binding.btnLogout.setOnClickListener {
-            viewLifecycleOwner.lifecycleScope.launch {
-                appContainer.authRepository.logout()
-                appContainer.questRepository.clearMemoryCache()
-                appContainer.petRepository.clearMemoryCache()
-                appContainer.shopRepository.clearMemoryCache()
-                appContainer.gachaRepository.clearMemoryCache()
-                val navOptions = NavOptions.Builder()
-                    .setPopUpTo(R.id.nav_graph, true)
-                    .build()
-                findNavController().navigate(R.id.loginFragment, null, navOptions)
-            }
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Log Out?")
+                .setMessage("Are you sure you want to log out of MaoCAT?")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Log Out") { _, _ ->
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        appContainer.authRepository.logout()
+                        appContainer.playerRepository.clearMemoryCache()
+                        appContainer.questRepository.clearMemoryCache()
+                        appContainer.petRepository.clearMemoryCache()
+                        appContainer.shopRepository.clearMemoryCache()
+                        appContainer.gachaRepository.clearMemoryCache()
+                        appContainer.leaderboardRepository.clearMemoryCache()
+                        SessionEventBus.resetExpiryFlag()
+                        val navOptions = NavOptions.Builder()
+                            .setPopUpTo(R.id.nav_graph, true)
+                            .build()
+                        findNavController().navigate(R.id.loginFragment, null, navOptions)
+                    }
+                }
+                .show()
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -90,8 +106,11 @@ class CharacterFragment : Fragment() {
                 launch { viewModel.state.collect(::renderState) }
                 launch {
                     viewModel.isAllocating.collect { isAllocating ->
+                        val loadedPlayer = (viewModel.state.value as? CharacterViewModel.UiState.Loaded)?.player
+                        val canUpgrade = !isAllocating && (loadedPlayer?.stats?.unspentStatPoints ?: 0) > 0
                         listOf(binding.btnAddStr, binding.btnAddDex, binding.btnAddDef, binding.btnAddVit).forEach {
-                            if (isAllocating) it.isEnabled = false
+                            it.isEnabled = canUpgrade
+                            it.alpha = if (canUpgrade) 1.0f else 0.35f
                         }
                     }
                 }
@@ -105,12 +124,18 @@ class CharacterFragment : Fragment() {
                 }
                 launch {
                     val settingsManager = appContainer.engineSettingsManager
-                    settingsManager.selectedMode.collect { mode ->
-                        val resolved = ResolvedQuestionEngine.resolve(
-                            configuredMode = mode,
-                            isMlModelReady = settingsManager.isMlCatModelAvailable,
-                        )
-                        binding.tvActiveQuestionEngine.text = resolved.formatCompactBadge()
+                    combine(settingsManager.devModeUnlocked, settingsManager.selectedMode) { unlocked, mode ->
+                        unlocked to mode
+                    }.collect { (unlocked, mode) ->
+                        binding.tvActiveQuestionEngine.text = if (unlocked) {
+                            val resolved = ResolvedQuestionEngine.resolve(
+                                configuredMode = mode,
+                                isMlModelReady = settingsManager.isMlCatModelAvailable,
+                            )
+                            resolved.formatCompactBadge()
+                        } else {
+                            "Audio, Speech Speed & Battle Prefs"
+                        }
                     }
                 }
             }
@@ -124,9 +149,20 @@ class CharacterFragment : Fragment() {
 
     private fun renderState(state: CharacterViewModel.UiState) {
         when (state) {
-            CharacterViewModel.UiState.Loading -> {}
-            is CharacterViewModel.UiState.Loaded -> bindPlayer(state.player)
+            CharacterViewModel.UiState.Loading -> {
+                binding.progressCharacter.visibility = View.VISIBLE
+                binding.cardCharacterError.visibility = View.GONE
+            }
+            is CharacterViewModel.UiState.Loaded -> {
+                binding.progressCharacter.visibility = View.GONE
+                binding.cardCharacterError.visibility = View.GONE
+                binding.btnEditProfile.isEnabled = true
+                bindPlayer(state.player)
+            }
             is CharacterViewModel.UiState.Error -> {
+                binding.progressCharacter.visibility = View.GONE
+                binding.cardCharacterError.visibility = View.VISIBLE
+                binding.tvCharacterError.text = readableError(state.message)
                 showHqToast(readableError(state.message))
             }
         }
@@ -171,10 +207,12 @@ class CharacterFragment : Fragment() {
         val ctx = requireContext()
         val dp = { value: Int -> (value * resources.displayMetrics.density).toInt() }
 
+        val scrollWrapper = ScrollView(ctx)
         val container = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(16), dp(24), dp(8))
         }
+        scrollWrapper.addView(container)
 
         val tilUsername = TextInputLayout(ctx).apply {
             hint = getString(R.string.auth_username)
@@ -210,22 +248,37 @@ class CharacterFragment : Fragment() {
                 text = getString(R.string.hsk_level_format, level)
                 isCheckable = true
                 isChecked = level == player.hskTarget
+                chipBackgroundColor = ContextCompat.getColorStateList(ctx, R.color.btn_chip_bg)
+                chipStrokeColor = ContextCompat.getColorStateList(ctx, R.color.btn_chip_stroke)
+                chipStrokeWidth = resources.displayMetrics.density
+                setTextColor(ContextCompat.getColorStateList(ctx, R.color.btn_chip_text))
             }
             chipGroup.addView(chip)
         }
         container.addView(chipGroup)
 
-        MaterialAlertDialogBuilder(ctx)
+        val dialog = MaterialAlertDialogBuilder(ctx)
             .setTitle("Edit Hero Profile")
-            .setView(container)
+            .setView(scrollWrapper)
             .setNegativeButton("Cancel", null)
-            .setPositiveButton("Save") { _, _ ->
+            .setPositiveButton("Save", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val newUsername = etUsername.text?.toString()?.trim().orEmpty()
+                if (!Constants.USERNAME_REGEX.matches(newUsername)) {
+                    tilUsername.error = getString(R.string.auth_err_username)
+                    return@setOnClickListener
+                }
+                tilUsername.error = null
                 val checkedChip = chipGroup.findViewById<Chip>(chipGroup.checkedChipId)
                 val selectedHsk = (checkedChip?.tag as? Int) ?: player.hskTarget
                 viewModel.updateProfile(newUsername, selectedHsk)
+                dialog.dismiss()
             }
-            .show()
+        }
+        dialog.show()
     }
 
     override fun onDestroyView() {

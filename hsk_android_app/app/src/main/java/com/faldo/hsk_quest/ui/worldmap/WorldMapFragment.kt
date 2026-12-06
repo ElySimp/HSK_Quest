@@ -24,6 +24,7 @@ import com.faldo.hsk_quest.databinding.FragmentWorldMapBinding
 import com.faldo.hsk_quest.databinding.ItemStageCardBinding
 import com.faldo.hsk_quest.ui.battle.BattleFragment
 import com.faldo.hsk_quest.util.appContainer
+import com.faldo.hsk_quest.util.showHqToast
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
@@ -45,6 +46,8 @@ class WorldMapFragment : Fragment() {
     }
 
     private var lastRenderedAreaId: Int = -1
+    private var lastTabsSignature: String = ""
+    private var lastAnimatedStagesAreaId: Int = -1
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -71,6 +74,14 @@ class WorldMapFragment : Fragment() {
     }
 
     private fun renderAreaTabs(areas: List<AreaInfo>, selectedId: Int) {
+        if (areas.isEmpty()) return
+        val signature = buildString {
+            append(selectedId).append('|')
+            areas.forEach { append(it.areaId).append(':').append(it.isUnlocked).append(':').append(it.isFullyCleared).append(',') }
+        }
+        if (signature == lastTabsSignature) return
+        lastTabsSignature = signature
+
         val container = binding.areaTabsContainer
         container.removeAllViews()
         val density = resources.displayMetrics.density
@@ -166,24 +177,27 @@ class WorldMapFragment : Fragment() {
 
         if (stages.isEmpty()) return
 
+        val areaId = stages.first().areaId
+        val shouldAnimate = lastAnimatedStagesAreaId != areaId
+        lastAnimatedStagesAreaId = areaId
         var animIndex = 0
 
         // 1. Normal Encounters Section
         addSectionHeader("⚔️ Normal Encounters · Stages 1–4")
         stages.filter { it.monsterType == MonsterType.NORMAL }.forEach { node ->
-            addStageCard(node, animIndex++)
+            addStageCard(node, animIndex++, shouldAnimate)
         }
 
         // 2. Elite Trials Section
-        addSectionHeader("💠 Elite Trials · Stages 5–8 (2x Rewards)")
+        addSectionHeader("💠 Elite Trials · Elites 1–4 (2x Rewards)")
         stages.filter { it.monsterType == MonsterType.ELITE }.forEach { node ->
-            addStageCard(node, animIndex++)
+            addStageCard(node, animIndex++, shouldAnimate)
         }
 
         // 3. Organic Gatekeeper Boss Section
         addSectionHeader("👑 Realm Gatekeeper Boss · Direct Realm Skip")
         stages.filter { it.monsterType == MonsterType.BOSS }.forEach { node ->
-            addStageCard(node, animIndex++)
+            addStageCard(node, animIndex++, shouldAnimate)
         }
     }
 
@@ -203,7 +217,7 @@ class WorldMapFragment : Fragment() {
         binding.stagesContainer.addView(header)
     }
 
-    private fun addStageCard(node: StageNode, staggerIndex: Int) {
+    private fun addStageCard(node: StageNode, staggerIndex: Int, shouldAnimate: Boolean) {
         val cardBinding = ItemStageCardBinding.inflate(layoutInflater, binding.stagesContainer, false)
         val ctx = requireContext()
 
@@ -246,12 +260,19 @@ class WorldMapFragment : Fragment() {
             } else if (node.isLocked) {
                 tvStageStars.visibility = View.GONE
                 btnStageAction.isEnabled = false
-                btnStageAction.alpha = 0.45f
+                btnStageAction.alpha = 0.55f
                 btnStageAction.text = "🔒 Locked"
                 btnStageAction.backgroundTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(ctx, R.color.hq_surface_high)
                 )
                 btnStageAction.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_muted))
+                val areaOpen = viewModel.currentAreaInfo.value?.isUnlocked ?: (node.areaId == 1)
+                val lockReason = if (!areaOpen && node.areaId > 1) {
+                    "🔒 Defeat the HSK ${node.areaId - 1} Gatekeeper Boss first to unlock HSK ${node.areaId}!"
+                } else {
+                    "🔒 Clear the previous stage in HSK ${node.areaId} to unlock this encounter!"
+                }
+                stageCardRoot.setOnClickListener { showHqToast(lockReason) }
             } else {
                 tvStageStars.visibility = View.GONE
                 btnStageAction.isEnabled = true
@@ -272,16 +293,17 @@ class WorldMapFragment : Fragment() {
                 stageCardRoot.setOnClickListener { clickAction() }
             }
 
-            // Smooth staggered card entrance
-            root.alpha = 0f
-            root.translationY = 18f
-            root.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setStartDelay((staggerIndex * 24L).coerceAtMost(180L))
-                .setDuration(220L)
-                .setInterpolator(DecelerateInterpolator())
-                .start()
+            if (shouldAnimate) {
+                root.alpha = 0f
+                root.translationY = 18f
+                root.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setStartDelay((staggerIndex * 24L).coerceAtMost(180L))
+                    .setDuration(220L)
+                    .setInterpolator(DecelerateInterpolator())
+                    .start()
+            }
         }
 
         binding.stagesContainer.addView(cardBinding.root)

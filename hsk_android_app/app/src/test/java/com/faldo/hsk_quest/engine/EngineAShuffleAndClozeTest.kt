@@ -180,4 +180,46 @@ class EngineAShuffleAndClozeTest {
             }
         }
     }
+
+    @Test
+    fun clozeHsk1And2_provideMultipleNaturalVariantsAndRotatePerUserWord() {
+        val hsk1ClozeMap = loadClozeFile("cloze_hsk_1.json").entries.groupBy { it.target }
+        val hsk2ClozeMap = loadClozeFile("cloze_hsk_2.json").entries.groupBy { it.target }
+
+        // Fixed slot & multi-variant checks for tricky HSK 1 words
+        val zheEntries = hsk1ClozeMap["这"].orEmpty()
+        assertTrue("Expected >= 2 Cloze sentences for 这", zheEntries.size >= 2)
+        assertTrue("这 must not use personal pronoun template", zheEntries.none { it.sentence.contains("说话的人是") })
+
+        val duiEntries = hsk1ClozeMap["对"].orEmpty()
+        assertTrue("Expected >= 2 Cloze sentences for 对", duiEntries.size >= 2)
+        assertTrue("对 slot must not be MEASURE", duiEntries.none { it.slot == "MEASURE" })
+
+        val douEntries = hsk1ClozeMap["都"].orEmpty()
+        val haiEntries = hsk1ClozeMap["还"].orEmpty()
+        assertTrue("Expected >= 2 Cloze sentences for 都", douEntries.size >= 2)
+        assertTrue("Expected >= 2 Cloze sentences for 还", haiEntries.size >= 2)
+        assertTrue(
+            "都 and 还 must not share identical sentences",
+            douEntries.map { it.sentence }.intersect(haiEntries.map { it.sentence }.toSet()).isEmpty(),
+        )
+
+        val yinweiEntries = hsk2ClozeMap["因为"].orEmpty()
+        assertTrue("Expected >= 2 Cloze sentences for HSK 2 因为", yinweiEntries.size >= 2)
+
+        // Deterministic per-(username, hanzi) rotation cycles through distinct sentences
+        val hsk1Terms = loadHskLevelTerms("hsk-1.json")
+        val shuoTerm = hsk1Terms.first { it.simplified == "说" }
+        val shuoEntries = hsk1ClozeMap["说"].orEmpty()
+        assertTrue("Expected >= 2 Cloze sentences for 说", shuoEntries.size >= 2)
+
+        val rotatedPrompts = (0 until shuoEntries.size).map {
+            QuestionGenerator.buildClozePrompt(shuoTerm, hsk1ClozeMap, username = "rot_tester").first
+        }
+        assertEquals(
+            "Consecutive draws for (rot_tester, 说) should rotate across distinct sentences",
+            shuoEntries.size,
+            rotatedPrompts.distinct().size,
+        )
+    }
 }

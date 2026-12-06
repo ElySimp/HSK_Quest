@@ -1,0 +1,65 @@
+{
+  "model_name": "HSK_CAT_HalfLife_Scheduler",
+  "version": "1.0.0",
+  "recommended_tflite": "cat_scheduler.tflite",
+  "input_tensor": "cat_features",
+  "output_tensor": "cat_predictions",
+  "num_features": 12,
+  "feature_names": [
+    "wrong_count_norm",
+    "correct_count_norm",
+    "streak_norm",
+    "mastery_norm",
+    "hours_since_seen_norm",
+    "item_difficulty",
+    "word_char_len_norm",
+    "last_latency_norm",
+    "modality_skill_est",
+    "modality_is_open_ended",
+    "turns_since_seen_norm",
+    "user_rolling_acc"
+  ],
+  "feature_scaling": {
+    "wrong_count_log1p_denom": 3.044522,
+    "correct_count_log1p_denom": 3.433987,
+    "streak_max": 10.0,
+    "mastery_max": 100.0,
+    "hours_log1p_denom": 6.580639,
+    "latency_max_ms": 25000.0,
+    "turns_max": 30.0,
+    "unseen_defaults": {
+      "mastery_norm": 0.5,
+      "hours_since_seen_norm": 0.0,
+      "last_latency_norm": 0.5,
+      "modality_skill_est": 0.7,
+      "turns_since_seen_norm": 1.0,
+      "user_rolling_acc": 0.7
+    }
+  },
+  "modalities": [
+    "Reading",
+    "Cloze",
+    "Listening",
+    "Speaking",
+    "Writing"
+  ],
+  "modality_open_ended": [
+    0,
+    1,
+    0,
+    1,
+    1
+  ],
+  "scheduling_policy": {
+    "candidate_pool_size": 64,
+    "flow_target_p": 0.725,
+    "flow_sigma": 0.14,
+    "flow_zone_bounds": [
+      0.6,
+      0.85
+    ],
+    "wrong_cooldown_turns": 3,
+    "correct_cooldown_turns": 15,
+    "min_review_ratio_dt_over_hl": 0.35
+  }
+}

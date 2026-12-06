@@ -2,12 +2,14 @@
 Player router — /api/player endpoints for stats, profile and daily rewards.
 """
 from datetime import date, timedelta
+import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import get_settings
 from app.database import get_db
 from app.models.user import User
 from app.models.player import PlayerStats
@@ -17,6 +19,8 @@ from app.schemas.player import (
     AllocateStatRequest,
     UpdateProfileRequest,
     PlayerProfileResponse,
+    DevModeVerifyRequest,
+    DevModeVerifyResponse,
     DailyStatusResponse,
     DailyClaimResponse,
 )
@@ -63,6 +67,7 @@ async def get_profile(
         user_id=user.id,
         username=user.username,
         hsk_target=user.hsk_target,
+        is_test_account=bool(user.is_test_account),
         stats=PlayerStatsResponse(
             level=stats.level,
             xp=stats.xp,
@@ -138,6 +143,7 @@ async def update_profile(
         user_id=current_user.id,
         username=current_user.username,
         hsk_target=current_user.hsk_target,
+        is_test_account=bool(current_user.is_test_account),
         stats=PlayerStatsResponse(
             level=stats.level,
             xp=stats.xp,
@@ -155,6 +161,37 @@ async def update_profile(
             league=stats.league,
             highest_area_cleared=stats.highest_area_cleared,
         ),
+    )
+
+
+@router.post("/dev-mode/verify", response_model=DevModeVerifyResponse)
+async def verify_dev_mode(
+    body: DevModeVerifyRequest,
+    user_id: int = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Verify developer passcode server-side and mark the authenticated account as a test account.
+    Regular players never see Research & Developer Mode unless verified or flagged by an admin.
+    """
+    expected_passcode = get_settings().DEV_MODE_PASSCODE
+    if not secrets.compare_digest(body.passcode.strip(), expected_passcode):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Invalid developer passcode",
+        )
+
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    user.is_test_account = True
+    await db.commit()
+    return DevModeVerifyResponse(
+        dev_mode_unlocked=True,
+        is_test_account=True,
+        message="Research & Developer Mode unlocked for this account.",
     )
 
 

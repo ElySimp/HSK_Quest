@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="48dp"
+    android:layout_height="48dp"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:clickable="true"
+    android:contentDescription="@string/nav_notifications"
+    android:focusable="true">
+
+    <ImageView
+        android:id="@+id/iv_toolbar_bell"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_gravity="center"
+        android:contentDescription="@string/nav_notifications"
+        android:src="@drawable/ic_nav_notifications"
+        app:tint="@color/hq_gold" />
+
+    <TextView
+        android:id="@+id/tv_bell_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="16dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="6dp"
+        android:background="@drawable/bg_stat_box"
+        android:backgroundTint="@color/hq_crimson"
+        android:gravity="center"
+        android:minWidth="16dp"
+        android:paddingHorizontal="4dp"
+        android:textColor="@color/hq_text_primary"
+        android:textSize="9.5sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:text="2"
+        tools:visibility="visible" />
+</FrameLayout>

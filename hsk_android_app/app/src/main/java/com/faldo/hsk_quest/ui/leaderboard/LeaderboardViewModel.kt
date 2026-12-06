@@ -10,8 +10,11 @@ import com.faldo.hsk_quest.data.repository.LeaderboardRepository
 import com.faldo.hsk_quest.util.Resource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -35,6 +38,10 @@ class LeaderboardViewModel(
     private val _secondsRemaining = MutableStateFlow(0)
     val secondsRemaining: StateFlow<Int> = _secondsRemaining.asStateFlow()
 
+    private val _feedbackMessage = MutableSharedFlow<String>()
+    val feedbackMessage: SharedFlow<String> = _feedbackMessage.asSharedFlow()
+
+    private var loadJob: Job? = null
     private var countdownJob: Job? = null
 
     init {
@@ -47,13 +54,15 @@ class LeaderboardViewModel(
 
     fun loadLeaderboard(league: String? = _selectedLeague.value) {
         _selectedLeague.value = league
-        viewModelScope.launch {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
             val cached = leaderboardRepository.cachedLeaderboard
             if (cached != null && (league == null || cached.league.equals(league, ignoreCase = true))) {
                 _selectedLeague.value = cached.league
                 _state.value = UiState.Loaded(cached)
                 startCountdown(cached.secondsUntilReset)
-            } else if (_state.value !is UiState.Loaded) {
+            } else {
+                countdownJob?.cancel()
                 _state.value = UiState.Loading
             }
             when (val res = leaderboardRepository.getWeeklyLeaderboard(league)) {
@@ -65,7 +74,10 @@ class LeaderboardViewModel(
                 }
                 is Resource.Error -> {
                     if (_state.value !is UiState.Loaded) {
+                        countdownJob?.cancel()
                         _state.value = UiState.Error(res.message)
+                    } else {
+                        _feedbackMessage.emit(res.message)
                     }
                 }
                 Resource.Loading -> {}
@@ -86,6 +98,7 @@ class LeaderboardViewModel(
 
     override fun onCleared() {
         super.onCleared()
+        loadJob?.cancel()
         countdownJob?.cancel()
     }
 

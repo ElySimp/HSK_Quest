@@ -75,11 +75,15 @@ class ShopViewModel(
     private val _isCheckingOut = MutableStateFlow(false)
     val isCheckingOut: StateFlow<Boolean> = _isCheckingOut.asStateFlow()
 
+    private val _catalogError = MutableStateFlow<String?>(null)
+    val catalogError: StateFlow<String?> = _catalogError.asStateFlow()
+
     private val _message = MutableSharedFlow<String>()
     val message: SharedFlow<String> = _message.asSharedFlow()
 
     private var lastLoadTimestampMs: Long = 0L
     private var isLoadInFlight: Boolean = false
+    private var enteredCheckoutFromStore: Boolean = false
 
     init {
         if (_catalog.value.isNotEmpty() || _inventory.value.isNotEmpty()) {
@@ -142,7 +146,12 @@ class ShopViewModel(
     private suspend fun fetchCatalog() {
         val result = shopRepository.getCatalog()
         result.onSuccess { items ->
+            _catalogError.value = null
             _catalog.value = items
+        }.onFailure { err ->
+            if (_catalog.value.isEmpty()) {
+                _catalogError.value = err.message ?: "Unable to load store catalog."
+            }
         }
     }
 
@@ -162,8 +171,25 @@ class ShopViewModel(
     }
 
     fun returnToHub() {
+        enteredCheckoutFromStore = false
         _uiItems.value = emptyList()
         _screenMode.value = ShopScreenMode.HUB
+    }
+
+    fun navigateBack() {
+        when (_screenMode.value) {
+            ShopScreenMode.CHECKOUT -> {
+                if (enteredCheckoutFromStore) {
+                    enteredCheckoutFromStore = false
+                    updateUiItems()
+                    _screenMode.value = ShopScreenMode.STORE_CATALOG
+                } else {
+                    returnToHub()
+                }
+            }
+            ShopScreenMode.STORE_CATALOG -> returnToHub()
+            ShopScreenMode.HUB -> {}
+        }
     }
 
     fun openCheckout() {
@@ -173,6 +199,7 @@ class ShopViewModel(
                 _message.emit("🛒 Your cart is empty! Add items from a store first.")
             }
         } else {
+            enteredCheckoutFromStore = (_screenMode.value == ShopScreenMode.STORE_CATALOG)
             _screenMode.value = ShopScreenMode.CHECKOUT
         }
     }
@@ -397,12 +424,23 @@ class ShopViewModel(
 
     fun useItem(item: InventoryItem) {
         viewModelScope.launch {
+            if (item.itemType == "pet_food" ||
+                (item.hpRestore <= 0 && item.hpRestorePct <= 0 && item.affectionBoost > 0)
+            ) {
+                _message.emit("🐾 Pet Treats are fed to your companion in the Pet Sanctuary!")
+                return@launch
+            }
+
             val prevInventory = _inventory.value
             val currentItem = prevInventory.firstOrNull { it.itemId == item.itemId }
             if (currentItem == null || currentItem.quantity <= 0) return@launch
 
             val prevHp = _hp.value
             val maxHp = _maxHp.value
+            if ((item.hpRestore > 0 || item.hpRestorePct > 0) && prevHp >= maxHp) {
+                _message.emit("❤️ Your HP is already full ($prevHp/$maxHp)!")
+                return@launch
+            }
             val targetHeal = if (item.hpRestorePct > 0) {
                 maxOf(1, kotlin.math.round(maxHp * item.hpRestorePct / 100.0).toInt())
             } else {
@@ -441,6 +479,7 @@ class ShopViewModel(
                 }.onFailure { err ->
                     _hp.value = prevHp
                     _inventory.value = prevInventory
+                    shopRepository.updateInventoryCache(prevInventory)
                     updateUiItems()
                     playerRepository.applyLocalStatsPatch(hp = prevHp, maxHp = maxHp)
                     _message.emit("❌ ${err.message ?: "Failed to use item"}")

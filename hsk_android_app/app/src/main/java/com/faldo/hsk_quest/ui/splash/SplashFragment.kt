@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -11,6 +12,7 @@ import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.databinding.FragmentSplashBinding
 import com.faldo.hsk_quest.util.Constants
 import com.faldo.hsk_quest.util.appContainer
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -22,6 +24,7 @@ class SplashFragment : Fragment() {
 
     private var _binding: FragmentSplashBinding? = null
     private val binding get() = _binding!!
+    private var offlineDialog: AlertDialog? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -39,12 +42,42 @@ class SplashFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val hasSession = async { appContainer.authRepository.restoreSession() }
             delay(Constants.SPLASH_MIN_DURATION_MS)
-            val nav = findNavController()
-            if (nav.currentDestination?.id != R.id.splashFragment) return@launch
-            nav.navigate(
-                if (hasSession.await()) R.id.action_splash_to_home else R.id.action_splash_to_login
-            )
+            val sessionActive = hasSession.await()
+            proceedAfterSplash(sessionActive)
         }
+    }
+
+    private fun proceedAfterSplash(hasSession: Boolean) {
+        if (!isAdded || _binding == null) return
+        val nav = findNavController()
+        if (nav.currentDestination?.id != R.id.splashFragment) return
+
+        if (appContainer.networkMonitor.isOnline()) {
+            offlineDialog?.dismiss()
+            nav.navigate(
+                if (hasSession) R.id.action_splash_to_home else R.id.action_splash_to_login
+            )
+            return
+        }
+
+        binding.progress.visibility = View.INVISIBLE
+        offlineDialog?.dismiss()
+        val dialogBuilder = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("No Internet Connection")
+            .setMessage("Please connect to the internet to sync your MaoCAT progress.")
+            .setCancelable(false)
+            .setPositiveButton("Retry") { _, _ ->
+                _binding?.progress?.visibility = View.VISIBLE
+                proceedAfterSplash(hasSession)
+            }
+        if (hasSession) {
+            dialogBuilder.setNegativeButton("Continue Offline") { _, _ ->
+                if (isAdded && findNavController().currentDestination?.id == R.id.splashFragment) {
+                    findNavController().navigate(R.id.action_splash_to_home)
+                }
+            }
+        }
+        offlineDialog = dialogBuilder.show()
     }
 
     private fun playIntroAnimation() {
@@ -63,6 +96,8 @@ class SplashFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        offlineDialog?.dismiss()
+        offlineDialog = null
         super.onDestroyView()
         _binding = null
     }

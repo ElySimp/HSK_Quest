@@ -9,7 +9,7 @@ object Constants {
     const val HSK_MAX_LEVEL = 9
 
     // Splash
-    const val SPLASH_MIN_DURATION_MS = 1200L
+    const val SPLASH_MIN_DURATION_MS = 450L
 
     // Combat
     const val BASE_DAMAGE = 15

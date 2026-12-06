@@ -92,11 +92,13 @@ object DamageCalculator {
         isUnderleveledBoss: Boolean = false,
         playerMaxHp: Int = 100,
         damageReductionPct: Int = 0,
+        isBossEnraged: Boolean = false,
     ): Double {
         if (isUnderleveledBoss) {
             return playerMaxHp.toDouble()
         }
-        val base = max(1.0, monsterDmg - (playerStatDef * Constants.DEF_REDUCTION_PER_POINT))
+        val enrageMultiplier = if (isBossEnraged) 1.35 else 1.0
+        val base = max(1.0, (monsterDmg * enrageMultiplier) - (playerStatDef * Constants.DEF_REDUCTION_PER_POINT))
         if (damageReductionPct <= 0) return roundTenth(base)
         val clampedPct = damageReductionPct.coerceIn(0, 75)
         return roundTenth(max(0.1, base * (1.0 - clampedPct / 100.0)))

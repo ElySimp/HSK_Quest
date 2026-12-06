@@ -10,13 +10,15 @@ import com.faldo.hsk_quest.data.model.BlackjackStateResponse
 import com.faldo.hsk_quest.data.model.InventoryItem
 import com.faldo.hsk_quest.data.model.PetItem
 import com.faldo.hsk_quest.data.model.Player
-import com.faldo.hsk_quest.data.model.RpsResponse
-import com.faldo.hsk_quest.data.model.RpsSettleRequest
 import com.faldo.hsk_quest.data.model.ShopItem
+import com.faldo.hsk_quest.data.model.TreasureDiveSettleRequest
+import com.faldo.hsk_quest.data.model.TreasureDiveStateResponse
 import com.faldo.hsk_quest.data.repository.PetRepository
 import com.faldo.hsk_quest.data.repository.PlayerRepository
 import com.faldo.hsk_quest.data.repository.ShopRepository
 import com.faldo.hsk_quest.util.Resource
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -29,10 +31,42 @@ import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 import kotlin.random.Random
 
+enum class DivePhase {
+    IDLE,
+    REVEAL_SAFE,
+    CLOSING,
+    TRAPPED,
+    CASHED_OUT,
+    JACKPOT,
+}
+
+data class LocalTreasureDiveUiState(
+    val roundId: String,
+    val phase: DivePhase,
+    val floor: Int,
+    val maxFloors: Int = 4,
+    val stakeCoins: Int = 10,
+    val preBetCoins: Int,
+    val clearedFloors: Int,
+    val trapIndices: List<Int>,
+    val pickedChests: List<Int>,
+    val pickedChestIndex: Int? = null,
+    val revealedTrapIndex: Int? = null,
+    val currentPayoutCoins: Int = 0,
+    val currentAffectionReward: Float = 0f,
+    val nextPayoutCoins: Int = 12,
+    val nextAffectionReward: Float = 6f,
+    val remainingCoins: Int = 0,
+    val affectionDelta: Float = 0f,
+    val currentAffection: Float = 0f,
+    val lastFloorRewardText: String? = null,
+    val message: String = "",
+)
+
 /**
  * ViewModel for the Companion Pet Sanctuary, handling Tamagotchi care,
- * food inventory bag feeding, local-first Rock-Paper-Scissors & Blackjack mini-games
- * with background verification, and rarity-sorted companion equipping.
+ * food inventory bag feeding, Dragon's Treasure Dive & Blackjack mini-games,
+ * and rarity-sorted companion equipping.
  */
 class PetViewModel(
     private val petRepository: PetRepository,
@@ -75,11 +109,23 @@ class PetViewModel(
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
+    private val _loadError = MutableStateFlow<String?>(null)
+    val loadError: StateFlow<String?> = _loadError.asStateFlow()
+
+    private val _isFeeding = MutableStateFlow(false)
+    val isFeeding: StateFlow<Boolean> = _isFeeding.asStateFlow()
+
     private val _blackjackState = MutableStateFlow<BlackjackStateResponse?>(null)
     val blackjackState: StateFlow<BlackjackStateResponse?> = _blackjackState.asStateFlow()
 
     private val _isBlackjackBusy = MutableStateFlow(false)
     val isBlackjackBusy: StateFlow<Boolean> = _isBlackjackBusy.asStateFlow()
+
+    private val _treasureDiveState = MutableStateFlow<LocalTreasureDiveUiState?>(null)
+    val treasureDiveState: StateFlow<LocalTreasureDiveUiState?> = _treasureDiveState.asStateFlow()
+
+    private val _isTreasureDiveBusy = MutableStateFlow(false)
+    val isTreasureDiveBusy: StateFlow<Boolean> = _isTreasureDiveBusy.asStateFlow()
 
     private val _actionFeedback = MutableSharedFlow<String>()
     val actionFeedback: SharedFlow<String> = _actionFeedback.asSharedFlow()
@@ -87,11 +133,9 @@ class PetViewModel(
     private val _reactionEvent = MutableSharedFlow<String>()
     val reactionEvent: SharedFlow<String> = _reactionEvent.asSharedFlow()
 
-    private val _rpsResult = MutableSharedFlow<RpsResponse>()
-    val rpsResult: SharedFlow<RpsResponse> = _rpsResult.asSharedFlow()
-
     private val miniGameSettleMutex = Mutex()
     private var pendingMiniGameSettles: Int = 0
+    private var treasureDiveTransitionJob: Job? = null
     private var activeBjRoundId: String? = null
     private var localBjDeck: MutableList<String> = mutableListOf()
     private var localBjPlayerCards: MutableList<String> = mutableListOf()
@@ -114,6 +158,7 @@ class PetViewModel(
             launch { loadFoodBag() }
             when (val res = petRepository.getPets()) {
                 is Resource.Success -> {
+                    _loadError.value = null
                     val list = sortPetsByRarity(res.data.pets)
                     _petList.value = list
                     _activePet.value = res.data.activePet ?: list.firstOrNull { it.isActive }
@@ -121,7 +166,11 @@ class PetViewModel(
                 }
                 is Resource.Error -> {
                     _isInitialHydrated.value = true
-                    _actionFeedback.emit(res.message)
+                    if (_activePet.value == null && _petList.value.isEmpty()) {
+                        _loadError.value = res.message
+                    } else {
+                        _actionFeedback.emit(res.message)
+                    }
                 }
                 Resource.Loading -> {}
             }
@@ -174,100 +223,290 @@ class PetViewModel(
         }
     }
 
-    fun playRps(choice: String) {
+    fun resetTreasureDive() {
+        treasureDiveTransitionJob?.cancel()
+        treasureDiveTransitionJob = null
+        _isTreasureDiveBusy.value = false
+        _treasureDiveState.value = null
+    }
+
+    fun onTreasureDiveSheetDismissed() {
+        val current = _treasureDiveState.value
+        val isActiveRound = current != null &&
+            current.phase in setOf(DivePhase.IDLE, DivePhase.REVEAL_SAFE, DivePhase.CLOSING)
+        if (current != null && isActiveRound && current.clearedFloors >= 1) {
+            cashoutTreasureDive()
+        }
+        resetTreasureDive()
+    }
+
+    fun startTreasureDive() {
         val pet = _activePet.value ?: run {
             viewModelScope.launch {
-                _actionFeedback.emit("You must have an active pet equipped to play mini-games")
+                _actionFeedback.emit("You must have an active pet equipped to play mini-games!")
             }
             return
         }
-        val playerChoice = choice.lowercase().trim()
-        val choices = listOf("rock", "paper", "scissors")
-        val petChoice = choices[Random.nextInt(choices.size)]
-        val winPairs = setOf("rock" to "scissors", "scissors" to "paper", "paper" to "rock")
-
-        val outcome: String
-        val affectionGained: Float
-        var coinsDropped = 0
-        var msg: String
-        when {
-            playerChoice == petChoice -> {
-                outcome = "tie"
-                affectionGained = 3f
-                msg = "It's a draw! Both chose $playerChoice. Your pet enjoyed playing!"
+        val coins = _player.value?.stats?.coins ?: playerRepository.cachedMemoryPlayer?.stats?.coins ?: 0
+        if (coins < 10) {
+            viewModelScope.launch {
+                _actionFeedback.emit("Need 10 Coins to enter Dragon's Treasure Dive!")
             }
-            (playerChoice to petChoice) in winPairs -> {
-                outcome = "win"
-                affectionGained = 10f
-                if (Random.nextFloat() < 0.5f) {
-                    coinsDropped = Random.nextInt(1, 6)
-                }
-                msg = "Victory! Your $playerChoice beats $petChoice! Your pet is super happy!"
-            }
-            else -> {
-                outcome = "lose"
-                affectionGained = 1f
-                msg = "Your pet's $petChoice beats $playerChoice! Your pet looks proud!"
-            }
-        }
-        if (coinsDropped > 0) {
-            msg += " Found $coinsDropped coin${if (coinsDropped != 1) "s" else ""} on the floor!"
+            return
         }
 
-        val newAffection = ((pet.affection + affectionGained).coerceIn(0f, 100f) * 10f).toInt() / 10f
-        val currentCoins = _player.value?.stats?.coins ?: playerRepository.cachedMemoryPlayer?.stats?.coins
-        val newCoins = currentCoins?.let { it + coinsDropped }
+        treasureDiveTransitionJob?.cancel()
+        treasureDiveTransitionJob = null
+        _isTreasureDiveBusy.value = false
+
         val roundId = UUID.randomUUID().toString().replace("-", "").take(24)
+        val traps = List(4) { Random.nextInt(3) }
+        val (firstCoins, firstAff) = treasureDiveRewardForFloor(1)
+
+        _treasureDiveState.value = LocalTreasureDiveUiState(
+            roundId = roundId,
+            phase = DivePhase.IDLE,
+            floor = 1,
+            preBetCoins = coins,
+            clearedFloors = 0,
+            trapIndices = traps,
+            pickedChests = emptyList(),
+            currentPayoutCoins = 0,
+            currentAffectionReward = 0f,
+            nextPayoutCoins = firstCoins,
+            nextAffectionReward = firstAff,
+            remainingCoins = coins - 10,
+            affectionDelta = 0f,
+            currentAffection = pet.affection,
+            message = "Floor 1: Pick a chest! 2 hold treasure, 1 hides a dragon trap.",
+        )
+    }
+
+    fun pickTreasureChest(chestIndex: Int, reducedMotion: Boolean = false) {
+        val current = _treasureDiveState.value ?: return
+        val pet = _activePet.value ?: return
+        if (current.phase != DivePhase.IDLE || chestIndex !in 0..2) return
+
+        val currentFloor = current.floor
+        val currentTrap = current.trapIndices.getOrElse(currentFloor - 1) { 0 }
+        val newPicks = current.pickedChests + chestIndex
+
+        if (chestIndex == currentTrap) {
+            val finalCoins = (current.preBetCoins - 10).coerceAtLeast(0)
+            val newAffection = ((pet.affection - 5f).coerceIn(0f, 100f) * 10f).toInt() / 10f
+
+            updateActiveAffectionState(newAffection)
+            petRepository.updateActivePetAffectionLocal(newAffection)
+
+            _treasureDiveState.value = current.copy(
+                phase = DivePhase.TRAPPED,
+                pickedChests = newPicks,
+                pickedChestIndex = chestIndex,
+                revealedTrapIndex = currentTrap,
+                currentPayoutCoins = 0,
+                currentAffectionReward = 0f,
+                nextPayoutCoins = 0,
+                nextAffectionReward = 0f,
+                remainingCoins = finalCoins,
+                affectionDelta = -5f,
+                currentAffection = newAffection,
+                lastFloorRewardText = null,
+                message = "Ambush on Floor $currentFloor! Lost 10 Coins & ${pet.name} got startled (-5 Affection).",
+            )
+
+            viewModelScope.launch {
+                playerRepository.applyLocalStatsPatch(coins = finalCoins)
+                playerRepository.cachedMemoryPlayer?.let { _player.value = it }
+                _reactionEvent.emit("💥 Trap sprung! Better luck next dive!")
+                settleLocalTreasureDiveAsync(
+                    roundId = current.roundId,
+                    trapIndices = current.trapIndices,
+                    pickedChests = newPicks,
+                    outcome = "trapped",
+                )
+            }
+            return
+        }
+
+        val cleared = currentFloor
+        val (payoutCoins, payoutAff) = treasureDiveRewardForFloor(cleared)
+        if (cleared >= current.maxFloors) {
+            val netProfit = payoutCoins - current.stakeCoins
+            val finalCoins = (current.preBetCoins + netProfit).coerceAtLeast(0)
+            val newAffection = ((pet.affection + payoutAff).coerceIn(0f, 100f) * 10f).toInt() / 10f
+
+            updateActiveAffectionState(newAffection)
+            petRepository.updateActivePetAffectionLocal(newAffection)
+
+            _treasureDiveState.value = current.copy(
+                phase = DivePhase.JACKPOT,
+                floor = cleared,
+                clearedFloors = cleared,
+                pickedChests = newPicks,
+                pickedChestIndex = chestIndex,
+                revealedTrapIndex = currentTrap,
+                currentPayoutCoins = payoutCoins,
+                currentAffectionReward = payoutAff,
+                nextPayoutCoins = payoutCoins,
+                nextAffectionReward = payoutAff,
+                remainingCoins = finalCoins,
+                affectionDelta = payoutAff,
+                currentAffection = newAffection,
+                lastFloorRewardText = "+$payoutCoins 🪙 · +${payoutAff.toInt()} ❤️",
+                message = "DRAGON JACKPOT! Cleared all ${current.maxFloors} floors: +$payoutCoins Coins & +${payoutAff.toInt()} Affection!",
+            )
+
+            viewModelScope.launch {
+                playerRepository.applyLocalStatsPatch(coins = finalCoins)
+                playerRepository.cachedMemoryPlayer?.let { _player.value = it }
+                _reactionEvent.emit("👑 DRAGON JACKPOT! +$netProfit 🪙 & +${payoutAff.toInt()} ❤️!")
+                settleLocalTreasureDiveAsync(
+                    roundId = current.roundId,
+                    trapIndices = current.trapIndices,
+                    pickedChests = newPicks,
+                    outcome = "jackpot",
+                )
+            }
+            return
+        }
+
+        val nextFloor = cleared + 1
+        val (nextCoins, nextAff) = treasureDiveRewardForFloor(nextFloor)
+        _treasureDiveState.value = current.copy(
+            phase = DivePhase.REVEAL_SAFE,
+            floor = currentFloor,
+            clearedFloors = cleared,
+            pickedChests = newPicks,
+            pickedChestIndex = chestIndex,
+            revealedTrapIndex = currentTrap,
+            currentPayoutCoins = payoutCoins,
+            currentAffectionReward = payoutAff,
+            nextPayoutCoins = nextCoins,
+            nextAffectionReward = nextAff,
+            lastFloorRewardText = "+$payoutCoins 🪙 · +${payoutAff.toInt()} ❤️",
+            message = "Floor $cleared clear! Safe chest held +$payoutCoins 🪙 & +${payoutAff.toInt()} ❤️!",
+        )
+
+        treasureDiveTransitionJob?.cancel()
+        treasureDiveTransitionJob = viewModelScope.launch {
+            delay(if (reducedMotion) 550L else 850L)
+            val revealing = _treasureDiveState.value
+            if (revealing == null || revealing.roundId != current.roundId || revealing.phase != DivePhase.REVEAL_SAFE) {
+                return@launch
+            }
+            _treasureDiveState.value = revealing.copy(
+                phase = DivePhase.CLOSING,
+                lastFloorRewardText = null,
+            )
+            delay(if (reducedMotion) 80L else 220L)
+            val closing = _treasureDiveState.value
+            if (closing == null || closing.roundId != current.roundId || closing.phase != DivePhase.CLOSING) {
+                return@launch
+            }
+            _treasureDiveState.value = closing.copy(
+                phase = DivePhase.IDLE,
+                floor = nextFloor,
+                pickedChestIndex = null,
+                revealedTrapIndex = null,
+                lastFloorRewardText = null,
+                message = "Floor $nextFloor: Bank $payoutCoins 🪙 & +${payoutAff.toInt()} ❤️ now, or brave Chests!",
+            )
+        }
+    }
+
+    fun cashoutTreasureDive() {
+        val current = _treasureDiveState.value ?: return
+        val pet = _activePet.value ?: return
+        if (current.clearedFloors < 1) return
+        if (current.phase !in setOf(DivePhase.IDLE, DivePhase.REVEAL_SAFE, DivePhase.CLOSING)) return
+
+        treasureDiveTransitionJob?.cancel()
+        treasureDiveTransitionJob = null
+
+        val cleared = current.clearedFloors
+        val (payoutCoins, payoutAff) = treasureDiveRewardForFloor(cleared)
+        val netProfit = payoutCoins - current.stakeCoins
+        val finalCoins = (current.preBetCoins + netProfit).coerceAtLeast(0)
+        val newAffection = ((pet.affection + payoutAff).coerceIn(0f, 100f) * 10f).toInt() / 10f
 
         updateActiveAffectionState(newAffection)
         petRepository.updateActivePetAffectionLocal(newAffection)
 
-        viewModelScope.launch {
-            if (newCoins != null) {
-                playerRepository.applyLocalStatsPatch(coins = newCoins)
-                playerRepository.cachedMemoryPlayer?.let { _player.value = it }
-            }
-            _rpsResult.emit(
-                RpsResponse(
-                    playerChoice = playerChoice,
-                    petChoice = petChoice,
-                    outcome = outcome,
-                    affectionGained = affectionGained,
-                    currentAffection = newAffection,
-                    coinsDropped = coinsDropped,
-                    remainingCoins = newCoins,
-                    message = msg,
-                )
-            )
+        val lastTrap = current.trapIndices.getOrElse(cleared - 1) { 0 }
+        val lastPick = current.pickedChests.lastOrNull()
+        _treasureDiveState.value = current.copy(
+            phase = DivePhase.CASHED_OUT,
+            floor = cleared,
+            pickedChestIndex = lastPick,
+            revealedTrapIndex = lastTrap,
+            currentPayoutCoins = payoutCoins,
+            currentAffectionReward = payoutAff,
+            remainingCoins = finalCoins,
+            affectionDelta = payoutAff,
+            currentAffection = newAffection,
+            lastFloorRewardText = null,
+            message = "Escaped safely from Floor $cleared! Collected $payoutCoins Coins (+${payoutAff.toInt()} Affection).",
+        )
 
-            // Verify and settle the completed round once in a sequential background queue
-            pendingMiniGameSettles++
-            try {
-                miniGameSettleMutex.withLock {
-                    val res = petRepository.settleRps(
-                        RpsSettleRequest(
-                            roundId = roundId,
-                            playerChoice = playerChoice,
-                            petChoice = petChoice,
-                            outcome = outcome,
-                            coinsDropped = coinsDropped,
-                        )
-                    )
-                    if (res is Resource.Success && pendingMiniGameSettles <= 1) {
-                        updateActiveAffectionState(res.data.currentAffection)
-                        res.data.remainingCoins?.let {
-                            playerRepository.applyLocalStatsPatch(coins = it)
-                            playerRepository.cachedMemoryPlayer?.let { p -> _player.value = p }
-                        }
-                    } else if (res is Resource.Error) {
-                        _actionFeedback.emit(res.message)
-                        refreshPlayerProfile()
-                    }
-                }
-            } finally {
-                pendingMiniGameSettles = (pendingMiniGameSettles - 1).coerceAtLeast(0)
-            }
+        viewModelScope.launch {
+            playerRepository.applyLocalStatsPatch(coins = finalCoins)
+            playerRepository.cachedMemoryPlayer?.let { _player.value = it }
+            _reactionEvent.emit("💰 Escaped with +$netProfit 🪙 & +${payoutAff.toInt()} ❤️!")
+            settleLocalTreasureDiveAsync(
+                roundId = current.roundId,
+                trapIndices = current.trapIndices,
+                pickedChests = current.pickedChests,
+                outcome = "cashed_out",
+            )
         }
+    }
+
+    private suspend fun settleLocalTreasureDiveAsync(
+        roundId: String,
+        trapIndices: List<Int>,
+        pickedChests: List<Int>,
+        outcome: String,
+    ) {
+        pendingMiniGameSettles++
+        try {
+            miniGameSettleMutex.withLock {
+                val res = petRepository.settleTreasureDive(
+                    TreasureDiveSettleRequest(
+                        roundId = roundId,
+                        trapIndices = trapIndices,
+                        pickedChests = pickedChests,
+                        outcome = outcome,
+                    )
+                )
+                if (res is Resource.Success && pendingMiniGameSettles <= 1) {
+                    val settled: TreasureDiveStateResponse = res.data
+                    updateActiveAffectionState(settled.currentAffection)
+                    playerRepository.applyLocalStatsPatch(coins = settled.remainingCoins)
+                    playerRepository.cachedMemoryPlayer?.let { _player.value = it }
+                    val ui = _treasureDiveState.value
+                    if (ui != null && ui.roundId == roundId &&
+                        ui.phase in setOf(DivePhase.TRAPPED, DivePhase.CASHED_OUT, DivePhase.JACKPOT)
+                    ) {
+                        _treasureDiveState.value = ui.copy(
+                            remainingCoins = settled.remainingCoins,
+                            currentAffection = settled.currentAffection,
+                        )
+                    }
+                } else if (res is Resource.Error) {
+                    _actionFeedback.emit(res.message)
+                    refreshPlayerProfile()
+                }
+            }
+        } finally {
+            pendingMiniGameSettles = (pendingMiniGameSettles - 1).coerceAtLeast(0)
+        }
+    }
+
+    private fun treasureDiveRewardForFloor(floor: Int): Pair<Int, Float> = when (floor) {
+        1 -> 12 to 6f
+        2 -> 22 to 14f
+        3 -> 38 to 24f
+        else -> 65 to 40f
     }
 
     fun startBlackjack() {
@@ -382,6 +621,7 @@ class PetViewModel(
         localBjDeck.clear()
         localBjPlayerCards.clear()
         localBjDealerCards.clear()
+        _isBlackjackBusy.value = false
         _blackjackState.value = null
     }
 
@@ -537,53 +777,66 @@ class PetViewModel(
     }
 
     fun feedPet(foodId: String? = null) {
+        if (_isFeeding.value) return
+        val pet = _activePet.value ?: return
+        if (pet.affection >= 100f) {
+            viewModelScope.launch {
+                _actionFeedback.emit("❤️ ${pet.name}'s affection is already at 100%!")
+            }
+            return
+        }
         viewModelScope.launch {
-            when (val res = petRepository.feedPet(foodId)) {
-                is Resource.Success -> {
-                    val response = res.data
-                    _actionFeedback.emit(response.message)
-                    val reactionMsg = if (response.hpHealed > 0) {
-                        "😋 好吃! Delicious! +${response.affectionGained.toInt()} ❤️ & +${response.hpHealed} HP!"
-                    } else {
-                        "😋 好吃! Delicious! +${response.affectionGained.toInt()} ❤️ Affection!"
-                    }
-                    _reactionEvent.emit(reactionMsg)
-                    updateActiveAffectionState(response.currentAffection)
-                    when {
-                        foodId != null && foodId != "quick_snack" -> {
-                            _foodBag.value = _foodBag.value.mapNotNull { item ->
-                                if (item.itemId != foodId) {
-                                    item
-                                } else if (item.quantity > 1) {
-                                    item.copy(quantity = item.quantity - 1)
-                                } else {
-                                    null
+            _isFeeding.value = true
+            try {
+                when (val res = petRepository.feedPet(foodId)) {
+                    is Resource.Success -> {
+                        val response = res.data
+                        _actionFeedback.emit(response.message)
+                        val reactionMsg = if (response.hpHealed > 0) {
+                            "😋 好吃! Delicious! +${response.affectionGained.toInt()} ❤️ & +${response.hpHealed} HP!"
+                        } else {
+                            "😋 好吃! Delicious! +${response.affectionGained.toInt()} ❤️ Affection!"
+                        }
+                        _reactionEvent.emit(reactionMsg)
+                        updateActiveAffectionState(response.currentAffection)
+                        when {
+                            foodId != null && foodId != "quick_snack" -> {
+                                _foodBag.value = _foodBag.value.mapNotNull { item ->
+                                    if (item.itemId != foodId) {
+                                        item
+                                    } else if (item.quantity > 1) {
+                                        item.copy(quantity = item.quantity - 1)
+                                    } else {
+                                        null
+                                    }
+                                }
+                                shopRepository.decrementItemQuantityLocal(foodId)
+                            }
+                            foodId == "quick_snack" -> {
+                                val currentCoins = _player.value?.stats?.coins
+                                if (currentCoins != null) {
+                                    playerRepository.applyLocalStatsPatch(
+                                        coins = (currentCoins - 15).coerceAtLeast(0),
+                                        hp = response.currentPlayerHp,
+                                    )
                                 }
                             }
-                            shopRepository.decrementItemQuantityLocal(foodId)
-                        }
-                        foodId == "quick_snack" -> {
-                            val currentCoins = _player.value?.stats?.coins
-                            if (currentCoins != null) {
-                                playerRepository.applyLocalStatsPatch(
-                                    coins = (currentCoins - 15).coerceAtLeast(0),
-                                    hp = response.currentPlayerHp,
-                                )
+                            else -> {
+                                launch { loadFoodBag() }
+                                launch { refreshPlayerProfile() }
                             }
                         }
-                        else -> {
-                            launch { loadFoodBag() }
-                            launch { refreshPlayerProfile() }
+                        if (foodId != "quick_snack") {
+                            playerRepository.applyLocalStatsPatch(hp = response.currentPlayerHp)
                         }
                     }
-                    if (foodId != "quick_snack") {
-                        playerRepository.applyLocalStatsPatch(hp = response.currentPlayerHp)
+                    is Resource.Error -> {
+                        _actionFeedback.emit(res.message)
                     }
+                    Resource.Loading -> {}
                 }
-                is Resource.Error -> {
-                    _actionFeedback.emit(res.message)
-                }
-                Resource.Loading -> {}
+            } finally {
+                _isFeeding.value = false
             }
         }
     }

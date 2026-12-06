@@ -7,9 +7,10 @@ import com.faldo.hsk_quest.data.model.FeedPetRequest
 import com.faldo.hsk_quest.data.model.FeedPetResponse
 import com.faldo.hsk_quest.data.model.PetItem
 import com.faldo.hsk_quest.data.model.PetListResponse
-import com.faldo.hsk_quest.data.model.RpsRequest
-import com.faldo.hsk_quest.data.model.RpsResponse
-import com.faldo.hsk_quest.data.model.RpsSettleRequest
+import com.faldo.hsk_quest.data.model.TreasureDiveCashoutRequest
+import com.faldo.hsk_quest.data.model.TreasureDivePickRequest
+import com.faldo.hsk_quest.data.model.TreasureDiveSettleRequest
+import com.faldo.hsk_quest.data.model.TreasureDiveStateResponse
 import com.faldo.hsk_quest.data.remote.ApiErrorParser
 import com.faldo.hsk_quest.data.remote.ApiService
 import com.faldo.hsk_quest.util.Resource
@@ -108,35 +109,55 @@ class PetRepository(
         }
     }
 
-    suspend fun playRps(choice: String): Resource<RpsResponse> = withContext(Dispatchers.IO) {
+    suspend fun startTreasureDive(): Resource<TreasureDiveStateResponse> = withContext(Dispatchers.IO) {
         try {
-            val response = api.playRps(RpsRequest(choice = choice))
-            if (response.isSuccessful && response.body() != null) {
-                val body = response.body()!!
-                updateActivePetAffectionLocal(body.currentAffection)
+            val response = api.startTreasureDive()
+            val body = response.body()
+            if (response.isSuccessful && body != null) {
                 Resource.Success(body)
             } else {
                 Resource.Error(ApiErrorParser.parse(response))
             }
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "Failed to play Rock-Paper-Scissors")
+            Resource.Error(e.message ?: "Failed to start Dragon's Treasure Dive")
         }
     }
 
-    suspend fun settleRps(request: RpsSettleRequest): Resource<RpsResponse> = withContext(Dispatchers.IO) {
-        try {
-            val response = api.settleRps(request)
-            val body = response.body()
-            if (response.isSuccessful && body != null) {
-                updateActivePetAffectionLocal(body.currentAffection)
-                Resource.Success(body)
-            } else {
-                Resource.Error(ApiErrorParser.parse(response))
+    suspend fun pickTreasureChest(gameToken: String, chestIndex: Int): Resource<TreasureDiveStateResponse> =
+        withContext(Dispatchers.IO) {
+            try {
+                val response = api.pickTreasureChest(
+                    TreasureDivePickRequest(gameToken = gameToken, chestIndex = chestIndex)
+                )
+                val body = response.body()
+                if (response.isSuccessful && body != null) {
+                    if (body.status != "playing") {
+                        updateActivePetAffectionLocal(body.currentAffection)
+                    }
+                    Resource.Success(body)
+                } else {
+                    Resource.Error(ApiErrorParser.parse(response))
+                }
+            } catch (e: Exception) {
+                Resource.Error(e.message ?: "Failed to open treasure chest")
             }
-        } catch (e: Exception) {
-            Resource.Error(e.message ?: "Failed to sync Rock-Paper-Scissors")
         }
-    }
+
+    suspend fun cashoutTreasureDive(gameToken: String): Resource<TreasureDiveStateResponse> =
+        withContext(Dispatchers.IO) {
+            try {
+                val response = api.cashoutTreasureDive(TreasureDiveCashoutRequest(gameToken = gameToken))
+                val body = response.body()
+                if (response.isSuccessful && body != null) {
+                    updateActivePetAffectionLocal(body.currentAffection)
+                    Resource.Success(body)
+                } else {
+                    Resource.Error(ApiErrorParser.parse(response))
+                }
+            } catch (e: Exception) {
+                Resource.Error(e.message ?: "Failed to cash out Treasure Dive")
+            }
+        }
 
     suspend fun settleBlackjack(request: BlackjackSettleRequest): Resource<BlackjackStateResponse> = withContext(Dispatchers.IO) {
         try {
@@ -152,6 +173,22 @@ class PetRepository(
             Resource.Error(e.message ?: "Failed to sync Blackjack")
         }
     }
+
+    suspend fun settleTreasureDive(request: TreasureDiveSettleRequest): Resource<TreasureDiveStateResponse> =
+        withContext(Dispatchers.IO) {
+            try {
+                val response = api.settleTreasureDive(request)
+                val body = response.body()
+                if (response.isSuccessful && body != null) {
+                    updateActivePetAffectionLocal(body.currentAffection)
+                    Resource.Success(body)
+                } else {
+                    Resource.Error(ApiErrorParser.parse(response))
+                }
+            } catch (e: Exception) {
+                Resource.Error(e.message ?: "Failed to sync Dragon's Treasure Dive")
+            }
+        }
 
     suspend fun startBlackjack(): Resource<BlackjackStateResponse> = withContext(Dispatchers.IO) {
         try {

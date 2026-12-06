@@ -27,6 +27,58 @@ async def lifespan(app: FastAPI):
     """Create all database tables on startup, run idempotent index/league migrations, dispose on shutdown."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        if conn.dialect.name == "postgresql":
+            await conn.execute(
+                text(
+                    "ALTER TABLE battle_history "
+                    "ADD COLUMN IF NOT EXISTS algorithm_mode VARCHAR(24) NOT NULL DEFAULT 'rule_based'"
+                )
+            )
+            await conn.execute(
+                text(
+                    "ALTER TABLE battle_history "
+                    "ADD COLUMN IF NOT EXISTS client_battle_id VARCHAR(64)"
+                )
+            )
+            await conn.execute(
+                text(
+                    "ALTER TABLE users "
+                    "ADD COLUMN IF NOT EXISTS is_test_account BOOLEAN NOT NULL DEFAULT FALSE"
+                )
+            )
+        else:
+            cols_result = await conn.execute(text("PRAGMA table_info(battle_history)"))
+            existing_cols = {row[1] for row in cols_result.fetchall()}
+            if "algorithm_mode" not in existing_cols:
+                await conn.execute(
+                    text(
+                        "ALTER TABLE battle_history "
+                        "ADD COLUMN algorithm_mode VARCHAR(24) NOT NULL DEFAULT 'rule_based'"
+                    )
+                )
+            if "client_battle_id" not in existing_cols:
+                await conn.execute(
+                    text(
+                        "ALTER TABLE battle_history "
+                        "ADD COLUMN client_battle_id VARCHAR(64)"
+                    )
+                )
+            user_cols_res = await conn.execute(text("PRAGMA table_info(users)"))
+            user_cols = {row[1] for row in user_cols_res.fetchall()}
+            if "is_test_account" not in user_cols:
+                await conn.execute(
+                    text(
+                        "ALTER TABLE users "
+                        "ADD COLUMN is_test_account BOOLEAN NOT NULL DEFAULT 0"
+                    )
+                )
+        await conn.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_battle_history_user_client_id "
+                "ON battle_history (user_id, client_battle_id) "
+                "WHERE client_battle_id IS NOT NULL"
+            )
+        )
         await conn.execute(
             text(
                 "CREATE INDEX IF NOT EXISTS ix_battle_history_created_at "

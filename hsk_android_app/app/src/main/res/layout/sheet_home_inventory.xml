@@ -100,21 +100,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
-            android:text="Visit the Merchant Shop to stock up on HP Meals, Battle Potions, and Pet Treats!"
+            android:text="Visit the Merchant Shop below to stock up on HP Meals, Battle Potions, and Pet Treats!"
             android:textColor="@color/hq_text_muted"
             android:textSize="12sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_sheet_go_shop"
-            style="@style/HqButton.Primary"
-            android:layout_width="wrap_content"
-            android:layout_height="42dp"
-            android:layout_marginTop="12dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:paddingHorizontal="16dp"
-            android:text="🏪 Go to Merchant Shop"
-            android:textSize="13sp" />
     </LinearLayout>
 
     <!-- Bottom Action Buttons -->

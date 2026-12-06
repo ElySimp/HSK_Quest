@@ -34,6 +34,7 @@ data class ToneEvaluationResult(
     val syllableReports: List<SyllableToneReport>,
     val feedback: String,
     val inferenceTimeMs: Long = 0L,
+    val audioQuality: AudioQualityReport? = null,
 )
 
 /**
@@ -69,6 +70,7 @@ class TfliteMandarinToneEvaluator private constructor(
         if (variants.isEmpty()) return null
 
         val startMs = SystemClock.elapsedRealtime()
+        val quality = MandarinAudioFeatureExtractor.analyzeAudioQuality(wav16k)
         val trimmed = MandarinAudioFeatureExtractor.trimToMaxWindow(wav16k)
         val features = MandarinAudioFeatureExtractor.extractFeatures(trimmed)
 
@@ -110,7 +112,7 @@ class TfliteMandarinToneEvaluator private constructor(
                 best = candidate
             }
         }
-        return best
+        return best?.copy(audioQuality = quality)
     }
 
     private fun isBetterResult(candidate: ToneEvaluationResult, current: ToneEvaluationResult): Boolean {
@@ -282,10 +284,16 @@ class TfliteMandarinToneEvaluator private constructor(
 
             val toneScorePct = if (numSyllables > 0) (pTargetSum / numSyllables) * 100f else 0f
 
+            val requiredMinPhoneSim = if (targetIds.size <= meta.shortWordMaxPhones) {
+                meta.shortWordMinPhoneSimPct
+            } else {
+                meta.minPhoneSimPct
+            }
+
             val grade: SpeechGrade
             val dmgPct: Int
             when {
-                phoneSimPct < meta.minPhoneSimPct -> {
+                phoneSimPct < requiredMinPhoneSim -> {
                     grade = SpeechGrade.NO_MATCH
                     dmgPct = meta.noMatchDamagePct
                 }

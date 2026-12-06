@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Needed in Phase 2D for speaking challenges -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Needed for real-time Pleco-style Camera OCR -->

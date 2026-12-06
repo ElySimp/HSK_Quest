@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/settings_root"
     android:layout_width="match_parent"
@@ -24,13 +25,13 @@
             android:layout_height="wrap_content"
             android:background="@drawable/bg_card_gold_border"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="16dp">
 
             <TextView
                 style="@style/HqText.HeroName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="⚙️ CAT-QUEST Settings"
+                android:text="⚙️ Settings"
                 android:textSize="20sp" />
 
             <TextView
@@ -38,56 +39,608 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Switch the battle question scheduler between Rule-Based baseline (Engine A) and Machine Learning CAT (Engine B)."
+                android:text="Audio levels, Mandarin voice pacing, and battle comfort options."
                 android:textSize="12.5sp" />
+        </LinearLayout>
 
+        <!-- AUDIO Section Header -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.08"
+            android:text="AUDIO"
+            android:textColor="@color/hq_gold"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <!-- Sound Effects Master Switch -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🔊 Sound Effects"
+                        android:textColor="@color/hq_text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Combat hits, coins, chests, and cards"
+                        android:textColor="@color/hq_text_secondary"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switch_sfx"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+
+            <!-- SFX Volume Slider + Test -->
+            <LinearLayout
+                android:id="@+id/layout_sfx_volume_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Active Mode:"
+                    android:text="Volume"
                     android:textColor="@color/hq_text_secondary"
                     android:textSize="12sp" />
 
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slider_sfx_volume"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="6dp"
+                    android:layout_weight="1"
+                    android:stepSize="5"
+                    android:value="80"
+                    android:valueFrom="0"
+                    android:valueTo="100"
+                    app:labelBehavior="gone"
+                    app:thumbColor="@color/hq_gold"
+                    app:tickVisible="false"
+                    app:trackColorActive="@color/hq_gold"
+                    app:trackColorInactive="@color/hq_stroke" />
+
                 <TextView
-                    android:id="@+id/tv_settings_active_badge"
+                    android:id="@+id/tv_sfx_volume_value"
+                    style="@style/HqText.PixelStat"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:minWidth="40dp"
+                    android:textColor="@color/hq_gold"
+                    android:textSize="13sp"
+                    tools:text="80%" />
+
+                <TextView
+                    android:id="@+id/btn_test_sfx"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_stat_box"
+                    android:clickable="true"
+                    android:contentDescription="Test sound effect"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="▶"
+                    android:textColor="@color/hq_gold"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="10dp"
+                android:background="@color/hq_stroke" />
+
+            <!-- Mandarin Voice Volume -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="🗣️ Mandarin Voice Volume"
+                    android:textColor="@color/hq_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_tts_volume_value"
+                    style="@style/HqText.PixelStat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:minWidth="44dp"
+                    android:textColor="@color/hq_gold"
+                    android:textSize="13sp"
+                    tools:text="95%" />
+            </LinearLayout>
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/slider_tts_volume"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:stepSize="5"
+                android:value="95"
+                android:valueFrom="0"
+                android:valueTo="100"
+                app:labelBehavior="gone"
+                app:thumbColor="@color/hq_gold"
+                app:tickVisible="false"
+                app:trackColorActive="@color/hq_gold"
+                app:trackColorInactive="@color/hq_stroke" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="8dp"
+                android:background="@color/hq_stroke" />
+
+            <!-- Mandarin Speech Speed + Test Voice -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="🎙️ Speech Speed"
+                    android:textColor="@color/hq_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_tts_speed_value"
+                    style="@style/HqText.PixelStat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:minWidth="48dp"
+                    android:textColor="@color/hq_gold"
+                    android:textSize="13sp"
+                    tools:text="0.85×" />
+
+                <TextView
+                    android:id="@+id/btn_test_tts"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_stat_box"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
                     android:paddingHorizontal="10dp"
-                    android:paddingVertical="3dp"
-                    android:textColor="@color/hq_gold"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    tools:text="Engine A · Rule-Based" />
+                    android:text="🔊 Test"
+                    android:textColor="@color/hq_jade"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/slider_tts_speed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:stepSize="5"
+                android:value="85"
+                android:valueFrom="60"
+                android:valueTo="130"
+                app:labelBehavior="gone"
+                app:thumbColor="@color/hq_gold"
+                app:tickVisible="false"
+                app:trackColorActive="@color/hq_gold"
+                app:trackColorInactive="@color/hq_stroke" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_tts_slow"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="Slow"
+                    android:textAllCaps="false"
+                    android:textSize="11.5sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_tts_normal"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="Normal"
+                    android:textAllCaps="false"
+                    android:textSize="11.5sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_tts_fast"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:text="Fast"
+                    android:textAllCaps="false"
+                    android:textSize="11.5sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Question Engine Section -->
+        <!-- BATTLE & COMFORT Section Header -->
         <TextView
-            style="@style/HqText.Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Battle Question Engine"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.08"
+            android:text="BATTLE &amp; COMFORT"
             android:textColor="@color/hq_gold"
-            android:textSize="16sp" />
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
-        <!-- Option A: Rule-Based -->
         <LinearLayout
-            android:id="@+id/card_engine_rule_based"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_card_gold_border"
-            android:clickable="true"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="6dp">
+
+            <!-- Speaking Challenges -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingVertical="6dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🎙️ Speaking Challenges"
+                        android:textColor="@color/hq_text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Mic pronunciation rounds in Elite &amp; Boss fights"
+                        android:textColor="@color/hq_text_secondary"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switch_speaking_challenges"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="4dp"
+                android:background="@color/hq_stroke" />
+
+            <!-- Auto-play Listening Audio -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingVertical="6dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🎧 Auto-Play Listening Audio"
+                        android:textColor="@color/hq_text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Automatically speak Listening questions on start"
+                        android:textColor="@color/hq_text_secondary"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switch_auto_play_listening"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="4dp"
+                android:background="@color/hq_stroke" />
+
+            <!-- Haptic Feedback -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingVertical="6dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="📳 Haptic Feedback"
+                        android:textColor="@color/hq_text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Tactile vibration on combat hits, traps, and cards"
+                        android:textColor="@color/hq_text_secondary"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switch_haptics"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="4dp"
+                android:background="@color/hq_stroke" />
+
+            <!-- Reduced Motion -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingVertical="6dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="✨ Reduced Motion"
+                        android:textColor="@color/hq_text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Minimize screen shakes and pulsing idle motion"
+                        android:textColor="@color/hq_text_secondary"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switch_reduced_motion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="4dp"
+                android:background="@color/hq_stroke" />
+
+            <!-- Keep Screen Awake in Battle -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingVertical="6dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🔆 Keep Screen Awake in Battle"
+                        android:textColor="@color/hq_text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Prevent display sleep while reading or writing Hanzi"
+                        android:textColor="@color/hq_text_secondary"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switch_keep_screen_awake"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Reset Preferences Action -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_reset_settings"
+            style="@style/HqButton.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:text="Reset to Default"
+            android:textColor="@color/hq_crimson"
+            android:textSize="13sp"
+            app:cornerRadius="12dp"
+            app:strokeColor="@color/hq_crimson" />
+
+        <!-- Hidden Developer & Research Section (only visible when server-verified or Test Account) -->
+        <LinearLayout
+            android:id="@+id/layout_dev_tools_section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_gold_border"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🧪 Research &amp; Developer Mode"
+                        android:textColor="@color/hq_jade"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_settings_active_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/hq_gold"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        tools:text="Engine A · Rule-Based" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_lock_dev_mode"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:text="🔒 Lock"
+                    android:textAllCaps="false"
+                    android:textColor="@color/hq_crimson"
+                    android:textSize="11.5sp"
+                    app:strokeColor="@color/hq_crimson" />
+            </LinearLayout>
+
+            <!-- Question Engine Section -->
+            <TextView
+                style="@style/HqText.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Battle Question Engine"
+                android:textColor="@color/hq_gold"
+                android:textSize="16sp" />
+
+            <!-- Option A: Rule-Based -->
+            <LinearLayout
+                android:id="@+id/card_engine_rule_based"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card_gold_border"
+                android:clickable="true"
             android:focusable="true"
             android:orientation="vertical"
             android:padding="16dp">
@@ -299,5 +852,99 @@
                     tools:text="Active (TFLite)" />
             </LinearLayout>
         </LinearLayout>
+
+        <!-- Dynamic Server URL Section -->
+        <TextView
+            style="@style/HqText.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Backend Server URL"
+            android:textColor="@color/hq_gold"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:id="@+id/tv_effective_server_url"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/hq_jade"
+                android:textSize="12sp"
+                tools:text="Active: https://example.ngrok-free.dev" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Set a dynamic ngrok or LAN backend URL without rebuilding the APK. Leave blank for default."
+                android:textColor="@color/hq_text_secondary"
+                android:textSize="11.5sp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/HqInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:hint="https://xxxx.ngrok-free.dev or http://10.0.2.2:8000">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_custom_server_url"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionDone"
+                    android:inputType="textUri"
+                    android:maxLines="1"
+                    android:textColor="@color/hq_text_primary"
+                    android:textSize="13sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="end"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_reset_server_url"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:text="Reset Default"
+                    android:textAllCaps="false"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_save_server_url"
+                    style="@style/HqButton.Primary.Compact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:text="Save URL"
+                    android:textAllCaps="false"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+        </LinearLayout>
+
+        <!-- Version Footer (tap 5x to prompt server-verified Dev Mode unlock) -->
+        <TextView
+            android:id="@+id/tv_settings_version_footer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:minHeight="40dp"
+            android:paddingVertical="8dp"
+            android:text="MaoCAT · v1.0"
+            android:textColor="@color/hq_text_muted"
+            android:textSize="11.5sp" />
     </LinearLayout>
 </ScrollView>

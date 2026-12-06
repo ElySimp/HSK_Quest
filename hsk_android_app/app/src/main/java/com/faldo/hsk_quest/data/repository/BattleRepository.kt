@@ -20,52 +20,120 @@ class BattleRepository(
     private val api: ApiService,
     private val tokenManager: TokenManager,
     private val playerDao: PlayerDao,
+    private val onLocalPlayerUpdated: ((com.faldo.hsk_quest.data.model.Player) -> Unit)? = null,
 ) {
 
-    suspend fun submitBattleResult(request: BattleResultRequest): Resource<BattleResultResponse> {
+    sealed class BattleSubmitOutcome {
+        data class Verified(val response: BattleResultResponse) : BattleSubmitOutcome()
+        data class RejectedInvalid(val httpCode: Int, val reason: String) : BattleSubmitOutcome()
+        data object Unauthorized : BattleSubmitOutcome()
+        data class TransientFailure(val reason: String) : BattleSubmitOutcome()
+    }
+
+    suspend fun submitBattleResultStructured(
+        request: BattleResultRequest,
+        applyCacheUpdate: Boolean = true,
+    ): BattleSubmitOutcome {
         return try {
             val response = api.submitBattleResult(request)
             val body = response.body()
-            if (response.isSuccessful && body != null) {
-                // Update local Room cache with persistent HP, coins, XP, and area progression
-                val username = tokenManager.getUsername()
-                if (username != null) {
-                    val cached = playerDao.getByUsername(username)
-                    if (cached != null) {
-                        val current = cached.toModel()
-                        val newCoins = if (request.result == "lose") {
-                            val lost = min(500, (current.stats.coins * 0.10).toInt())
-                            max(0, current.stats.coins - lost)
-                        } else {
-                            current.stats.coins + body.coinsEarned
-                        }
-
-                        val newLevel = body.newLevel ?: current.stats.level
-                        val newHighestArea = if (request.result == "win" && request.monsterType == "boss") {
-                            max(current.stats.highestAreaCleared, request.areaId)
-                        } else {
-                            current.stats.highestAreaCleared
-                        }
-
-                        val updatedStats = current.stats.copy(
-                            xp = if (body.levelUp) 0 else (current.stats.xp + body.xpEarned),
-                            xpToNextLevel = XpCalculator.xpToNextLevel(newLevel),
-                            coins = newCoins,
-                            level = newLevel,
-                            unspentStatPoints = body.statPointsAvailable,
-                            hp = body.survivalHp,
-                            survivalHp = body.survivalHp,
-                            highestAreaCleared = newHighestArea,
-                        )
-                        playerDao.upsert(PlayerEntity.fromModel(current.copy(stats = updatedStats)))
+            when {
+                response.isSuccessful && body != null -> {
+                    if (applyCacheUpdate) {
+                        applyVerifiedResponseToCache(request, body)
                     }
+                    BattleSubmitOutcome.Verified(body)
                 }
-                Resource.Success(body)
-            } else {
-                Resource.Error(ApiErrorParser.parse(response))
+                response.code() == 401 -> BattleSubmitOutcome.Unauthorized
+                response.code() == 400 || response.code() == 422 ->
+                    BattleSubmitOutcome.RejectedInvalid(response.code(), ApiErrorParser.parse(response))
+                else -> BattleSubmitOutcome.TransientFailure(ApiErrorParser.parse(response))
             }
         } catch (e: IOException) {
-            Resource.Error(AuthRepository.NETWORK_ERROR)
+            BattleSubmitOutcome.TransientFailure(AuthRepository.NETWORK_ERROR)
+        } catch (e: Exception) {
+            BattleSubmitOutcome.TransientFailure(e.message ?: "Unexpected sync error")
         }
+    }
+
+    suspend fun submitBattleResult(request: BattleResultRequest): Resource<BattleResultResponse> {
+        return when (val outcome = submitBattleResultStructured(request, applyCacheUpdate = true)) {
+            is BattleSubmitOutcome.Verified -> Resource.Success(outcome.response)
+            is BattleSubmitOutcome.RejectedInvalid -> Resource.Error(outcome.reason)
+            BattleSubmitOutcome.Unauthorized -> Resource.Error("Session expired")
+            is BattleSubmitOutcome.TransientFailure -> Resource.Error(outcome.reason)
+        }
+    }
+
+    private suspend fun applyVerifiedResponseToCache(
+        request: BattleResultRequest,
+        body: BattleResultResponse,
+    ) {
+        val username = tokenManager.getUsername() ?: return
+        val cached = playerDao.getByUsername(username) ?: return
+        val current = cached.toModel()
+        val newCoins = if (request.result == "lose") {
+            val lost = min(500, (current.stats.coins * 0.10).toInt())
+            max(0, current.stats.coins - lost)
+        } else {
+            current.stats.coins + body.coinsEarned
+        }
+
+        val newLevel = body.newLevel ?: current.stats.level
+        val newHighestArea = if (request.result == "win" && request.monsterType == "boss") {
+            max(current.stats.highestAreaCleared, request.areaId)
+        } else {
+            current.stats.highestAreaCleared
+        }
+
+        val updatedStats = current.stats.copy(
+            xp = if (body.levelUp) 0 else (current.stats.xp + body.xpEarned),
+            xpToNextLevel = XpCalculator.xpToNextLevel(newLevel),
+            coins = newCoins,
+            level = newLevel,
+            unspentStatPoints = body.statPointsAvailable,
+            hp = body.survivalHp,
+            survivalHp = body.survivalHp,
+            highestAreaCleared = newHighestArea,
+        )
+        val updatedPlayer = current.copy(stats = updatedStats)
+        playerDao.upsert(PlayerEntity.fromModel(updatedPlayer))
+        onLocalPlayerUpdated?.invoke(updatedPlayer)
+    }
+
+    /**
+     * Applies optimistic rewards locally when offline or waiting on background verification.
+     * Reconciled against server state when the queued submission is verified or invalidated.
+     */
+    suspend fun applyOptimisticLocalRewards(
+        username: String,
+        request: BattleResultRequest,
+        estimatedXp: Int,
+        estimatedCoins: Int,
+        survivalHp: Int,
+    ) {
+        val cached = playerDao.getByUsername(username) ?: return
+        val current = cached.toModel()
+        val newCoins = if (request.result == "lose") {
+            val lost = min(500, (current.stats.coins * 0.10).toInt())
+            max(0, current.stats.coins - lost)
+        } else {
+            current.stats.coins + max(0, estimatedCoins)
+        }
+        val newHighestArea = if (request.result == "win" && request.monsterType == "boss") {
+            max(current.stats.highestAreaCleared, request.areaId)
+        } else {
+            current.stats.highestAreaCleared
+        }
+        val updatedStats = current.stats.copy(
+            xp = current.stats.xp + max(0, estimatedXp),
+            coins = newCoins,
+            hp = survivalHp.coerceIn(1, max(1, current.stats.maxHp)),
+            survivalHp = survivalHp.coerceIn(1, max(1, current.stats.maxHp)),
+            highestAreaCleared = newHighestArea,
+        )
+        val updatedPlayer = current.copy(stats = updatedStats)
+        playerDao.upsert(PlayerEntity.fromModel(updatedPlayer))
+        onLocalPlayerUpdated?.invoke(updatedPlayer)
     }
 }

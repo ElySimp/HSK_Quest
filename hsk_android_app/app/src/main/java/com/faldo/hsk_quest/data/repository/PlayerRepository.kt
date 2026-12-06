@@ -1,11 +1,17 @@
 package com.faldo.hsk_quest.data.repository
 
+import com.faldo.hsk_quest.data.local.EngineSettingsManager
 import com.faldo.hsk_quest.data.local.TokenManager
+import com.faldo.hsk_quest.data.local.dao.AppNotificationDao
+import com.faldo.hsk_quest.data.local.dao.PendingBattleSyncDao
 import com.faldo.hsk_quest.data.local.dao.PlayerDao
+import com.faldo.hsk_quest.data.local.dao.StageProgressDao
 import com.faldo.hsk_quest.data.local.entity.PlayerEntity
 import com.faldo.hsk_quest.data.model.AllocateStatRequest
 import com.faldo.hsk_quest.data.model.DailyClaimResponse
 import com.faldo.hsk_quest.data.model.DailyStatusResponse
+import com.faldo.hsk_quest.data.model.DevModeVerifyRequest
+import com.faldo.hsk_quest.data.model.DevModeVerifyResponse
 import com.faldo.hsk_quest.data.model.Player
 import com.faldo.hsk_quest.data.model.PlayerProfileResponse
 import com.faldo.hsk_quest.data.model.PlayerStats
@@ -24,6 +30,10 @@ class PlayerRepository(
     private val api: ApiService,
     private val tokenManager: TokenManager,
     private val playerDao: PlayerDao,
+    private val stageProgressDao: StageProgressDao? = null,
+    private val pendingBattleSyncDao: PendingBattleSyncDao? = null,
+    private val appNotificationDao: AppNotificationDao? = null,
+    private val engineSettingsManager: EngineSettingsManager? = null,
 ) {
 
     @Volatile
@@ -57,6 +67,13 @@ class PlayerRepository(
                 response.isSuccessful && body != null -> {
                     cachedMemoryPlayer = body
                     playerDao.upsert(PlayerEntity.fromModel(body))
+                    engineSettingsManager?.let { mgr ->
+                        if (body.isTestAccount) {
+                            mgr.setDevModeUnlocked(body.username, true)
+                        } else {
+                            mgr.refreshDevModeForUser(body.username)
+                        }
+                    }
                     ProfileResult.Fresh(body)
                 }
                 response.code() == 401 -> ProfileResult.Unauthorized
@@ -77,8 +94,32 @@ class PlayerRepository(
             )
             val body = response.body()
             if (response.isSuccessful && body != null) {
+                val oldUsername = tokenManager.getUsername()
+                if (!oldUsername.isNullOrBlank() && oldUsername != body.username) {
+                    stageProgressDao?.renameUser(oldUsername, body.username)
+                    pendingBattleSyncDao?.renameUser(oldUsername, body.username)
+                    appNotificationDao?.renameUser(oldUsername, body.username)
+                    engineSettingsManager?.renameDevModeUser(oldUsername, body.username)
+                }
+                cachedMemoryPlayer = body
                 playerDao.upsert(PlayerEntity.fromModel(body))
                 tokenManager.updateUsername(body.username)
+                Resource.Success(body)
+            } else {
+                Resource.Error(ApiErrorParser.parse(response))
+            }
+        } catch (e: IOException) {
+            Resource.Error(AuthRepository.NETWORK_ERROR)
+        }
+    }
+
+    suspend fun verifyDevMode(passcode: String): Resource<DevModeVerifyResponse> {
+        return try {
+            val response = api.verifyDevMode(DevModeVerifyRequest(passcode.trim()))
+            val body = response.body()
+            if (response.isSuccessful && body != null && body.devModeUnlocked) {
+                val username = tokenManager.getUsername() ?: "guest"
+                engineSettingsManager?.setDevModeUnlocked(username, true)
                 Resource.Success(body)
             } else {
                 Resource.Error(ApiErrorParser.parse(response))
@@ -98,9 +139,9 @@ class PlayerRepository(
                 if (username != null) {
                     val cached = playerDao.getByUsername(username)
                     if (cached != null) {
-                        playerDao.upsert(
-                            PlayerEntity.fromModel(cached.toModel().copy(stats = body))
-                        )
+                        val updated = cached.toModel().copy(stats = body)
+                        cachedMemoryPlayer = updated
+                        playerDao.upsert(PlayerEntity.fromModel(updated))
                     }
                 }
                 Resource.Success(body)
@@ -147,7 +188,9 @@ class PlayerRepository(
                     if (cached != null) {
                         val updated = cached.toModel()
                         val updatedStats = updated.stats.copy(coins = body.totalCoins)
-                        playerDao.upsert(PlayerEntity.fromModel(updated.copy(stats = updatedStats)))
+                        val refreshed = updated.copy(stats = updatedStats)
+                        cachedMemoryPlayer = refreshed
+                        playerDao.upsert(PlayerEntity.fromModel(refreshed))
                     }
                 }
                 Resource.Success(body)

@@ -202,17 +202,17 @@ def _build_quest_catalog() -> tuple[DailyQuestDef, ...]:
         ],
     )
 
-    # 10. Play Rock-Paper-Scissors (4 quests)
+    # 10. Play Dragon's Treasure Dive (4 quests)
     add_tier_quests(
-        "pet_rps",
-        "pet_rps",
+        "treasure_dive",
+        "pet_treasure_dive",
         "pet",
-        "✊",
+        "🐉",
         [
-            (1, "Friendly Spar", "Play 1 Rock-Paper-Scissors round with your pet.", 20, 10),
-            (2, "Best of Three", "Play 2 Rock-Paper-Scissors rounds with your pet.", 25, 15),
-            (3, "Playful Rivalry", "Play 3 Rock-Paper-Scissors rounds with your pet.", 30, 15),
-            (4, "RPS Champion", "Play 4 Rock-Paper-Scissors rounds with your pet.", 35, 20),
+            (1, "Cavern Scout", "Dive into Dragon's Treasure Cavern once with your pet.", 20, 10),
+            (2, "Bold Delver", "Complete 2 Dragon's Treasure Dive runs.", 25, 15),
+            (3, "Treasure Hunter", "Complete 3 Dragon's Treasure Dive runs.", 30, 15),
+            (4, "Dragon's Hoard", "Complete 4 Dragon's Treasure Dive runs.", 35, 20),
         ],
     )
 
@@ -496,7 +496,7 @@ async def _backfill_today_activity(
             for q_def in needed_battle_quests:
                 observed = totals.get(q_def.metric, 0)
                 if q_def.metric == "coins_earned":
-                    # Preserve non-battle coin progress if already higher (e.g. RPS/Blackjack)
+                    # Preserve non-battle coin progress if already higher (e.g. Treasure Dive/Blackjack)
                     existing = records_map.get(q_def.quest_key)
                     if existing and (existing.progress or 0) > observed:
                         continue

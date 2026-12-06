@@ -19,6 +19,10 @@ class AuthInterceptor(private val tokenManager: TokenManager) : Interceptor {
         val authed = request.newBuilder()
             .header("Authorization", "Bearer $token")
             .build()
-        return chain.proceed(authed)
+        val response = chain.proceed(authed)
+        if (response.code == 401) {
+            SessionEventBus.emitSessionExpired()
+        }
+        return response
     }
 }

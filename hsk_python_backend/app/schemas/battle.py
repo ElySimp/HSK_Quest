@@ -14,6 +14,17 @@ class VocabDeltaItem(BaseModel):
     correct_delta: int = 0
 
 
+class QuestionAttemptItem(BaseModel):
+    """Single question attempt captured during a battle for A/B research telemetry."""
+    hanzi: str = Field(default="", max_length=32)
+    hsk_level: int = Field(default=1, ge=1, le=9)
+    question_type: str = Field(default="multiple_choice", max_length=32)
+    skill_type: str = Field(default="reading", pattern=r"^(reading|writing|listening|speaking|mixed)$")
+    is_correct: bool
+    response_time_ms: int = Field(default=0, ge=0, le=300000)
+    scheduler_reason: str | None = Field(default=None, max_length=64)
+
+
 class BattleResultRequest(BaseModel):
     """Submitted by the client after a battle ends."""
     # Encoded by the client as area_id * 100 + type_index * 10 + slot
@@ -29,6 +40,9 @@ class BattleResultRequest(BaseModel):
     skill_type: str = Field(default="reading", pattern=r"^(reading|writing|listening|speaking|mixed)$")
     hp_healed_by_pet: float = Field(default=0.0, ge=0)
     vocab_deltas: list[VocabDeltaItem] = Field(default_factory=list)
+    algorithm_mode: str = Field(default="rule_based", pattern=r"^(rule_based|ml_cat)$")
+    client_battle_id: str | None = Field(default=None, max_length=64)
+    question_logs: list[QuestionAttemptItem] = Field(default_factory=list)
 
 
 class BattleResultResponse(BaseModel):
@@ -45,4 +59,5 @@ class BattleResultResponse(BaseModel):
     lost_item: str | None = None
     pet_affection_delta: float = 0.0
     pet_affection: float | None = None
+    already_processed: bool = False
     message: str = ""

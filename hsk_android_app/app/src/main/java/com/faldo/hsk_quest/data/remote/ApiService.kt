@@ -5,6 +5,8 @@ import com.faldo.hsk_quest.data.model.BattleResultRequest
 import com.faldo.hsk_quest.data.model.BattleResultResponse
 import com.faldo.hsk_quest.data.model.DailyClaimResponse
 import com.faldo.hsk_quest.data.model.DailyStatusResponse
+import com.faldo.hsk_quest.data.model.DevModeVerifyRequest
+import com.faldo.hsk_quest.data.model.DevModeVerifyResponse
 import com.faldo.hsk_quest.data.model.LoginRequest
 import com.faldo.hsk_quest.data.model.Player
 import com.faldo.hsk_quest.data.model.PlayerProfileResponse
@@ -38,6 +40,9 @@ interface ApiService {
     @PUT("api/player/profile")
     suspend fun updateProfile(@Body request: UpdateProfileRequest): Response<PlayerProfileResponse>
 
+    @POST("api/player/dev-mode/verify")
+    suspend fun verifyDevMode(@Body body: DevModeVerifyRequest): Response<DevModeVerifyResponse>
+
     @POST("api/player/allocate-stat")
     suspend fun allocateStat(@Body body: AllocateStatRequest): Response<PlayerStats>
 
@@ -59,8 +64,18 @@ interface ApiService {
     @POST("api/pet/equip/{pet_id}")
     suspend fun equipPet(@retrofit2.http.Path("pet_id") petId: Int): Response<com.faldo.hsk_quest.data.model.PetItem>
 
-    @POST("api/pet/interact/rps")
-    suspend fun playRps(@Body body: com.faldo.hsk_quest.data.model.RpsRequest): Response<com.faldo.hsk_quest.data.model.RpsResponse>
+    @POST("api/pet/interact/treasure-dive/start")
+    suspend fun startTreasureDive(): Response<com.faldo.hsk_quest.data.model.TreasureDiveStateResponse>
+
+    @POST("api/pet/interact/treasure-dive/pick")
+    suspend fun pickTreasureChest(
+        @Body body: com.faldo.hsk_quest.data.model.TreasureDivePickRequest,
+    ): Response<com.faldo.hsk_quest.data.model.TreasureDiveStateResponse>
+
+    @POST("api/pet/interact/treasure-dive/cashout")
+    suspend fun cashoutTreasureDive(
+        @Body body: com.faldo.hsk_quest.data.model.TreasureDiveCashoutRequest,
+    ): Response<com.faldo.hsk_quest.data.model.TreasureDiveStateResponse>
 
     @POST("api/pet/interact/blackjack/start")
     suspend fun startBlackjack(): Response<com.faldo.hsk_quest.data.model.BlackjackStateResponse>
@@ -107,15 +122,15 @@ interface ApiService {
     @POST("api/shop/use")
     suspend fun useItem(@Body body: com.faldo.hsk_quest.data.model.UseItemRequest): Response<com.faldo.hsk_quest.data.model.UseItemResponse>
 
-    @POST("api/pet/interact/rps/settle")
-    suspend fun settleRps(
-        @Body body: com.faldo.hsk_quest.data.model.RpsSettleRequest,
-    ): Response<com.faldo.hsk_quest.data.model.RpsResponse>
-
     @POST("api/pet/interact/blackjack/settle")
     suspend fun settleBlackjack(
         @Body body: com.faldo.hsk_quest.data.model.BlackjackSettleRequest,
     ): Response<com.faldo.hsk_quest.data.model.BlackjackStateResponse>
+
+    @POST("api/pet/interact/treasure-dive/settle")
+    suspend fun settleTreasureDive(
+        @Body body: com.faldo.hsk_quest.data.model.TreasureDiveSettleRequest,
+    ): Response<com.faldo.hsk_quest.data.model.TreasureDiveStateResponse>
 
     @GET("api/leaderboard/weekly")
     suspend fun getWeeklyLeaderboard(

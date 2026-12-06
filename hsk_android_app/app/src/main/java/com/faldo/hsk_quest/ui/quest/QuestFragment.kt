@@ -10,6 +10,10 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavOptions
+import androidx.navigation.fragment.findNavController
+import com.faldo.hsk_quest.R
+import com.faldo.hsk_quest.data.model.DailyQuestItemResponse
 import com.faldo.hsk_quest.data.model.DailyQuestListResponse
 import com.faldo.hsk_quest.databinding.FragmentQuestBinding
 import com.faldo.hsk_quest.databinding.ItemQuestCardBinding
@@ -42,6 +46,8 @@ class QuestFragment : Fragment() {
         return binding.root
     }
 
+    private var lastRenderedQuestSignature: String = ""
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -53,7 +59,6 @@ class QuestFragment : Fragment() {
         }
 
         observeViewModel()
-        viewModel.loadQuests()
     }
 
     override fun onResume() {
@@ -91,9 +96,15 @@ class QuestFragment : Fragment() {
                     viewModel.errorMessage.collect { error ->
                         if (error.isNullOrBlank()) {
                             binding.layoutQuestError.visibility = View.GONE
+                            binding.cardQuestSummary.visibility = View.VISIBLE
+                            binding.containerDailyQuests.visibility = View.VISIBLE
                         } else {
                             binding.layoutQuestError.visibility = View.VISIBLE
                             binding.tvQuestError.text = error
+                            if (viewModel.dailyQuests.value == null) {
+                                binding.cardQuestSummary.visibility = View.GONE
+                                binding.containerDailyQuests.visibility = View.GONE
+                            }
                         }
                     }
                 }
@@ -123,6 +134,8 @@ class QuestFragment : Fragment() {
     }
 
     private fun renderDailyQuests(daily: DailyQuestListResponse) {
+        binding.cardQuestSummary.visibility = View.VISIBLE
+        binding.containerDailyQuests.visibility = View.VISIBLE
         binding.tvQuestDiamonds.text = "💎 %,d".format(daily.totalDiamonds)
         binding.tvQuestCoins.text = "🪙 %,d".format(daily.totalCoins)
         binding.tvQuestDate.text = "UTC ${daily.questDate}"
@@ -143,16 +156,43 @@ class QuestFragment : Fragment() {
         val currentClaimingKey = viewModel.claimingKey.value
         updateClaimAllButton(daily, currentClaimingKey != null)
 
+        val sig = "${daily.hashCode()}:$currentClaimingKey"
+        if (sig == lastRenderedQuestSignature && binding.containerDailyQuests.childCount == daily.quests.size) {
+            return
+        }
+        lastRenderedQuestSignature = sig
+
         // Render all 5 quest cards directly inside NestedScrollView so none are clipped
         val container = binding.containerDailyQuests
         container.removeAllViews()
         for (quest in daily.quests) {
             val cardBinding = ItemQuestCardBinding.inflate(layoutInflater, container, false)
-            QuestAdapter.bindQuestCard(cardBinding, quest, currentClaimingKey) { clicked ->
-                viewModel.claimQuest(clicked.questKey)
-            }
+            QuestAdapter.bindQuestCard(
+                binding = cardBinding,
+                quest = quest,
+                claimingKey = currentClaimingKey,
+                onClaimClick = { clicked -> viewModel.claimQuest(clicked.questKey) },
+                onGoClick = ::navigateToQuestDestination,
+            )
             container.addView(cardBinding.root)
         }
+    }
+
+    private fun navigateToQuestDestination(quest: DailyQuestItemResponse) {
+        val key = quest.questKey.lowercase()
+        val destId = when {
+            key.startsWith("treasure_dive") ||
+                key.startsWith("pet_") -> R.id.petFragment
+            key.startsWith("shop_") -> R.id.shopFragment
+            key.startsWith("use_item") ||
+                key.startsWith("daily_bounty") -> R.id.homeFragment
+            else -> R.id.worldMapFragment
+        }
+        val navOptions = NavOptions.Builder()
+            .setLaunchSingleTop(true)
+            .setPopUpTo(R.id.homeFragment, false)
+            .build()
+        findNavController().navigate(destId, null, navOptions)
     }
 
     private fun updateClaimAllButton(daily: DailyQuestListResponse, isBusy: Boolean) {
@@ -179,6 +219,7 @@ class QuestFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        lastRenderedQuestSignature = ""
         _binding = null
     }
 }

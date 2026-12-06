@@ -2,7 +2,9 @@ package com.faldo.hsk_quest.data.remote
 
 import android.os.Build
 import com.faldo.hsk_quest.BuildConfig
+import com.faldo.hsk_quest.data.local.EngineSettingsManager
 import com.faldo.hsk_quest.data.local.TokenManager
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -14,7 +16,7 @@ import java.util.concurrent.TimeUnit
  */
 object RetrofitClient {
 
-    private fun resolveBaseUrl(): String {
+    fun resolveDefaultBaseUrl(): String {
         val configuredUrl = BuildConfig.BASE_URL
         if (!configuredUrl.contains("10.0.2.2")) {
             return configuredUrl
@@ -40,7 +42,10 @@ object RetrofitClient {
         }
     }
 
-    fun create(tokenManager: TokenManager): ApiService {
+    fun create(
+        tokenManager: TokenManager,
+        engineSettingsManager: EngineSettingsManager? = null,
+    ): ApiService {
         val logging = HttpLoggingInterceptor().apply {
             level = if (BuildConfig.DEBUG) {
                 HttpLoggingInterceptor.Level.BASIC
@@ -53,10 +58,20 @@ object RetrofitClient {
 
         val client = OkHttpClient.Builder()
             .addInterceptor { chain ->
-                val request = chain.request().newBuilder()
+                val originalRequest = chain.request()
+                val customUrl = engineSettingsManager?.getCustomBaseUrl()?.trim().orEmpty()
+                val targetBase = if (customUrl.isNotEmpty()) customUrl.toHttpUrlOrNull() else null
+                val requestBuilder = originalRequest.newBuilder()
                     .header("ngrok-skip-browser-warning", "true")
-                    .build()
-                chain.proceed(request)
+                if (targetBase != null) {
+                    val rewrittenUrl = originalRequest.url.newBuilder()
+                        .scheme(targetBase.scheme)
+                        .host(targetBase.host)
+                        .port(targetBase.port)
+                        .build()
+                    requestBuilder.url(rewrittenUrl)
+                }
+                chain.proceed(requestBuilder.build())
             }
             .addInterceptor(AuthInterceptor(tokenManager))
             .addInterceptor(logging)
@@ -65,7 +80,7 @@ object RetrofitClient {
             .build()
 
         return Retrofit.Builder()
-            .baseUrl(resolveBaseUrl())
+            .baseUrl(resolveDefaultBaseUrl())
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()

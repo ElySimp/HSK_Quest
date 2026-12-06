@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaoCAT (HSK Quest) : Arsitektur Machine Learning &amp; Evaluasi CAT-QUEST</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-stage">Lewati ke konten slide</a>
+
+  <div class="app-shell">
+    <!-- Top global bar: brand mark, 6-slide tablist, and view controls -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-seal" aria-hidden="true">猫</span>
+        <div class="brand-meta">
+          <span class="brand-name">MaoCAT · HSK Quest</span>
+          <span class="brand-sub" id="brand-subtitle">Panduan Visual 3 Model AI Offline</span>
+        </div>
+      </div>
+
+      <nav class="slide-tabs" id="slide-tabs" role="tablist" aria-label="Navigasi slide presentasi"></nav>
+
+      <div class="right-controls">
+        <div class="seg-group" role="group" aria-label="Pilihan bahasa">
+          <button type="button" class="seg-btn active" data-lang="id" aria-pressed="true">ID</button>
+          <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="seg-btn" data-lang="zh" aria-pressed="false">中文</button>
+        </div>
+
+        <button type="button" id="btn-depth" class="ctrl-btn" aria-pressed="false">Mode Awam</button>
+        <button type="button" id="btn-theme" class="ctrl-btn" aria-pressed="true">Tinta Gelap</button>
+        <button type="button" id="btn-notes" class="ctrl-btn active-toggle" aria-pressed="true">Naskah</button>
+
+        <div class="nav-arrows" role="group" aria-label="Pindah slide">
+          <button type="button" id="btn-prev-slide" class="ctrl-btn icon-btn" aria-label="Slide sebelumnya" title="Slide sebelumnya">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button type="button" id="btn-next-slide" class="ctrl-btn icon-btn" aria-label="Slide berikutnya" title="Slide berikutnya">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary slide stage -->
+    <main class="stage" id="main-stage" tabindex="-1">
+      <div class="stage-header">
+        <div class="title-block">
+          <div class="title-row">
+            <span class="seal-numeral" id="slide-seal" aria-hidden="true">一</span>
+            <h1 class="stage-title" id="slide-title"></h1>
+          </div>
+          <p class="stage-subtitle" id="slide-subtitle"></p>
+        </div>
+
+        <div class="playback-bar" id="playback-bar" role="group" aria-label="Kontrol tahapan animasi">
+          <button type="button" class="ctrl-btn" id="btn-prev-step" aria-label="Langkah sebelumnya">Mundur</button>
+          <div class="step-pills" id="step-pills" role="group" aria-label="Pilih tahapan"></div>
+          <button type="button" class="ctrl-btn primary" id="btn-play" aria-pressed="true">Jeda</button>
+          <button type="button" class="ctrl-btn" id="btn-next-step" aria-label="Langkah berikutnya">Lanjut</button>
+        </div>
+      </div>
+
+      <!-- Dynamic layout container mounted per slide -->
+      <div id="slide-content" class="slide-body" role="tabpanel"></div>
+    </main>
+
+    <!-- Spoken presenter script and speaker notes -->
+    <section id="notes-bar" class="notes-bar" aria-live="polite" aria-label="Naskah presentasi lisan">
+      <span class="notes-seal" id="notes-label">TEKS PRESENTASI</span>
+      <div class="notes-content" id="notes-text"></div>
+    </section>
+
+    <footer class="footer-hint">
+      <span id="footer-keys">Tombol: Panah Kiri/Kanan = Ganti Slide · 1-4 = Pilih Tahap · N = Naskah · T = Tema · D = Detail Teknis</span>
+      <span id="footer-source">Sumber Data: CASIA-HWDB (896.020), AISHELL-3 + BZNSYP (90.546), Simulasi CAT (11.073 kosakata &amp; 1.000 murid)</span>
+    </footer>
+  </div>
+
+  <!-- Classic script tags work reliably via both python -m http.server 8000 and file:// -->
+  <script src="slides_data.js"></script>
+  <script src="visualizer.js"></script>
+</body>
+</html>

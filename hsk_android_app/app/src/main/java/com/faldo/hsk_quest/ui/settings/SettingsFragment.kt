@@ -1,9 +1,14 @@
 package com.faldo.hsk_quest.ui.settings
 
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -11,21 +16,38 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.faldo.hsk_quest.MainActivity
 import com.faldo.hsk_quest.R
+import com.faldo.hsk_quest.data.local.EngineSettingsManager
 import com.faldo.hsk_quest.databinding.FragmentSettingsBinding
 import com.faldo.hsk_quest.engine.QuestionEngineMode
 import com.faldo.hsk_quest.engine.ResolvedQuestionEngine
+import com.faldo.hsk_quest.util.HapticHelper
+import com.faldo.hsk_quest.util.Resource
+import com.faldo.hsk_quest.util.Sfx
+import com.faldo.hsk_quest.util.TtsHelper
 import com.faldo.hsk_quest.util.appContainer
+import com.faldo.hsk_quest.util.readableError
 import com.faldo.hsk_quest.util.showHqToast
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
- * Settings screen allowing the user to toggle the CAT-QUEST battle question
- * engine between Rule-Based (Engine A) and ML Adaptive CAT (Engine B).
+ * Player settings screen (audio volume sliders, Mandarin TTS speed & preview, battle comfort toggles)
+ * with a hidden server-verified Research & Developer Mode section for test accounts.
  */
 class SettingsFragment : Fragment() {
 
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
+
+    private var tts: TextToSpeech? = null
+    private var isTtsReady: Boolean = false
+    private var footerTapCount = 0
+    private var lastFooterTapMs = 0L
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -40,8 +62,367 @@ class SettingsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         (activity as? MainActivity)?.attachScrollListener(binding.settingsRoot)
+        initPreviewTts()
 
         val settingsManager = appContainer.engineSettingsManager
+        bindPlayerPreferences(settingsManager)
+        bindDevModeUnlockFooter(settingsManager)
+        bindDevToolsControls(settingsManager)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val username = appContainer.tokenManager.getUsername() ?: "guest"
+            settingsManager.refreshDevModeForUser(username)
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    settingsManager.sfxEnabled.collect { enabled ->
+                        if (binding.switchSfx.isChecked != enabled) {
+                            binding.switchSfx.isChecked = enabled
+                        }
+                        binding.layoutSfxVolumeRow.alpha = if (enabled) 1.0f else 0.4f
+                        binding.sliderSfxVolume.isEnabled = enabled
+                        binding.btnTestSfx.isEnabled = enabled
+                    }
+                }
+                launch {
+                    settingsManager.sfxVolume.collect { volume ->
+                        val stepVal = (((volume * 100f) / 5f).roundToInt() * 5).coerceIn(0, 100)
+                        if (binding.sliderSfxVolume.value.roundToInt() != stepVal) {
+                            binding.sliderSfxVolume.value = stepVal.toFloat()
+                        }
+                        binding.tvSfxVolumeValue.text = "$stepVal%"
+                    }
+                }
+                launch {
+                    settingsManager.ttsVolume.collect { volume ->
+                        val stepVal = (((volume * 100f) / 5f).roundToInt() * 5).coerceIn(0, 100)
+                        if (binding.sliderTtsVolume.value.roundToInt() != stepVal) {
+                            binding.sliderTtsVolume.value = stepVal.toFloat()
+                        }
+                        binding.tvTtsVolumeValue.text = "$stepVal%"
+                    }
+                }
+                launch {
+                    settingsManager.ttsSpeechRate.collect { rate ->
+                        renderTtsSpeed(rate)
+                    }
+                }
+                launch {
+                    settingsManager.speakingChallengesEnabled.collect { enabled ->
+                        if (binding.switchSpeakingChallenges.isChecked != enabled) {
+                            binding.switchSpeakingChallenges.isChecked = enabled
+                        }
+                    }
+                }
+                launch {
+                    settingsManager.autoPlayListening.collect { enabled ->
+                        if (binding.switchAutoPlayListening.isChecked != enabled) {
+                            binding.switchAutoPlayListening.isChecked = enabled
+                        }
+                    }
+                }
+                launch {
+                    settingsManager.hapticsEnabled.collect { enabled ->
+                        if (binding.switchHaptics.isChecked != enabled) {
+                            binding.switchHaptics.isChecked = enabled
+                        }
+                    }
+                }
+                launch {
+                    settingsManager.reducedMotionEnabled.collect { enabled ->
+                        if (binding.switchReducedMotion.isChecked != enabled) {
+                            binding.switchReducedMotion.isChecked = enabled
+                        }
+                    }
+                }
+                launch {
+                    settingsManager.keepScreenAwake.collect { enabled ->
+                        if (binding.switchKeepScreenAwake.isChecked != enabled) {
+                            binding.switchKeepScreenAwake.isChecked = enabled
+                        }
+                    }
+                }
+                launch {
+                    settingsManager.devModeUnlocked.collect { unlocked ->
+                        binding.layoutDevToolsSection.visibility = if (unlocked) View.VISIBLE else View.GONE
+                    }
+                }
+                launch {
+                    settingsManager.selectedMode.collect { mode ->
+                        val resolved = ResolvedQuestionEngine.resolve(
+                            configuredMode = mode,
+                            isMlModelReady = settingsManager.isMlCatModelAvailable,
+                        )
+                        renderEngineSelection(resolved)
+                    }
+                }
+                launch {
+                    settingsManager.customBaseUrl.collect { customUrl ->
+                        renderEffectiveServerUrl(customUrl)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun initPreviewTts() {
+        tts = TextToSpeech(requireContext().applicationContext) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                val res = tts?.setLanguage(Locale.SIMPLIFIED_CHINESE)
+                isTtsReady = res != TextToSpeech.LANG_MISSING_DATA &&
+                    res != TextToSpeech.LANG_NOT_SUPPORTED
+            }
+        }
+    }
+
+    private fun bindPlayerPreferences(settingsManager: EngineSettingsManager) {
+        binding.switchSfx.setOnCheckedChangeListener { _, isChecked ->
+            if (settingsManager.sfxEnabled.value != isChecked) {
+                settingsManager.setSfxEnabled(isChecked)
+            }
+        }
+        binding.sliderSfxVolume.addOnChangeListener { _, value, fromUser ->
+            val pct = value.roundToInt().coerceIn(0, 100)
+            binding.tvSfxVolumeValue.text = "$pct%"
+            if (fromUser) {
+                settingsManager.setSfxVolume(pct / 100f)
+            }
+        }
+        binding.btnTestSfx.setOnClickListener {
+            HapticHelper.light(it, settingsManager)
+            appContainer.soundPlayer.play(Sfx.COIN)
+        }
+
+        binding.sliderTtsVolume.addOnChangeListener { _, value, fromUser ->
+            val pct = value.roundToInt().coerceIn(0, 100)
+            binding.tvTtsVolumeValue.text = "$pct%"
+            if (fromUser) {
+                settingsManager.setTtsVolume(pct / 100f)
+            }
+        }
+
+        binding.sliderTtsSpeed.addOnChangeListener { _, value, fromUser ->
+            val stepPct = value.roundToInt().coerceIn(60, 130)
+            val rate = stepPct / 100f
+            binding.tvTtsSpeedValue.text = String.format(Locale.US, "%.2f×", rate)
+            if (fromUser) {
+                settingsManager.setTtsSpeechRate(rate)
+            }
+        }
+        binding.btnTestTts.setOnClickListener {
+            if (!isTtsReady) {
+                showHqToast("Mandarin TTS voice is still initializing or unavailable.")
+                return@setOnClickListener
+            }
+            if (settingsManager.ttsVolume.value <= 0.001f) {
+                showHqToast("Mandarin voice volume is muted (0%).")
+                return@setOnClickListener
+            }
+            TtsHelper.speakMandarin(
+                tts = tts,
+                text = "你好，欢迎来到 MaoCAT！",
+                settings = settingsManager,
+                utteranceId = "hsk_settings_test_${System.currentTimeMillis()}",
+            )
+        }
+
+        binding.btnTtsSlow.setOnClickListener {
+            settingsManager.setTtsSpeechRate(0.70f)
+        }
+        binding.btnTtsNormal.setOnClickListener {
+            settingsManager.setTtsSpeechRate(0.85f)
+        }
+        binding.btnTtsFast.setOnClickListener {
+            settingsManager.setTtsSpeechRate(1.00f)
+        }
+
+        binding.switchSpeakingChallenges.setOnCheckedChangeListener { _, isChecked ->
+            if (settingsManager.speakingChallengesEnabled.value != isChecked) {
+                settingsManager.setSpeakingChallengesEnabled(isChecked)
+            }
+        }
+        binding.switchAutoPlayListening.setOnCheckedChangeListener { _, isChecked ->
+            if (settingsManager.autoPlayListening.value != isChecked) {
+                settingsManager.setAutoPlayListening(isChecked)
+            }
+        }
+        binding.switchHaptics.setOnCheckedChangeListener { v, isChecked ->
+            if (settingsManager.hapticsEnabled.value != isChecked) {
+                settingsManager.setHapticsEnabled(isChecked)
+                if (isChecked) HapticHelper.light(v, settingsManager)
+            }
+        }
+        binding.switchReducedMotion.setOnCheckedChangeListener { _, isChecked ->
+            if (settingsManager.reducedMotionEnabled.value != isChecked) {
+                settingsManager.setReducedMotionEnabled(isChecked)
+            }
+        }
+        binding.switchKeepScreenAwake.setOnCheckedChangeListener { _, isChecked ->
+            if (settingsManager.keepScreenAwake.value != isChecked) {
+                settingsManager.setKeepScreenAwake(isChecked)
+            }
+        }
+
+        binding.btnResetSettings.setOnClickListener {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Reset Settings?")
+                .setMessage("Restore all audio volumes, Mandarin voice speed, and battle comfort toggles to defaults?")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Reset") { _, _ ->
+                    settingsManager.resetPlayerPreferences()
+                    showHqToast("Settings reset to default")
+                }
+                .show()
+        }
+    }
+
+    private fun renderTtsSpeed(rate: Float) {
+        val ctx = requireContext()
+        val gold = ContextCompat.getColor(ctx, R.color.hq_gold)
+        val mutedStroke = ContextCompat.getColor(ctx, R.color.hq_stroke_light)
+        val primary = ContextCompat.getColor(ctx, R.color.hq_text_primary)
+
+        val stepPct = (((rate * 100f) / 5f).roundToInt() * 5).coerceIn(60, 130)
+        if (binding.sliderTtsSpeed.value.roundToInt() != stepPct) {
+            binding.sliderTtsSpeed.value = stepPct.toFloat()
+        }
+        binding.tvTtsSpeedValue.text = String.format(Locale.US, "%.2f×", rate)
+
+        val buttons = listOf(
+            binding.btnTtsSlow to 0.70f,
+            binding.btnTtsNormal to 0.85f,
+            binding.btnTtsFast to 1.00f,
+        )
+        for ((btn, target) in buttons) {
+            val active = abs(rate - target) < 0.04f
+            btn.setTextColor(if (active) gold else primary)
+            btn.strokeColor = android.content.res.ColorStateList.valueOf(if (active) gold else mutedStroke)
+        }
+    }
+
+    private fun bindDevModeUnlockFooter(settingsManager: EngineSettingsManager) {
+        binding.tvSettingsVersionFooter.setOnClickListener {
+            if (settingsManager.devModeUnlocked.value) {
+                showHqToast("Research & Developer Mode is already active")
+                return@setOnClickListener
+            }
+            val now = System.currentTimeMillis()
+            if (now - lastFooterTapMs > 3_000L) {
+                footerTapCount = 0
+            }
+            lastFooterTapMs = now
+            footerTapCount++
+            if (footerTapCount >= 5) {
+                footerTapCount = 0
+                showDevModePasscodeDialog(settingsManager)
+            } else if (footerTapCount >= 3) {
+                showHqToast("${5 - footerTapCount} more taps for Developer Mode")
+            }
+        }
+
+        binding.btnLockDevMode.setOnClickListener {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val username = appContainer.tokenManager.getUsername() ?: "guest"
+                settingsManager.setDevModeUnlocked(username, false)
+                showHqToast("Research & Developer Mode hidden")
+            }
+        }
+    }
+
+    private fun showDevModePasscodeDialog(settingsManager: EngineSettingsManager) {
+        val ctx = requireContext()
+        val dp = { v: Int -> (v * resources.displayMetrics.density).toInt() }
+
+        val container = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(12), dp(22), dp(4))
+        }
+
+        val tvHint = TextView(ctx).apply {
+            text = "Enter the server passcode to unlock Research & Developer tools on this account."
+            setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_secondary))
+            textSize = 12.5f
+        }
+        container.addView(tvHint)
+
+        val tilPass = TextInputLayout(ctx).apply {
+            hint = "Developer Passcode"
+            boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
+            setPadding(0, dp(12), 0, 0)
+        }
+        val etPass = TextInputEditText(tilPass.context).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            maxLines = 1
+            setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_primary))
+        }
+        tilPass.addView(etPass)
+        container.addView(tilPass)
+
+        val tilUrl = TextInputLayout(ctx).apply {
+            hint = "Server URL Override (optional)"
+            boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
+            setPadding(0, dp(10), 0, 0)
+        }
+        val etUrl = TextInputEditText(tilUrl.context).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            maxLines = 1
+            setText(settingsManager.getCustomBaseUrl())
+            setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_primary))
+        }
+        tilUrl.addView(etUrl)
+        container.addView(tilUrl)
+
+        val dialog = MaterialAlertDialogBuilder(ctx)
+            .setTitle("Unlock Developer Mode")
+            .setView(container)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Verify", null)
+            .create()
+
+        dialog.setOnShowListener {
+            val verifyBtn = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+            verifyBtn.setOnClickListener {
+                val passcode = etPass.text?.toString().orEmpty()
+                if (passcode.isBlank()) {
+                    tilPass.error = "Passcode required"
+                    return@setOnClickListener
+                }
+                val previousUrl = settingsManager.getCustomBaseUrl()
+                val rawUrl = etUrl.text?.toString().orEmpty()
+                if (rawUrl != previousUrl && settingsManager.setCustomBaseUrl(rawUrl) == null) {
+                    tilUrl.error = "Invalid URL"
+                    return@setOnClickListener
+                }
+                tilPass.error = null
+                tilUrl.error = null
+                verifyBtn.isEnabled = false
+                verifyBtn.text = "Verifying..."
+
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val res = appContainer.playerRepository.verifyDevMode(passcode)
+                    if (!isAdded) return@launch
+                    verifyBtn.isEnabled = true
+                    verifyBtn.text = "Verify"
+                    when (res) {
+                        is Resource.Success -> {
+                            showHqToast(res.data.message)
+                            dialog.dismiss()
+                        }
+                        is Resource.Error -> {
+                            settingsManager.setCustomBaseUrl(previousUrl)
+                            tilPass.error = readableError(res.message)
+                        }
+                        Resource.Loading -> {}
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun bindDevToolsControls(settingsManager: EngineSettingsManager) {
         binding.cardEngineRuleBased.setOnClickListener {
             if (settingsManager.selectedMode.value != QuestionEngineMode.RULE_BASED) {
                 settingsManager.setSelectedMode(QuestionEngineMode.RULE_BASED)
@@ -62,17 +443,50 @@ class SettingsFragment : Fragment() {
         }
 
         bindSensorStatus()
+        bindServerUrlControls(settingsManager)
+    }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                settingsManager.selectedMode.collect { mode ->
-                    val resolved = ResolvedQuestionEngine.resolve(
-                        configuredMode = mode,
-                        isMlModelReady = settingsManager.isMlCatModelAvailable,
-                    )
-                    renderEngineSelection(resolved)
-                }
+    private fun bindServerUrlControls(settingsManager: EngineSettingsManager) {
+        val currentCustom = settingsManager.getCustomBaseUrl()
+        binding.etCustomServerUrl.setText(currentCustom)
+        renderEffectiveServerUrl(currentCustom)
+
+        val saveAction = {
+            val rawInput = binding.etCustomServerUrl.text?.toString().orEmpty()
+            val normalized = settingsManager.setCustomBaseUrl(rawInput)
+            if (normalized == null) {
+                showHqToast("Invalid URL format. Example: https://abc.ngrok-free.dev")
+            } else if (normalized.isEmpty()) {
+                showHqToast("Custom server URL cleared; using default")
+            } else {
+                binding.etCustomServerUrl.setText(normalized)
+                showHqToast("Server URL updated: $normalized")
             }
+        }
+
+        binding.btnSaveServerUrl.setOnClickListener { saveAction() }
+        binding.etCustomServerUrl.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                saveAction()
+                true
+            } else {
+                false
+            }
+        }
+
+        binding.btnResetServerUrl.setOnClickListener {
+            settingsManager.setCustomBaseUrl("")
+            binding.etCustomServerUrl.setText("")
+            showHqToast("Server URL reset to default")
+        }
+    }
+
+    private fun renderEffectiveServerUrl(customUrl: String) {
+        val defaultUrl = com.faldo.hsk_quest.data.remote.RetrofitClient.resolveDefaultBaseUrl()
+        binding.tvEffectiveServerUrl.text = if (customUrl.isNotBlank()) {
+            "Active Override: $customUrl"
+        } else {
+            "Active Default: $defaultUrl"
         }
     }
 
@@ -98,7 +512,11 @@ class SettingsFragment : Fragment() {
         binding.tvMlRadio.text = if (!isRuleSelected) "●" else "○"
         binding.tvMlRadio.setTextColor(if (!isRuleSelected) goldColor else mutedColor)
 
-        binding.tvRuleStatusPill.text = if (isRuleSelected) "ACTIVE" else "READY"
+        binding.tvRuleStatusPill.text = when {
+            isRuleSelected -> "ACTIVE"
+            resolved.isFallbackToRuleBased -> "FALLBACK ACTIVE"
+            else -> "READY"
+        }
         binding.tvRuleStatusPill.setTextColor(jadeColor)
 
         if (resolved.isMlModelReady) {
@@ -130,6 +548,10 @@ class SettingsFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        tts?.stop()
+        tts?.shutdown()
+        tts = null
+        isTtsReady = false
         _binding = null
     }
 }

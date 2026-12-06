@@ -1,10 +1,21 @@
 package com.faldo.hsk_quest.ui.auth
 
 import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.util.readableError
+
+private fun setViewHierarchyEnabled(view: View, enabled: Boolean) {
+    view.isEnabled = enabled
+    if (view is ViewGroup) {
+        for (i in 0 until view.childCount) {
+            setViewHierarchyEnabled(view.getChildAt(i), enabled)
+        }
+    }
+}
 
 /**
  * Shared rendering for the Login/Register UI states.
@@ -18,9 +29,15 @@ internal fun Fragment.renderAuthState(
 ) {
     val loading = state is AuthViewModel.UiState.Loading
     button.isEnabled = !loading
-    button.alpha = if (loading) 0.6f else 1f
+    button.alpha = if (loading) 0.72f else 1f
+    if (button is Button) {
+        val savedLabel = (button.tag as? CharSequence) ?: button.text.also {
+            if (it.isNotEmpty()) button.tag = it
+        }
+        button.text = if (loading) "" else savedLabel
+    }
     progress.visibility = if (loading) View.VISIBLE else View.GONE
-    inputs.forEach { it.isEnabled = !loading }
+    inputs.forEach { setViewHierarchyEnabled(it, !loading) }
 
     val message = when (state) {
         is AuthViewModel.UiState.Invalid -> when (state.error) {

@@ -19,6 +19,21 @@ data class ToneNetFeatures(
     val nSubFrames: Int,
 )
 
+enum class AudioNoiseLevel {
+    CLEAN,
+    MODERATE,
+    NOISY,
+}
+
+data class AudioQualityReport(
+    val noiseLevel: AudioNoiseLevel,
+    val snrDb: Float,
+    val noiseFloorRms: Float,
+    val speechPeakRms: Float,
+    val clippingRatio: Float,
+    val warningMessage: String?,
+)
+
 /**
  * Pure-Kotlin DSP feature extractor matching Cell 3 of kaggle_mandarin_tone_classifier.ipynb:
  * produces a [1, 240, 88] float32 feature tensor consisting of 80 active-frame MVN
@@ -128,6 +143,85 @@ object MandarinAudioFeatureExtractor {
             offset += FRAME_HOP
         }
         return maxAbs >= 0.015f && maxFrameRms >= 0.005f
+    }
+
+    /**
+     * Estimates background noise floor (P15 frame RMS), speech peak (P90 frame RMS),
+     * SNR in dB, and mic clipping ratio so ToneNet can warn the user when room noise
+     * or clipping may degrade tone evaluation accuracy.
+     */
+    fun analyzeAudioQuality(wav16k: FloatArray): AudioQualityReport {
+        if (wav16k.isEmpty()) {
+            return AudioQualityReport(
+                noiseLevel = AudioNoiseLevel.NOISY,
+                snrDb = 0f,
+                noiseFloorRms = 0f,
+                speechPeakRms = 0f,
+                clippingRatio = 0f,
+                warningMessage = "⚠️ No audio captured. Move closer to the microphone in a quieter space.",
+            )
+        }
+
+        val winLen = 320 // 20ms at 16 kHz
+        val hop = 160    // 10ms hop
+        var clippedSamples = 0
+        for (s in wav16k) {
+            if (abs(s) >= 0.98f) clippedSamples++
+        }
+        val clippingRatio = clippedSamples.toFloat() / wav16k.size.toFloat()
+
+        val frameRmsList = ArrayList<Float>()
+        if (wav16k.size < winLen) {
+            var sumSq = 0.0
+            for (s in wav16k) sumSq += s * s
+            frameRmsList.add(sqrt(sumSq / wav16k.size).toFloat())
+        } else {
+            var offset = 0
+            while (offset + winLen <= wav16k.size) {
+                var sumSq = 0.0
+                for (i in 0 until winLen) {
+                    val s = wav16k[offset + i]
+                    sumSq += s * s
+                }
+                frameRmsList.add(sqrt(sumSq / winLen).toFloat())
+                offset += hop
+            }
+        }
+
+        frameRmsList.sort()
+        val lastIdx = (frameRmsList.size - 1).coerceAtLeast(0)
+        val p15Idx = ((frameRmsList.size - 1) * 0.15).toInt().coerceIn(0, lastIdx)
+        val p90Idx = ((frameRmsList.size - 1) * 0.90).toInt().coerceIn(0, lastIdx)
+
+        val noiseFloorRms = frameRmsList[p15Idx]
+        val speechPeakRms = frameRmsList[p90Idx]
+        val snrDb = (20.0 * log10((speechPeakRms + 1e-6) / (noiseFloorRms + 1e-6))).toFloat()
+
+        val level = when {
+            clippingRatio >= 0.03f || noiseFloorRms >= 0.045f || snrDb < 8f -> AudioNoiseLevel.NOISY
+            noiseFloorRms >= 0.022f || snrDb < 14f -> AudioNoiseLevel.MODERATE
+            else -> AudioNoiseLevel.CLEAN
+        }
+
+        val warning = when (level) {
+            AudioNoiseLevel.NOISY -> if (clippingRatio >= 0.03f) {
+                "⚠️ Microphone clipping detected — hold your phone slightly farther away for more accurate tone scoring."
+            } else {
+                "⚠️ High background noise detected (SNR ${snrDb.toInt()} dB). Accuracy may be affected — try a quieter spot or speak closer to the mic."
+            }
+            AudioNoiseLevel.MODERATE ->
+                "ℹ️ Moderate background noise detected (SNR ${snrDb.toInt()} dB). Speak clearly near the mic for best tone precision."
+            AudioNoiseLevel.CLEAN -> null
+        }
+
+        return AudioQualityReport(
+            noiseLevel = level,
+            snrDb = snrDb,
+            noiseFloorRms = noiseFloorRms,
+            speechPeakRms = speechPeakRms,
+            clippingRatio = clippingRatio,
+            warningMessage = warning,
+        )
     }
 
     /**

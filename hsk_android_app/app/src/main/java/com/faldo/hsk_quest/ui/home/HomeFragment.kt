@@ -72,6 +72,21 @@ class HomeFragment : Fragment() {
         (activity as? MainActivity)?.attachScrollListener(binding.scrollHome)
 
         val nav = findNavController()
+        binding.pillGems.setOnClickListener {
+            nav.navigate(R.id.action_home_to_gacha)
+        }
+        binding.pillCoins.setOnClickListener {
+            nav.navigate(R.id.action_home_to_shop)
+        }
+        binding.pillHp.setOnClickListener {
+            showInventoryBottomSheet()
+        }
+        binding.cardHeroCommand.setOnClickListener {
+            nav.navigate(R.id.action_home_to_character)
+        }
+        binding.btnHomeRetry.setOnClickListener {
+            viewModel.refresh()
+        }
         binding.btnStartAdventure.setOnClickListener {
             nav.navigate(R.id.action_home_to_worldmap)
         }
@@ -179,11 +194,13 @@ class HomeFragment : Fragment() {
     private fun renderState(state: HomeViewModel.UiState) {
         when (state) {
             HomeViewModel.UiState.Loading -> {
+                binding.layoutHomeError.visibility = View.GONE
                 binding.layoutHomeContent.visibility = View.INVISIBLE
                 binding.progressHomeLoading.visibility = View.VISIBLE
             }
             is HomeViewModel.UiState.Loaded -> {
                 binding.progressHomeLoading.visibility = View.GONE
+                binding.layoutHomeError.visibility = View.GONE
                 val wasInvisible = binding.layoutHomeContent.visibility != View.VISIBLE
                 binding.layoutHomeContent.visibility = View.VISIBLE
                 if (wasInvisible || !hasPlayedEntranceAnim) {
@@ -200,7 +217,9 @@ class HomeFragment : Fragment() {
             }
             is HomeViewModel.UiState.Error -> {
                 binding.progressHomeLoading.visibility = View.GONE
-                binding.layoutHomeContent.visibility = View.VISIBLE
+                binding.layoutHomeContent.visibility = View.GONE
+                binding.layoutHomeError.visibility = View.VISIBLE
+                binding.tvHomeErrorMsg.text = readableError(state.message)
                 showHqToast(readableError(state.message))
             }
             HomeViewModel.UiState.LoggedOut -> {
@@ -392,18 +411,23 @@ class HomeFragment : Fragment() {
         val bagAdapter = ShopAdapter(
             onBuyClicked = {},
             onUseClicked = { item ->
-                appContainer.soundPlayer.play(Sfx.POTION)
+                val stats = (viewModel.state.value as? HomeViewModel.UiState.Loaded)?.player?.stats
+                val isFullHp = stats != null &&
+                    (item.hpRestore > 0 || item.hpRestorePct > 0) &&
+                    stats.hp >= stats.maxHp
+                if (!isFullHp) {
+                    appContainer.soundPlayer.play(Sfx.POTION)
+                }
                 viewModel.useInventoryItem(item)
+            },
+            onBagTreatClicked = {
+                sheet.dismiss()
+                findNavController().navigate(R.id.action_home_to_pet)
             },
         )
 
         sheetBinding.rvHomeInventory.layoutManager = LinearLayoutManager(ctx)
         sheetBinding.rvHomeInventory.adapter = bagAdapter
-
-        sheetBinding.btnSheetGoShop.setOnClickListener {
-            sheet.dismiss()
-            findNavController().navigate(R.id.action_home_to_shop)
-        }
 
         sheetBinding.btnSheetOpenShop.setOnClickListener {
             sheet.dismiss()

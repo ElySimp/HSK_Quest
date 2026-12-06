@@ -1,6 +1,7 @@
 package com.faldo.hsk_quest.engine
 
 import com.faldo.hsk_quest.data.local.ClozeJsonEntry
+import com.faldo.hsk_quest.data.local.entity.VocabMasteryEntity
 import com.faldo.hsk_quest.data.model.HskTerm
 import com.faldo.hsk_quest.data.model.MonsterType
 import java.text.Normalizer
@@ -27,6 +28,24 @@ enum class QuestionType(val displayLabel: String) {
 
     val isCloze: Boolean
         get() = this == CLOZE_SENTENCE
+
+    fun toSkillType(): String = when (this) {
+        ENGLISH_TO_HANZI, HANZI_TO_PINYIN, HANZI_TO_ENGLISH, CLOZE_SENTENCE -> "reading"
+        LISTENING_TO_ENGLISH, LISTENING_TO_HANZI -> "listening"
+        SPEAKING_CHALLENGE -> "speaking"
+        WRITING_CHALLENGE -> "writing"
+    }
+
+    fun toTelemetryName(): String = when (this) {
+        ENGLISH_TO_HANZI -> "english_to_hanzi"
+        HANZI_TO_PINYIN -> "hanzi_to_pinyin"
+        HANZI_TO_ENGLISH -> "hanzi_to_english"
+        LISTENING_TO_ENGLISH -> "listening_to_english"
+        LISTENING_TO_HANZI -> "listening_to_hanzi"
+        SPEAKING_CHALLENGE -> "speaking"
+        WRITING_CHALLENGE -> "writing"
+        CLOZE_SENTENCE -> "cloze_sentence"
+    }
 }
 
 enum class SpeechGrade {
@@ -50,6 +69,7 @@ data class BattleQuestion(
     val correctIndex: Int,
     val targetTerm: HskTerm,
     val optionTerms: List<HskTerm> = emptyList(),
+    val schedulerReason: String? = null,
 ) {
     fun isCorrect(selectedIndex: Int): Boolean = selectedIndex == correctIndex
 }
@@ -64,6 +84,15 @@ object QuestionGenerator {
     private val NON_ALPHANUM_REGEX = Regex("[^a-z0-9]")
     private val WHITESPACE_PUNCT_REGEX = Regex("[\\s\\p{Punct}。，！？、；：“”‘’（）《》【】「」]+")
     private val ENGLISH_TOKEN_SPLIT_REGEX = Regex("[^a-z]+")
+    private val clozeRotationByKey = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    private fun nextClozeVariantIndex(username: String, hanzi: String, size: Int): Int {
+        if (size <= 1) return 0
+        val key = "${username.trim().ifEmpty { "guest" }}:$hanzi"
+        val next = ((clozeRotationByKey[key] ?: -1) + 1) % size
+        clozeRotationByKey[key] = next
+        return next
+    }
 
     private enum class SemanticSlot {
         DRINK,
@@ -82,6 +111,7 @@ object QuestionGenerator {
         COLOR,
         MEASURE,
         PRONOUN,
+        DEMONSTRATIVE,
         CONJUNCTION,
         PARTICLE,
         ADVERB,
@@ -235,6 +265,11 @@ object QuestionGenerator {
         }
     }
 
+    private data class TargetPick(
+        val term: HskTerm,
+        val reason: String,
+    )
+
     fun generateQuestion(
         terms: List<HskTerm>,
         monsterType: MonsterType = MonsterType.NORMAL,
@@ -246,19 +281,24 @@ object QuestionGenerator {
         areaId: Int = 1,
         levelClozeMap: Map<String, List<ClozeJsonEntry>> = emptyMap(),
         engineMode: QuestionEngineMode = QuestionEngineMode.RULE_BASED,
+        catScheduler: TfliteCatQuestionScheduler? = null,
+        masteryByHanzi: Map<String, VocabMasteryEntity> = emptyMap(),
     ): BattleQuestion? {
         if (terms.size < 4) return null
 
-        // When Engine B (ML CAT) is trained in .ipynb and bundled as cat_scheduler.tflite,
-        // dispatch ML item/modality scoring when engineMode == QuestionEngineMode.ML_CAT.
-        val type = when (engineMode) {
-            QuestionEngineMode.RULE_BASED,
-            QuestionEngineMode.ML_CAT -> {
-                deckManager?.nextQuestionType(monsterType, allowSpeaking)
-                    ?: selectQuestionType(monsterType, allowSpeaking)
-            }
+        val useMlCat = engineMode == QuestionEngineMode.ML_CAT && catScheduler?.isReady == true
+        val type = if (useMlCat) {
+            catScheduler.selectNextQuestionType(
+                username = username,
+                areaId = areaId,
+                monsterType = monsterType,
+                allowSpeaking = allowSpeaking,
+            )
+        } else {
+            deckManager?.nextQuestionType(monsterType, allowSpeaking)
+                ?: selectQuestionType(monsterType, allowSpeaking)
         }
-        val target = selectTargetForQuestionType(
+        val targetPick = selectTargetWithReasonForQuestionType(
             type = type,
             terms = terms,
             mistakeWeights = mistakeWeights,
@@ -267,7 +307,10 @@ object QuestionGenerator {
             username = username,
             areaId = areaId,
             levelClozeMap = levelClozeMap,
+            catScheduler = if (useMlCat) catScheduler else null,
+            masteryByHanzi = masteryByHanzi,
         )
+        val target = targetPick.term
 
         if (type == QuestionType.WRITING_CHALLENGE) {
             val cleanMeaning = target.english.take(72)
@@ -279,6 +322,7 @@ object QuestionGenerator {
                 options = listOf(target.simplified),
                 correctIndex = 0,
                 targetTerm = target,
+                schedulerReason = targetPick.reason,
             )
         }
 
@@ -322,7 +366,7 @@ object QuestionGenerator {
                 )
             }
             QuestionType.CLOZE_SENTENCE -> {
-                val spec = buildClozeSpec(target, levelClozeMap)
+                val spec = buildClozeSpec(target, levelClozeMap, username)
                 activeClozeSpec = spec
                 pinyinHint = "Sentence Pinyin: ${spec.pinyin}"
                 Triple(
@@ -361,10 +405,11 @@ object QuestionGenerator {
             correctIndex = correctIndex,
             targetTerm = target,
             optionTerms = combinedTerms,
+            schedulerReason = targetPick.reason,
         )
     }
 
-    private fun selectTargetForQuestionType(
+    private fun selectTargetWithReasonForQuestionType(
         type: QuestionType,
         terms: List<HskTerm>,
         mistakeWeights: Map<String, Int>,
@@ -373,7 +418,9 @@ object QuestionGenerator {
         username: String = "guest",
         areaId: Int = 1,
         levelClozeMap: Map<String, List<ClozeJsonEntry>> = emptyMap(),
-    ): HskTerm {
+        catScheduler: TfliteCatQuestionScheduler? = null,
+        masteryByHanzi: Map<String, VocabMasteryEntity> = emptyMap(),
+    ): TargetPick {
         val pool: List<HskTerm> = when {
             type == QuestionType.SPEAKING_CHALLENGE && toneEvaluator != null -> {
                 val toneSupportedPool = terms.filter { toneEvaluator.isTermSupported(it.pinyin) }
@@ -408,18 +455,48 @@ object QuestionGenerator {
             else -> terms
         }
 
+        val eligibleSet = pool.mapTo(HashSet(pool.size)) { it.simplified }
+        if (catScheduler != null && catScheduler.isReady) {
+            catScheduler.selectNextTarget(
+                username = username,
+                areaId = areaId,
+                terms = terms,
+                questionType = type,
+                masteryByHanzi = masteryByHanzi,
+                eligiblePredicate = { it.simplified in eligibleSet },
+            )?.let { decision ->
+                val recallPct = (decision.predictedRecall * 100f).toInt()
+                val hl = String.format(java.util.Locale.US, "%.1f", decision.predictedHalfLifeHours)
+                return TargetPick(
+                    term = decision.term,
+                    reason = "ml_cat:p=${recallPct}%,hl=${hl}h",
+                )
+            }
+        }
+
         if (deckManager != null) {
-            val eligibleSet = pool.mapTo(HashSet(pool.size)) { it.simplified }
-            return deckManager.drawNextTarget(
+            val picked = deckManager.drawNextTarget(
                 username = username,
                 areaId = areaId,
                 terms = terms,
                 mistakeWeights = mistakeWeights,
                 eligiblePredicate = { it.simplified in eligibleSet },
             )
+            val reason = if ((mistakeWeights[picked.simplified] ?: 0) > 0) {
+                "rule_based:weak_word"
+            } else {
+                "rule_based:deck_cycle"
+            }
+            return TargetPick(term = picked, reason = reason)
         }
 
-        return selectWeightedTarget(pool, mistakeWeights)
+        val picked = selectWeightedTarget(pool, mistakeWeights)
+        val reason = if ((mistakeWeights[picked.simplified] ?: 0) > 0) {
+            "rule_based:weak_word"
+        } else {
+            "rule_based:weighted_random"
+        }
+        return TargetPick(term = picked, reason = reason)
     }
 
     private fun isSpecificClozeCandidate(term: HskTerm): Boolean {
@@ -570,8 +647,9 @@ object QuestionGenerator {
     fun buildClozePrompt(
         target: HskTerm,
         levelClozeMap: Map<String, List<ClozeJsonEntry>> = emptyMap(),
+        username: String = "guest",
     ): Pair<String, String> {
-        val spec = buildClozeSpec(target, levelClozeMap)
+        val spec = buildClozeSpec(target, levelClozeMap, username)
         return spec.sentence to spec.pinyin
     }
 
@@ -593,7 +671,8 @@ object QuestionGenerator {
             SemanticSlot.MONEY -> setOf(SemanticSlot.MONEY, SemanticSlot.NUMBER, SemanticSlot.MEASURE) + nonNounSlots
             SemanticSlot.COLOR -> setOf(SemanticSlot.COLOR, SemanticSlot.ADJ_APPEARANCE, SemanticSlot.ADJ_GENERAL) + nonNounSlots
             SemanticSlot.MEASURE -> setOf(SemanticSlot.MEASURE, SemanticSlot.NUMBER, SemanticSlot.PARTICLE) + nonNounSlots
-            SemanticSlot.PRONOUN -> setOf(SemanticSlot.PRONOUN, SemanticSlot.PERSON, SemanticSlot.PLACE, SemanticSlot.PARTICLE)
+            SemanticSlot.PRONOUN -> setOf(SemanticSlot.PRONOUN, SemanticSlot.DEMONSTRATIVE, SemanticSlot.PERSON, SemanticSlot.PLACE, SemanticSlot.PARTICLE)
+            SemanticSlot.DEMONSTRATIVE -> setOf(SemanticSlot.DEMONSTRATIVE, SemanticSlot.PRONOUN, SemanticSlot.NUMBER, SemanticSlot.MEASURE, SemanticSlot.PARTICLE)
             SemanticSlot.CONJUNCTION -> setOf(SemanticSlot.CONJUNCTION, SemanticSlot.PARTICLE, SemanticSlot.ADVERB)
             SemanticSlot.NUMBER -> setOf(SemanticSlot.NUMBER, SemanticSlot.MEASURE, SemanticSlot.TIME)
             SemanticSlot.ADVERB -> setOf(SemanticSlot.ADVERB, SemanticSlot.CONJUNCTION, SemanticSlot.PARTICLE, SemanticSlot.ADJ_GENERAL)
@@ -619,10 +698,12 @@ object QuestionGenerator {
     private fun buildClozeSpec(
         target: HskTerm,
         levelClozeMap: Map<String, List<ClozeJsonEntry>> = emptyMap(),
+        username: String = "guest",
     ): ClozeSpec {
         val jsonEntries = levelClozeMap[target.simplified]
         if (!jsonEntries.isNullOrEmpty()) {
-            val picked = jsonEntries[(target.number.coerceAtLeast(0) + Random.nextInt(jsonEntries.size)) % jsonEntries.size]
+            val idx = nextClozeVariantIndex(username, target.simplified, jsonEntries.size)
+            val picked = jsonEntries[idx]
             val slot = runCatching { SemanticSlot.valueOf(picked.slot) }
                 .getOrElse { classifySemanticSlot(target) }
             return ClozeSpec(
@@ -693,6 +774,10 @@ object QuestionGenerator {
             SemanticSlot.PRONOUN -> listOf(
                 ClozeSpec("今天上午和老师说话的人是 [ ___ ]。", "Jīntiān shàngwǔ hé lǎoshī shuōhuà de rén shì [ ___ ].", ex),
             )
+            SemanticSlot.DEMONSTRATIVE -> listOf(
+                ClozeSpec("请问，[ ___ ] 本新书是谁的？", "Qǐngwèn, [ ___ ] běn xīn shū shì shéi de?", ex),
+                ClozeSpec("我想买 [ ___ ] 个大苹果。", "Wǒ xiǎng mǎi [ ___ ] gè dà píngguǒ.", ex),
+            )
             SemanticSlot.CONJUNCTION -> listOf(
                 ClozeSpec("今天天气很冷，[ ___ ] 我还是来了。", "Jīntiān tiānqì hěn lěng, [ ___ ] wǒ háishì lái le.", ex),
             )
@@ -752,6 +837,15 @@ object QuestionGenerator {
         }
         if (pos.contains("助") || hanzi in setOf("的", "了", "吗", "呢", "吧", "过", "着", "得", "地")) {
             return SemanticSlot.PARTICLE
+        }
+        if (hanzi in setOf("对", "错")) {
+            return SemanticSlot.ADJ_GENERAL
+        }
+        if (hanzi in setOf("这", "那", "这个", "那个", "这些", "那些")) {
+            return SemanticSlot.DEMONSTRATIVE
+        }
+        if (hanzi in setOf("这儿", "这里", "那儿", "那里", "哪儿", "哪里")) {
+            return SemanticSlot.PLACE
         }
         if (pos.contains("量") && !pos.contains("名")) {
             return SemanticSlot.MEASURE

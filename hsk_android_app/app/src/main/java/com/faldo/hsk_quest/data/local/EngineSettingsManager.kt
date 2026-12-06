@@ -7,6 +7,8 @@ import com.faldo.hsk_quest.engine.ResolvedQuestionEngine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * Persists user-facing engine configuration such as the CAT question scheduler mode
@@ -21,6 +23,14 @@ class EngineSettingsManager private constructor(
     constructor(context: Context) : this(
         prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE),
         mlModelReadyProvider = { hasBundledAsset(context.applicationContext, ML_CAT_ASSET_PATH) },
+    )
+
+    constructor(
+        context: Context,
+        mlModelReadyProvider: () -> Boolean,
+    ) : this(
+        prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE),
+        mlModelReadyProvider = mlModelReadyProvider,
     )
 
     constructor(
@@ -41,6 +51,166 @@ class EngineSettingsManager private constructor(
     private val _selectedMode = MutableStateFlow(inMemoryMode)
     val selectedMode: StateFlow<QuestionEngineMode> = _selectedMode.asStateFlow()
 
+    private val _customBaseUrl = MutableStateFlow(
+        prefs?.getString(KEY_CUSTOM_BASE_URL, "")?.trim().orEmpty()
+    )
+    val customBaseUrl: StateFlow<String> = _customBaseUrl.asStateFlow()
+
+    private val _sfxEnabled = MutableStateFlow(
+        prefs?.getBoolean(KEY_SFX_ENABLED, true) ?: true
+    )
+    val sfxEnabled: StateFlow<Boolean> = _sfxEnabled.asStateFlow()
+
+    private val _sfxVolume = MutableStateFlow(
+        (prefs?.getFloat(KEY_SFX_VOLUME, DEFAULT_SFX_VOLUME) ?: DEFAULT_SFX_VOLUME).coerceIn(0f, 1f)
+    )
+    val sfxVolume: StateFlow<Float> = _sfxVolume.asStateFlow()
+
+    private val _ttsVolume = MutableStateFlow(
+        (prefs?.getFloat(KEY_TTS_VOLUME, DEFAULT_TTS_VOLUME) ?: DEFAULT_TTS_VOLUME).coerceIn(0f, 1f)
+    )
+    val ttsVolume: StateFlow<Float> = _ttsVolume.asStateFlow()
+
+    private val _ttsSpeechRate = MutableStateFlow(
+        prefs?.getFloat(KEY_TTS_SPEECH_RATE, DEFAULT_TTS_RATE) ?: DEFAULT_TTS_RATE
+    )
+    val ttsSpeechRate: StateFlow<Float> = _ttsSpeechRate.asStateFlow()
+
+    private val _speakingChallengesEnabled = MutableStateFlow(
+        prefs?.getBoolean(KEY_SPEAKING_ENABLED, true) ?: true
+    )
+    val speakingChallengesEnabled: StateFlow<Boolean> = _speakingChallengesEnabled.asStateFlow()
+
+    private val _autoPlayListening = MutableStateFlow(
+        prefs?.getBoolean(KEY_AUTO_PLAY_LISTENING, true) ?: true
+    )
+    val autoPlayListening: StateFlow<Boolean> = _autoPlayListening.asStateFlow()
+
+    private val _hapticsEnabled = MutableStateFlow(
+        prefs?.getBoolean(KEY_HAPTICS_ENABLED, true) ?: true
+    )
+    val hapticsEnabled: StateFlow<Boolean> = _hapticsEnabled.asStateFlow()
+
+    private val _reducedMotionEnabled = MutableStateFlow(
+        prefs?.getBoolean(KEY_REDUCED_MOTION, false) ?: false
+    )
+    val reducedMotionEnabled: StateFlow<Boolean> = _reducedMotionEnabled.asStateFlow()
+
+    private val _keepScreenAwake = MutableStateFlow(
+        prefs?.getBoolean(KEY_KEEP_SCREEN_AWAKE, true) ?: true
+    )
+    val keepScreenAwake: StateFlow<Boolean> = _keepScreenAwake.asStateFlow()
+
+    private var activeDevUsername: String = "guest"
+    private val _devModeUnlocked = MutableStateFlow(false)
+    val devModeUnlocked: StateFlow<Boolean> = _devModeUnlocked.asStateFlow()
+
+    fun setSfxEnabled(enabled: Boolean) {
+        prefs?.edit()?.putBoolean(KEY_SFX_ENABLED, enabled)?.apply()
+        _sfxEnabled.value = enabled
+    }
+
+    fun setSfxVolume(volume: Float) {
+        val clamped = volume.coerceIn(0f, 1f)
+        prefs?.edit()?.putFloat(KEY_SFX_VOLUME, clamped)?.apply()
+        _sfxVolume.value = clamped
+    }
+
+    fun setTtsVolume(volume: Float) {
+        val clamped = volume.coerceIn(0f, 1f)
+        prefs?.edit()?.putFloat(KEY_TTS_VOLUME, clamped)?.apply()
+        _ttsVolume.value = clamped
+    }
+
+    fun setTtsSpeechRate(rate: Float) {
+        val clamped = rate.coerceIn(0.6f, 1.3f)
+        prefs?.edit()?.putFloat(KEY_TTS_SPEECH_RATE, clamped)?.apply()
+        _ttsSpeechRate.value = clamped
+    }
+
+    fun setSpeakingChallengesEnabled(enabled: Boolean) {
+        prefs?.edit()?.putBoolean(KEY_SPEAKING_ENABLED, enabled)?.apply()
+        _speakingChallengesEnabled.value = enabled
+    }
+
+    fun setAutoPlayListening(enabled: Boolean) {
+        prefs?.edit()?.putBoolean(KEY_AUTO_PLAY_LISTENING, enabled)?.apply()
+        _autoPlayListening.value = enabled
+    }
+
+    fun setHapticsEnabled(enabled: Boolean) {
+        prefs?.edit()?.putBoolean(KEY_HAPTICS_ENABLED, enabled)?.apply()
+        _hapticsEnabled.value = enabled
+    }
+
+    fun setReducedMotionEnabled(enabled: Boolean) {
+        prefs?.edit()?.putBoolean(KEY_REDUCED_MOTION, enabled)?.apply()
+        _reducedMotionEnabled.value = enabled
+    }
+
+    fun setKeepScreenAwake(enabled: Boolean) {
+        prefs?.edit()?.putBoolean(KEY_KEEP_SCREEN_AWAKE, enabled)?.apply()
+        _keepScreenAwake.value = enabled
+    }
+
+    /**
+     * Resets all player-facing audio and comfort preferences to their factory defaults
+     * without disturbing Developer Mode state or custom server URL configuration.
+     */
+    fun resetPlayerPreferences() {
+        setSfxEnabled(true)
+        setSfxVolume(DEFAULT_SFX_VOLUME)
+        setTtsVolume(DEFAULT_TTS_VOLUME)
+        setTtsSpeechRate(DEFAULT_TTS_RATE)
+        setSpeakingChallengesEnabled(true)
+        setAutoPlayListening(true)
+        setHapticsEnabled(true)
+        setReducedMotionEnabled(false)
+        setKeepScreenAwake(true)
+    }
+
+    private val inMemoryDevUsers = mutableMapOf<String, Boolean>()
+
+    fun refreshDevModeForUser(username: String) {
+        val normalized = normalizeDevUser(username)
+        activeDevUsername = normalized
+        val unlocked = prefs?.getBoolean("$KEY_DEV_MODE_PREFIX$normalized", false)
+            ?: (inMemoryDevUsers[normalized] == true)
+        _devModeUnlocked.value = unlocked
+    }
+
+    fun setDevModeUnlocked(username: String, unlocked: Boolean) {
+        val normalized = normalizeDevUser(username)
+        activeDevUsername = normalized
+        inMemoryDevUsers[normalized] = unlocked
+        prefs?.edit()?.putBoolean("$KEY_DEV_MODE_PREFIX$normalized", unlocked)?.apply()
+        _devModeUnlocked.value = unlocked
+    }
+
+    fun isDevModeUnlockedFor(username: String): Boolean {
+        val normalized = normalizeDevUser(username)
+        return prefs?.getBoolean("$KEY_DEV_MODE_PREFIX$normalized", false)
+            ?: (inMemoryDevUsers[normalized] == true)
+    }
+
+    fun renameDevModeUser(oldUsername: String, newUsername: String) {
+        val oldNorm = normalizeDevUser(oldUsername)
+        val newNorm = normalizeDevUser(newUsername)
+        val oldKey = "$KEY_DEV_MODE_PREFIX$oldNorm"
+        val newKey = "$KEY_DEV_MODE_PREFIX$newNorm"
+        val wasUnlocked = prefs?.getBoolean(oldKey, false)
+            ?: (inMemoryDevUsers.remove(oldNorm) == true)
+        inMemoryDevUsers[newNorm] = wasUnlocked
+        prefs?.edit()?.remove(oldKey)?.putBoolean(newKey, wasUnlocked)?.apply()
+        if (activeDevUsername == oldNorm) {
+            activeDevUsername = newNorm
+            _devModeUnlocked.value = wasUnlocked
+        }
+    }
+
+    private fun normalizeDevUser(username: String): String =
+        username.trim().lowercase().ifEmpty { "guest" }
+
     val isMlCatModelAvailable: Boolean
         get() = mlModelReadyProvider()
 
@@ -48,6 +218,43 @@ class EngineSettingsManager private constructor(
         inMemoryMode = mode
         prefs?.edit()?.putString(KEY_QUESTION_ENGINE_MODE, mode.id)?.apply()
         _selectedMode.value = mode
+    }
+
+    fun getCustomBaseUrl(): String = _customBaseUrl.value
+
+    /**
+     * Validates and persists a custom server URL (or clears it when blank).
+     * Returns the normalized URL string on success, or null when the input is malformed.
+     */
+    fun setCustomBaseUrl(rawUrl: String): String? {
+        val trimmed = rawUrl.trim()
+        if (trimmed.isEmpty()) {
+            prefs?.edit()?.remove(KEY_CUSTOM_BASE_URL)?.apply()
+            _customBaseUrl.value = ""
+            return ""
+        }
+        val withScheme = if (
+            trimmed.startsWith("http://", ignoreCase = true) ||
+            trimmed.startsWith("https://", ignoreCase = true)
+        ) {
+            trimmed
+        } else {
+            "https://$trimmed"
+        }
+        val parsed = withScheme.toHttpUrlOrNull() ?: return null
+        val defaultPort = HttpUrl.defaultPort(parsed.scheme)
+        val normalized = buildString {
+            append(parsed.scheme)
+            append("://")
+            append(parsed.host)
+            if (parsed.port != defaultPort) {
+                append(":")
+                append(parsed.port)
+            }
+        }
+        prefs?.edit()?.putString(KEY_CUSTOM_BASE_URL, normalized)?.apply()
+        _customBaseUrl.value = normalized
+        return normalized
     }
 
     fun resolveActiveEngine(): ResolvedQuestionEngine {
@@ -60,6 +267,20 @@ class EngineSettingsManager private constructor(
     companion object {
         private const val PREFS_NAME = "hsk_engine_settings_prefs"
         private const val KEY_QUESTION_ENGINE_MODE = "question_engine_mode"
+        private const val KEY_CUSTOM_BASE_URL = "custom_base_url"
+        private const val KEY_SFX_ENABLED = "sfx_enabled"
+        private const val KEY_SFX_VOLUME = "sfx_volume"
+        private const val KEY_TTS_VOLUME = "tts_volume"
+        private const val KEY_TTS_SPEECH_RATE = "tts_speech_rate"
+        private const val KEY_SPEAKING_ENABLED = "speaking_challenges_enabled"
+        private const val KEY_AUTO_PLAY_LISTENING = "auto_play_listening"
+        private const val KEY_HAPTICS_ENABLED = "haptics_enabled"
+        private const val KEY_REDUCED_MOTION = "reduced_motion_enabled"
+        private const val KEY_KEEP_SCREEN_AWAKE = "keep_screen_awake"
+        private const val KEY_DEV_MODE_PREFIX = "dev_mode_unlocked_"
+        const val DEFAULT_SFX_VOLUME = 0.8f
+        const val DEFAULT_TTS_VOLUME = 0.95f
+        const val DEFAULT_TTS_RATE = 0.85f
         const val ML_CAT_ASSET_PATH = "ml/cat_scheduler.tflite"
 
         private fun hasBundledAsset(context: Context, assetPath: String): Boolean {

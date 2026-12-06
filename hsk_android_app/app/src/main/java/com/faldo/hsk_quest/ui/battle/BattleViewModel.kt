@@ -11,14 +11,17 @@ import com.faldo.hsk_quest.data.local.EngineSettingsManager
 import com.faldo.hsk_quest.data.local.HskJsonLoader
 import com.faldo.hsk_quest.data.local.TokenManager
 import com.faldo.hsk_quest.data.local.dao.VocabMasteryDao
+import com.faldo.hsk_quest.data.local.entity.VocabMasteryEntity
 import com.faldo.hsk_quest.data.model.BattleResultRequest
 import com.faldo.hsk_quest.data.model.BattleResultResponse
 import com.faldo.hsk_quest.data.model.BattleState
 import com.faldo.hsk_quest.data.model.HskTerm
 import com.faldo.hsk_quest.data.model.MonsterType
 import com.faldo.hsk_quest.data.model.PetItem
+import com.faldo.hsk_quest.data.model.QuestionAttemptDto
 import com.faldo.hsk_quest.data.model.VocabDeltaDto
 import com.faldo.hsk_quest.data.repository.BattleRepository
+import com.faldo.hsk_quest.data.repository.BattleSyncManager
 import com.faldo.hsk_quest.data.repository.PetRepository
 import com.faldo.hsk_quest.data.repository.PlayerRepository
 import com.faldo.hsk_quest.data.repository.ShopRepository
@@ -36,6 +39,7 @@ import com.faldo.hsk_quest.engine.QuestionGenerator
 import com.faldo.hsk_quest.engine.ResolvedQuestionEngine
 import com.faldo.hsk_quest.engine.SpeechEvalResult
 import com.faldo.hsk_quest.engine.SpeechGrade
+import com.faldo.hsk_quest.engine.TfliteCatQuestionScheduler
 import com.faldo.hsk_quest.engine.TfliteMandarinToneEvaluator
 import com.faldo.hsk_quest.engine.ToneEvaluationResult
 import com.faldo.hsk_quest.util.Resource
@@ -50,6 +54,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.UUID
 
 data class OwnedPotion(
     val itemId: String,
@@ -87,7 +92,16 @@ class BattleViewModel(
     private val toneEvaluator: TfliteMandarinToneEvaluator? = null,
     private val questionDeckManager: com.faldo.hsk_quest.engine.QuestionDeckManager? = null,
     private val engineSettingsManager: EngineSettingsManager? = null,
+    private val catQuestionScheduler: TfliteCatQuestionScheduler? = null,
+    private val battleSyncManager: BattleSyncManager? = null,
+    private val toneEvaluatorProvider: () -> TfliteMandarinToneEvaluator? = { toneEvaluator },
+    private val catQuestionSchedulerProvider: () -> TfliteCatQuestionScheduler? = { catQuestionScheduler },
 ) : ViewModel() {
+
+    @Volatile
+    private var resolvedToneEvaluator: TfliteMandarinToneEvaluator? = toneEvaluator
+    @Volatile
+    private var resolvedCatScheduler: TfliteCatQuestionScheduler? = catQuestionScheduler
 
     private var areaId: Int = 1
     private var monsterType: MonsterType = MonsterType.NORMAL
@@ -98,7 +112,9 @@ class BattleViewModel(
     private var activeUsername: String = "guest"
 
     private var mistakeWeights: MutableMap<String, Int> = mutableMapOf()
+    private var masteryByHanzi: MutableMap<String, VocabMasteryEntity> = mutableMapOf()
     private val battleVocabDeltas: MutableMap<String, VocabDeltaDto> = mutableMapOf()
+    private val battleQuestionLogs: MutableList<QuestionAttemptDto> = mutableListOf()
     private var allowSpeaking: Boolean = true
 
     private var statStr: Int = 0
@@ -153,28 +169,58 @@ class BattleViewModel(
     private val _isSubmittingResult = MutableStateFlow(false)
     val isSubmittingResult: StateFlow<Boolean> = _isSubmittingResult.asStateFlow()
 
-    private val _activeQuestionEngine = MutableStateFlow(
-        engineSettingsManager?.resolveActiveEngine()
-            ?: ResolvedQuestionEngine.resolve(QuestionEngineMode.RULE_BASED, isMlModelReady = false)
-    )
+    private val _activeQuestionEngine = MutableStateFlow(resolveEffectiveQuestionEngine())
     val activeQuestionEngine: StateFlow<ResolvedQuestionEngine> = _activeQuestionEngine.asStateFlow()
+
+    private fun resolveEffectiveQuestionEngine(schedulerLoaded: Boolean? = null): ResolvedQuestionEngine {
+        val resolved = engineSettingsManager?.resolveActiveEngine()
+            ?: ResolvedQuestionEngine.resolve(QuestionEngineMode.RULE_BASED, isMlModelReady = false)
+        val isReady = schedulerLoaded ?: resolvedCatScheduler?.isReady ?: resolved.isMlModelReady
+        return if (resolved.effectiveMode == QuestionEngineMode.ML_CAT && !isReady) {
+            ResolvedQuestionEngine.resolve(resolved.configuredMode, isMlModelReady = false)
+        } else {
+            resolved
+        }
+    }
 
     private var timerJob: Job? = null
     private var interQuestionJob: Job? = null
+    private var isInterQuestionPaused: Boolean = false
     private var questionStartTime: Long = 0L
     private var pauseTimestamp: Long = 0L
 
     fun startBattle(areaId: Int, monsterTypeStr: String, monsterIndex: Int = 1) {
+        stopTimer()
+        interQuestionJob?.cancel()
+        interQuestionJob = null
+        isInterQuestionPaused = false
+        _nextQuestionDelay.value = null
+        _currentQuestion.value = null
+        _battleState.value = null
+        _isPinyinHintActive.value = false
+        _writingCharIndex.value = 0
+
         this.areaId = areaId
         this.monsterType = MonsterType.fromApiName(monsterTypeStr)
         this.monsterIndex = monsterIndex
         battleVocabDeltas.clear()
+        battleQuestionLogs.clear()
         _activePet.value = petRepository.cachedActivePet
-        engineSettingsManager?.resolveActiveEngine()?.let { resolved ->
-            _activeQuestionEngine.value = resolved
-        }
+        _activeQuestionEngine.value = resolveEffectiveQuestionEngine()
 
         viewModelScope.launch {
+            withContext(Dispatchers.Default) {
+                if (resolvedCatScheduler == null) {
+                    resolvedCatScheduler = catQuestionSchedulerProvider()
+                }
+                if (resolvedToneEvaluator == null) {
+                    resolvedToneEvaluator = toneEvaluatorProvider()
+                }
+            }
+            _activeQuestionEngine.value = resolveEffectiveQuestionEngine(
+                schedulerLoaded = resolvedCatScheduler?.isReady == true
+            )
+
             // Load vocabulary and level-strict cloze sentences for the selected stage first
             terms = runCatching { hskJsonLoader.loadLevel(areaId) }.getOrDefault(emptyList())
             levelClozeMap = runCatching { hskJsonLoader.loadClozeMap(areaId) }.getOrDefault(emptyMap())
@@ -187,10 +233,13 @@ class BattleViewModel(
             // Load adaptive mistake weights for this user and HSK level
             val username = tokenManager.getUsername() ?: "guest"
             activeUsername = username
-            allowSpeaking = !runCatching { tokenManager.isSpeakingMuted(username) }.getOrDefault(false)
+            val prefSpeaking = engineSettingsManager?.speakingChallengesEnabled?.value ?: true
+            val isMuted15m = runCatching { tokenManager.isSpeakingMuted(username) }.getOrDefault(false)
+            allowSpeaking = prefSpeaking && !isMuted15m
             val masteryEntries = runCatching {
                 vocabMasteryDao.getForLevel(username, areaId)
             }.getOrDefault(emptyList())
+            masteryByHanzi = masteryEntries.associateBy { it.hanzi }.toMutableMap()
             mistakeWeights = masteryEntries
                 .filter { it.wrongCount > 0 && it.masteryScore < 85 }
                 .associate { it.hanzi to it.wrongCount }
@@ -410,6 +459,24 @@ class BattleViewModel(
             hanzi = term.simplified,
             isCorrect = isCorrect,
         )
+        resolvedCatScheduler?.recordOutcome(
+            username = activeUsername,
+            areaId = areaId,
+            hanzi = term.simplified,
+            questionType = currentQ.type,
+            isCorrect = isCorrect,
+            latencyMs = elapsedMs,
+        )
+        battleQuestionLogs += QuestionAttemptDto(
+            hanzi = term.simplified,
+            hskLevel = areaId,
+            questionType = currentQ.type.toTelemetryName(),
+            skillType = currentQ.type.toSkillType(),
+            isCorrect = isCorrect,
+            responseTimeMs = elapsedMs.coerceAtLeast(0L),
+            schedulerReason = currentQ.schedulerReason,
+        )
+        updateLocalMasterySnapshot(term, isCorrect)
         val existingDelta = battleVocabDeltas[term.simplified] ?: VocabDeltaDto(
             hanzi = term.simplified,
             hskLevel = areaId,
@@ -472,6 +539,7 @@ class BattleViewModel(
 
         val isBattleEnding = updated.isFinished
         val delayDurationMs = if (isCorrect) CORRECT_ANSWER_DELAY_MS else WRONG_ANSWER_DELAY_MS
+        isInterQuestionPaused = false
         interQuestionJob = viewModelScope.launch {
             var remaining = delayDurationMs
             while (remaining > 0L) {
@@ -490,7 +558,9 @@ class BattleViewModel(
                     isBattleEnding = isBattleEnding,
                 )
                 delay(50L)
-                remaining = (remaining - 50L).coerceAtLeast(0L)
+                if (!isInterQuestionPaused) {
+                    remaining = (remaining - 50L).coerceAtLeast(0L)
+                }
             }
             _nextQuestionDelay.value = null
             val latest = _battleState.value ?: return@launch
@@ -505,7 +575,9 @@ class BattleViewModel(
     }
 
     fun shouldUseToneNetForCurrentQuestion(): Boolean {
-        val evaluator = toneEvaluator ?: return false
+        val evaluator = resolvedToneEvaluator ?: toneEvaluatorProvider()?.also {
+            resolvedToneEvaluator = it
+        } ?: return false
         val q = _currentQuestion.value ?: return false
         return q.type.isSpeaking && evaluator.isTermSupported(q.targetTerm.pinyin)
     }
@@ -516,7 +588,9 @@ class BattleViewModel(
         onFallbackRequired: () -> Unit = {},
         onEvaluated: (ToneEvaluationResult) -> Unit = {},
     ) {
-        val evaluator = toneEvaluator
+        val evaluator = resolvedToneEvaluator ?: toneEvaluatorProvider()?.also {
+            resolvedToneEvaluator = it
+        }
         val currentQ = _currentQuestion.value
         val current = _battleState.value
         if (evaluator == null || currentQ == null || current == null || current.isFinished) {
@@ -631,6 +705,7 @@ class BattleViewModel(
         val targetWord = currentQ.targetTerm.simplified.trim()
         val totalChars = targetWord.length.coerceAtLeast(1)
         val charIdx = _writingCharIndex.value.coerceIn(0, totalChars - 1)
+        pauseTimerForSpeech()
 
         viewModelScope.launch {
             val entries = allDictionaryEntries.ifEmpty {
@@ -642,6 +717,10 @@ class BattleViewModel(
                 allEntries = entries,
                 limit = 5,
             )
+
+            if (_currentQuestion.value !== currentQ || _battleState.value?.isFinished == true) {
+                return@launch
+            }
 
             val expectedSimp = targetWord.getOrNull(charIdx)?.toString()
             val expectedTrad = currentQ.targetTerm.traditional?.trim()?.getOrNull(charIdx)?.toString()
@@ -655,6 +734,7 @@ class BattleViewModel(
                 val nextIdx = charIdx + 1
                 _writingCharIndex.value = nextIdx
                 onEvaluated(true, true, nextIdx, totalChars, topRecognized, result.engineId, result.inferenceLatencyMs)
+                resumeTimerAfterSpeech()
                 return@launch
             }
 
@@ -667,6 +747,44 @@ class BattleViewModel(
                 "❌ Detected '$topRecognized' — Expected: ${term.simplified} (${term.pinyin} · ${term.english})"
             }
             submitAnswer(if (isMatch) currentQ.correctIndex else -1, customFeedback = writeFeedback)
+        }
+    }
+
+    fun pauseBattleTimers() {
+        isInterQuestionPaused = true
+        if (_nextQuestionDelay.value == null) {
+            pauseTimerForSpeech()
+        }
+    }
+
+    fun resumeBattleTimers() {
+        isInterQuestionPaused = false
+        if (_nextQuestionDelay.value == null) {
+            resumeTimerAfterSpeech()
+        }
+    }
+
+    fun skipNextQuestionDelay() {
+        val current = _battleState.value ?: return
+        interQuestionJob?.cancel()
+        interQuestionJob = null
+        isInterQuestionPaused = false
+        _nextQuestionDelay.value = null
+        if (current.isFinished) {
+            if (current.phase != BattleState.Phase.FLED && !_isSubmittingResult.value) {
+                finalizeBattle(current)
+            }
+        } else {
+            nextQuestion()
+        }
+    }
+
+    fun skipListeningDueToNoTts() {
+        val current = _battleState.value ?: return
+        if (current.isFinished) return
+        if (_currentQuestion.value?.type?.isListening == true) {
+            stopTimer()
+            nextQuestion()
         }
     }
 
@@ -875,12 +993,14 @@ class BattleViewModel(
             monsterType = monsterType,
             mistakeWeights = mistakeWeights,
             allowSpeaking = allowSpeaking,
-            toneEvaluator = toneEvaluator,
+            toneEvaluator = resolvedToneEvaluator,
             deckManager = questionDeckManager,
             username = activeUsername,
             areaId = areaId,
             levelClozeMap = levelClozeMap,
             engineMode = _activeQuestionEngine.value.effectiveMode,
+            catScheduler = resolvedCatScheduler,
+            masteryByHanzi = masteryByHanzi,
         ) ?: return
         _currentQuestion.value = q
 
@@ -941,6 +1061,16 @@ class BattleViewModel(
 
         // Encoded monster identifier: area * 100 + typeIndex * 10 + monsterIndex
         val monsterIdCode = areaId * 100 + monsterType.ordinal * 10 + monsterIndex
+        val distinctSkills = battleQuestionLogs.map { it.skillType }.distinct()
+        val computedSkillType = when {
+            distinctSkills.size > 1 -> "mixed"
+            distinctSkills.size == 1 -> distinctSkills.first()
+            else -> "reading"
+        }
+        val xpMult = 1.0 + ((activePetBuff?.xpBonusPct ?: 0) / 100.0)
+        val coinMult = 1.0 + ((activePetBuff?.coinBonusPct ?: 0) / 100.0)
+        val estimatedXp = if (resultStr == "win") (state.monster.xpReward * xpMult).toInt() else 0
+        val estimatedCoins = if (resultStr == "win") (state.monster.coinReward * coinMult).toInt() else 0
 
         val request = BattleResultRequest(
             monsterId = monsterIdCode,
@@ -951,9 +1081,12 @@ class BattleViewModel(
             damageTaken = state.totalDamageTaken,
             questionsAnswered = state.totalQuestionsAnswered,
             correctAnswers = state.correctAnswers,
-            skillType = "reading",
+            skillType = computedSkillType,
             hpHealedByPet = state.totalPetHealing,
             vocabDeltas = battleVocabDeltas.values.toList(),
+            algorithmMode = _activeQuestionEngine.value.effectiveMode.id,
+            clientBattleId = UUID.randomUUID().toString(),
+            questionLogs = battleQuestionLogs.toList(),
         )
 
         viewModelScope.launch {
@@ -973,39 +1106,82 @@ class BattleViewModel(
                 )
             }
 
-            when (val r = battleRepository.submitBattleResult(request)) {
-                is Resource.Success -> {
-                    r.data.petAffection?.let { nextAff ->
-                        petRepository.updateActivePetAffectionLocal(nextAff.toFloat())
+            if (battleSyncManager != null) {
+                val response = battleSyncManager.enqueueAndTrySync(
+                    request = request,
+                    monsterLabel = state.monster.name,
+                    estimatedXp = estimatedXp,
+                    estimatedCoins = estimatedCoins,
+                    survivalHp = state.roundedUpPlayerHp,
+                )
+                _serverResult.emit(response)
+            } else {
+                when (val r = battleRepository.submitBattleResult(request)) {
+                    is Resource.Success -> {
+                        r.data.petAffection?.let { nextAff ->
+                            petRepository.updateActivePetAffectionLocal(nextAff.toFloat())
+                        }
+                        _serverResult.emit(r.data)
                     }
-                    _serverResult.emit(r.data)
-                }
-                is Resource.Error -> {
-                    val xpMult = 1.0 + ((activePetBuff?.xpBonusPct ?: 0) / 100.0)
-                    val coinMult = 1.0 + ((activePetBuff?.coinBonusPct ?: 0) / 100.0)
-                    // Fallback local response if network error
-                    _serverResult.emit(
-                        BattleResultResponse(
-                            result = resultStr,
-                            xpEarned = if (resultStr == "win") (state.monster.xpReward * xpMult).toInt() else 0,
-                            coinsEarned = if (resultStr == "win") (state.monster.coinReward * coinMult).toInt() else 0,
-                            damageDealt = state.totalDamageDealt,
-                            levelUp = false,
-                            newLevel = null,
-                            statPointsAvailable = 0,
-                            survivalHp = state.roundedUpPlayerHp,
-                            lostItem = null,
-                            message = when (resultStr) {
-                                "win" -> "Victory!"
-                                "flee" -> "Tactical retreat offline."
-                                else -> "Defeated offline."
-                            },
+                    is Resource.Error -> {
+                        // Fallback local response if network error
+                        _serverResult.emit(
+                            BattleResultResponse(
+                                result = resultStr,
+                                xpEarned = estimatedXp,
+                                coinsEarned = estimatedCoins,
+                                damageDealt = state.totalDamageDealt,
+                                levelUp = false,
+                                newLevel = null,
+                                statPointsAvailable = 0,
+                                survivalHp = state.roundedUpPlayerHp,
+                                lostItem = null,
+                                message = when (resultStr) {
+                                    "win" -> "Victory!"
+                                    "flee" -> "Tactical retreat offline."
+                                    else -> "Defeated offline."
+                                },
+                            )
                         )
-                    )
+                    }
+                    Resource.Loading -> {}
                 }
-                Resource.Loading -> {}
             }
             _isSubmittingResult.value = false
+        }
+    }
+
+    private fun updateLocalMasterySnapshot(term: HskTerm, isCorrect: Boolean) {
+        val existing = masteryByHanzi[term.simplified]
+        if (existing == null && isCorrect) return
+        val now = System.currentTimeMillis()
+        masteryByHanzi[term.simplified] = if (existing == null) {
+            VocabMasteryEntity(
+                username = activeUsername,
+                hskLevel = areaId,
+                hanzi = term.simplified,
+                pinyin = term.pinyin,
+                english = term.english,
+                wrongCount = 1,
+                correctCount = 0,
+                correctStreak = 0,
+                masteryScore = 30,
+                updatedAt = now,
+            )
+        } else if (isCorrect) {
+            existing.copy(
+                correctCount = existing.correctCount + 1,
+                correctStreak = existing.correctStreak + 1,
+                masteryScore = (existing.masteryScore + 15).coerceIn(0, 100),
+                updatedAt = now,
+            )
+        } else {
+            existing.copy(
+                wrongCount = existing.wrongCount + 1,
+                correctStreak = 0,
+                masteryScore = (existing.masteryScore - 20).coerceIn(0, 100),
+                updatedAt = now,
+            )
         }
     }
 
@@ -1031,6 +1207,10 @@ class BattleViewModel(
             toneEvaluator: TfliteMandarinToneEvaluator? = null,
             questionDeckManager: com.faldo.hsk_quest.engine.QuestionDeckManager? = null,
             engineSettingsManager: EngineSettingsManager? = null,
+            catQuestionScheduler: TfliteCatQuestionScheduler? = null,
+            battleSyncManager: BattleSyncManager? = null,
+            toneEvaluatorProvider: () -> TfliteMandarinToneEvaluator? = { toneEvaluator },
+            catQuestionSchedulerProvider: () -> TfliteCatQuestionScheduler? = { catQuestionScheduler },
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 BattleViewModel(
@@ -1045,6 +1225,10 @@ class BattleViewModel(
                     toneEvaluator,
                     questionDeckManager,
                     engineSettingsManager,
+                    catQuestionScheduler,
+                    battleSyncManager,
+                    toneEvaluatorProvider,
+                    catQuestionSchedulerProvider,
                 )
             }
         }

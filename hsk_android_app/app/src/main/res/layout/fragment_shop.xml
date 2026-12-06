@@ -615,6 +615,16 @@
                         android:text="Visit the Imperial Market stores to stock up on potions, meals, and pet delicacies!"
                         android:textColor="@color/hq_text_muted"
                         android:textSize="12sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_shop_retry"
+                        style="@style/HqButton.Primary.Compact"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="12dp"
+                        android:paddingHorizontal="20dp"
+                        android:text="Retry Connection"
+                        android:visibility="gone" />
                 </LinearLayout>
             </FrameLayout>
 

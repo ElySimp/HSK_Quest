@@ -22,19 +22,32 @@ data class PetListResponse(
     @SerializedName("active_pet") val activePet: PetItem?,
 )
 
-data class RpsRequest(
-    val choice: String,
+data class TreasureDivePickRequest(
+    @SerializedName("game_token") val gameToken: String,
+    @SerializedName("chest_index") val chestIndex: Int,
 )
 
-data class RpsResponse(
-    @SerializedName("player_choice") val playerChoice: String,
-    @SerializedName("pet_choice") val petChoice: String,
-    val outcome: String,
-    @SerializedName("affection_gained") val affectionGained: Float,
-    @SerializedName("current_affection") val currentAffection: Float,
-    @SerializedName("coins_dropped") val coinsDropped: Int,
-    @SerializedName("remaining_coins") val remainingCoins: Int? = null,
-    val message: String,
+data class TreasureDiveCashoutRequest(
+    @SerializedName("game_token") val gameToken: String,
+)
+
+data class TreasureDiveStateResponse(
+    @SerializedName("game_token") val gameToken: String? = null,
+    val status: String,
+    val floor: Int,
+    @SerializedName("max_floors") val maxFloors: Int = 4,
+    @SerializedName("stake_coins") val stakeCoins: Int = 10,
+    @SerializedName("current_payout_coins") val currentPayoutCoins: Int = 0,
+    @SerializedName("current_affection_reward") val currentAffectionReward: Float = 0f,
+    @SerializedName("next_payout_coins") val nextPayoutCoins: Int = 0,
+    @SerializedName("next_affection_reward") val nextAffectionReward: Float = 0f,
+    @SerializedName("revealed_trap_index") val revealedTrapIndex: Int? = null,
+    @SerializedName("picked_chest_index") val pickedChestIndex: Int? = null,
+    @SerializedName("coins_delta") val coinsDelta: Int = 0,
+    @SerializedName("remaining_coins") val remainingCoins: Int = 0,
+    @SerializedName("affection_delta") val affectionDelta: Float = 0f,
+    @SerializedName("current_affection") val currentAffection: Float = 0f,
+    val message: String = "",
 )
 
 data class BlackjackActionRequest(
@@ -69,17 +82,16 @@ data class FeedPetResponse(
     val message: String,
 )
 
-data class RpsSettleRequest(
-    @SerializedName("round_id") val roundId: String,
-    @SerializedName("player_choice") val playerChoice: String,
-    @SerializedName("pet_choice") val petChoice: String,
-    val outcome: String,
-    @SerializedName("coins_dropped") val coinsDropped: Int,
-)
-
 data class BlackjackSettleRequest(
     @SerializedName("round_id") val roundId: String,
     @SerializedName("player_cards") val playerCards: List<String>,
     @SerializedName("dealer_cards") val dealerCards: List<String>,
+    val outcome: String,
+)
+
+data class TreasureDiveSettleRequest(
+    @SerializedName("round_id") val roundId: String,
+    @SerializedName("trap_indices") val trapIndices: List<Int>,
+    @SerializedName("picked_chests") val pickedChests: List<Int>,
     val outcome: String,
 )

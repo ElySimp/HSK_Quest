@@ -1,11 +1,23 @@
 {
   "level": 2,
-  "totalEntries": 203,
+  "totalEntries": 609,
   "entries": [
     {
       "target": "就",
       "sentence": "今天的汉语书他 [ ___ ] 看完了。",
       "pinyin": "Jīntiān de Hànyǔ shū tā [ ___ ] kàn wán le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "就",
+      "sentence": "朋友晚上九点 [ ___ ] 到我家来了。",
+      "pinyin": "Péngyou wǎnshang jiǔ diǎn [ ___ ] dào wǒ jiā lái le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "就",
+      "sentence": "她 [ ___ ] 喜欢在家里看汉语书。",
+      "pinyin": "Tā [ ___ ] xǐhuan zài jiālǐ kàn Hànyǔ shū.",
       "slot": "ADVERB"
     },
     {
@@ -15,9 +27,33 @@
       "slot": "PARTICLE"
     },
     {
+      "target": "着",
+      "sentence": "你的汉语书在哪里 [ ___ ]？",
+      "pinyin": "Nǐ de Hànyǔ shū zài nǎlǐ [ ___ ]?",
+      "slot": "PARTICLE"
+    },
+    {
+      "target": "着",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "PARTICLE"
+    },
+    {
       "target": "好",
       "sentence": "今天天气很 [ ___ ]，我们都很高兴。",
       "pinyin": "Jīntiān tiānqì hěn [ ___ ], wǒmen dōu hěn gāoxìng.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "好",
+      "sentence": "这位老师对学生很 [ ___ ]。",
+      "pinyin": "Zhè wèi lǎoshī duì xuésheng hěn [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "好",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
       "slot": "VERB_GENERAL"
     },
     {
@@ -27,9 +63,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "等",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "等",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "地",
       "sentence": "这是我今天上午买 [ ___ ] 新书。",
       "pinyin": "Zhè shì wǒ jīntiān shàngwǔ mǎi [ ___ ] xīn shū.",
+      "slot": "PARTICLE"
+    },
+    {
+      "target": "地",
+      "sentence": "你的汉语书在哪里 [ ___ ]？",
+      "pinyin": "Nǐ de Hànyǔ shū zài nǎlǐ [ ___ ]?",
+      "slot": "PARTICLE"
+    },
+    {
+      "target": "地",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "PARTICLE"
     },
     {
@@ -39,9 +99,33 @@
       "slot": "PRONOUN"
     },
     {
+      "target": "自己",
+      "sentence": "明天 [ ___ ] 会和你一起去学校。",
+      "pinyin": "Míngtiān [ ___ ] huì hé nǐ yìqǐ qù xuéxiào.",
+      "slot": "PRONOUN"
+    },
+    {
+      "target": "自己",
+      "sentence": "前面那位朋友就是 [ ___ ]。",
+      "pinyin": "Qiánmiàn nà wèi péngyou jiùshì [ ___ ].",
+      "slot": "PRONOUN"
+    },
+    {
       "target": "但",
       "sentence": "今天天气很冷，[ ___ ] 我还是来了。",
       "pinyin": "Jīntiān tiānqì hěn lěng, [ ___ ] wǒ háishì lái le.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "但",
+      "sentence": "妈妈喜欢喝茶，爸爸 [ ___ ] 喜欢喝茶。",
+      "pinyin": "Māma xǐhuan hē chá, bàba [ ___ ] xǐhuan hē chá.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "但",
+      "sentence": "我想去商店买书，[ ___ ] 今天太晚了。",
+      "pinyin": "Wǒ xiǎng qù shāngdiàn mǎi shū, [ ___ ] jīntiān tài wǎn le.",
       "slot": "CONJUNCTION"
     },
     {
@@ -51,9 +135,33 @@
       "slot": "ADVERB"
     },
     {
+      "target": "从",
+      "sentence": "今天的汉语书他 [ ___ ] 看完了。",
+      "pinyin": "Jīntiān de Hànyǔ shū tā [ ___ ] kàn wán le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "从",
+      "sentence": "朋友晚上九点 [ ___ ] 到我家来了。",
+      "pinyin": "Péngyou wǎnshang jiǔ diǎn [ ___ ] dào wǒ jiā lái le.",
+      "slot": "ADVERB"
+    },
+    {
       "target": "给",
       "sentence": "妈妈 [ ___ ] 我买了两本书。",
       "pinyin": "Māma [ ___ ] wǒ mǎi le liǎng běn shū.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "给",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "给",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
       "slot": "VERB_GENERAL"
     },
     {
@@ -63,9 +171,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "时",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "时",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "啊",
       "sentence": "这是我今天上午买 [ ___ ] 新书。",
       "pinyin": "Zhè shì wǒ jīntiān shàngwǔ mǎi [ ___ ] xīn shū.",
+      "slot": "PARTICLE"
+    },
+    {
+      "target": "啊",
+      "sentence": "你的汉语书在哪里 [ ___ ]？",
+      "pinyin": "Nǐ de Hànyǔ shū zài nǎlǐ [ ___ ]?",
+      "slot": "PARTICLE"
+    },
+    {
+      "target": "啊",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "PARTICLE"
     },
     {
@@ -75,9 +207,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "出",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "出",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "得",
       "sentence": "这是我今天上午买 [ ___ ] 新书。",
       "pinyin": "Zhè shì wǒ jīntiān shàngwǔ mǎi [ ___ ] xīn shū.",
+      "slot": "PARTICLE"
+    },
+    {
+      "target": "得",
+      "sentence": "你的汉语书在哪里 [ ___ ]？",
+      "pinyin": "Nǐ de Hànyǔ shū zài nǎlǐ [ ___ ]?",
+      "slot": "PARTICLE"
+    },
+    {
+      "target": "得",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "PARTICLE"
     },
     {
@@ -87,9 +243,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "让",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "让",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "那",
-      "sentence": "今天天气很冷，[ ___ ] 我还是来了。",
-      "pinyin": "Jīntiān tiānqì hěn lěng, [ ___ ] wǒ háishì lái le.",
+      "sentence": "你看，[ ___ ] 个苹果很大。",
+      "pinyin": "Nǐ kàn, [ ___ ] gè píngguǒ hěn dà.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "那",
+      "sentence": "[ ___ ] 位说话的先生是我们的老师。",
+      "pinyin": "[ ___ ] wèi shuōhuà de xiānsheng shì wǒmen de lǎoshī.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "那",
+      "sentence": "请问 [ ___ ] 家商店今天开门吗？",
+      "pinyin": "Qǐngwèn [ ___ ] jiā shāngdiàn jīntiān kāimén ma?",
       "slot": "CONJUNCTION"
     },
     {
@@ -99,9 +279,33 @@
       "slot": "PARTICLE"
     },
     {
+      "target": "过",
+      "sentence": "你的汉语书在哪里 [ ___ ]？",
+      "pinyin": "Nǐ de Hànyǔ shū zài nǎlǐ [ ___ ]?",
+      "slot": "PARTICLE"
+    },
+    {
+      "target": "过",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "PARTICLE"
+    },
+    {
       "target": "最",
       "sentence": "今天的汉语书他 [ ___ ] 看完了。",
       "pinyin": "Jīntiān de Hànyǔ shū tā [ ___ ] kàn wán le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "最",
+      "sentence": "朋友晚上九点 [ ___ ] 到我家来了。",
+      "pinyin": "Péngyou wǎnshang jiǔ diǎn [ ___ ] dào wǒ jiā lái le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "最",
+      "sentence": "她 [ ___ ] 喜欢在家里看汉语书。",
+      "pinyin": "Tā [ ___ ] xǐhuan zài jiālǐ kàn Hànyǔ shū.",
       "slot": "ADVERB"
     },
     {
@@ -111,9 +315,33 @@
       "slot": "ADVERB"
     },
     {
+      "target": "已经",
+      "sentence": "这本新汉语书我 [ ___ ] 看完了。",
+      "pinyin": "Zhè běn xīn Hànyǔ shū wǒ [ ___ ] kàn wán le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "已经",
+      "sentence": "朋友 [ ___ ] 到学校门口等我们了。",
+      "pinyin": "Péngyou [ ___ ] dào xuéxiào ménkǒu děng wǒmen le.",
+      "slot": "ADVERB"
+    },
+    {
       "target": "次",
       "sentence": "他在商店买了三 [ ___ ] 东西。",
       "pinyin": "Tā zài shāngdiàn mǎi le sān [ ___ ] dōngxi.",
+      "slot": "MEASURE"
+    },
+    {
+      "target": "次",
+      "sentence": "老师在那里拿了两 [ ___ ] 书。",
+      "pinyin": "Lǎoshī zài nàlǐ ná le liǎng [ ___ ] shū.",
+      "slot": "MEASURE"
+    },
+    {
+      "target": "次",
+      "sentence": "妈妈给我买了两 [ ___ ] 苹果。",
+      "pinyin": "Māma gěi wǒ mǎi le liǎng [ ___ ] píngguǒ.",
       "slot": "MEASURE"
     },
     {
@@ -123,15 +351,51 @@
       "slot": "PRONOUN"
     },
     {
+      "target": "这样",
+      "sentence": "明天 [ ___ ] 会和你一起去学校。",
+      "pinyin": "Míngtiān [ ___ ] huì hé nǐ yìqǐ qù xuéxiào.",
+      "slot": "PRONOUN"
+    },
+    {
+      "target": "这样",
+      "sentence": "前面那位朋友就是 [ ___ ]。",
+      "pinyin": "Qiánmiàn nà wèi péngyou jiùshì [ ___ ].",
+      "slot": "PRONOUN"
+    },
+    {
       "target": "名",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "名",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "名",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "因为",
-      "sentence": "[ ___ ] 今天下雨，我们没有去学校。",
-      "pinyin": "[ ___ ] jīntiān xià yǔ, wǒmen méiyǒu qù xuéxiào.",
+      "sentence": "[ ___ ] 今天下雨，所以我在家里看书。",
+      "pinyin": "[ ___ ] jīntiān xià yǔ, suǒyǐ wǒ zài jiālǐ kànshū.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "因为",
+      "sentence": "大家都很喜欢她，[ ___ ] 她对人很好。",
+      "pinyin": "Dàjiā dōu hěn xǐhuan tā, [ ___ ] tā duì rén hěn hǎo.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "因为",
+      "sentence": "[ ___ ] 明天上午有课，我今天早点休息。",
+      "pinyin": "[ ___ ] míngtiān shàngwǔ yǒu kè, wǒ jīntiān zǎodiǎn xiūxi.",
       "slot": "CONJUNCTION"
     },
     {
@@ -141,9 +405,33 @@
       "slot": "CONJUNCTION"
     },
     {
+      "target": "还是",
+      "sentence": "我想去商店买书，[ ___ ] 今天太晚了。",
+      "pinyin": "Wǒ xiǎng qù shāngdiàn mǎi shū, [ ___ ] jīntiān tài wǎn le.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "还是",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "CONJUNCTION"
+    },
+    {
       "target": "位",
       "sentence": "他在商店买了三 [ ___ ] 东西。",
       "pinyin": "Tā zài shāngdiàn mǎi le sān [ ___ ] dōngxi.",
+      "slot": "MEASURE"
+    },
+    {
+      "target": "位",
+      "sentence": "老师在那里拿了两 [ ___ ] 书。",
+      "pinyin": "Lǎoshī zài nàlǐ ná le liǎng [ ___ ] shū.",
+      "slot": "MEASURE"
+    },
+    {
+      "target": "位",
+      "sentence": "妈妈给我买了两 [ ___ ] 苹果。",
+      "pinyin": "Māma gěi wǒ mǎi le liǎng [ ___ ] píngguǒ.",
       "slot": "MEASURE"
     },
     {
@@ -153,9 +441,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "比",
+      "sentence": "今天的茶 [ ___ ] 水好喝。",
+      "pinyin": "Jīntiān de chá [ ___ ] shuǐ hǎohē.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "比",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "高",
       "sentence": "我觉得这件新衣服很 [ ___ ]。",
       "pinyin": "Wǒ juéde zhè jiàn xīn yīfu hěn [ ___ ].",
+      "slot": "ADJ_APPEARANCE"
+    },
+    {
+      "target": "高",
+      "sentence": "老师买的那个新东西真 [ ___ ]！",
+      "pinyin": "Lǎoshī mǎi de nàge xīn dōngxi zhēn [ ___ ]!",
+      "slot": "ADJ_APPEARANCE"
+    },
+    {
+      "target": "高",
+      "sentence": "他家的新车看起来很 [ ___ ]。",
+      "pinyin": "Tā jiā de xīn chē kàn qǐlái hěn [ ___ ].",
       "slot": "ADJ_APPEARANCE"
     },
     {
@@ -165,15 +477,51 @@
       "slot": "PERSON"
     },
     {
+      "target": "手",
+      "sentence": "明天下午我要去看我的 [ ___ ]。",
+      "pinyin": "Míngtiān xiàwǔ wǒ yào qù kàn wǒ de [ ___ ].",
+      "slot": "PERSON"
+    },
+    {
+      "target": "手",
+      "sentence": "这位 [ ___ ] 很喜欢学说汉语。",
+      "pinyin": "Zhè wèi [ ___ ] hěn xǐhuan xué shuō Hànyǔ.",
+      "slot": "PERSON"
+    },
+    {
       "target": "开始",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "开始",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "开始",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "但是",
-      "sentence": "这件衣服很漂亮，[ ___ ] 太小了。",
-      "pinyin": "Zhè jiàn yīfu hěn piàoliang, [ ___ ] tài xiǎo le.",
+      "sentence": "我很想去商店，[ ___ ] 外面在下大雨。",
+      "pinyin": "Wǒ hěn xiǎng qù shāngdiàn, [ ___ ] wàimiàn zài xià dà yǔ.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "但是",
+      "sentence": "那个苹果看起来很大，[ ___ ] 不太好吃。",
+      "pinyin": "Nàge píngguǒ kàn qǐlái hěn dà, [ ___ ] bú tài hǎochī.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "但是",
+      "sentence": "今天天气很冷，[ ___ ] 我还是来了。",
+      "pinyin": "Jīntiān tiānqì hěn lěng, [ ___ ] wǒ háishì lái le.",
       "slot": "CONJUNCTION"
     },
     {
@@ -183,9 +531,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "走",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "走",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "可能",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "可能",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "可能",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -195,9 +567,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "打",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "打",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "所以",
-      "sentence": "昨天晚上睡得太晚，[ ___ ] 今天很累。",
-      "pinyin": "Zuótiān wǎnshang shuì de tài wǎn, [ ___ ] jīntiān hěn lèi.",
+      "sentence": "因为外面太冷了，[ ___ ] 我们在家喝热茶。",
+      "pinyin": "Yīnwèi wàimiàn tài lěng le, [ ___ ] wǒmen zài jiā hē rè chá.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "所以",
+      "sentence": "他每天学汉语，[ ___ ] 汉语说得很好。",
+      "pinyin": "Tā měitiān xué Hànyǔ, [ ___ ] Hànyǔ shuō de hěn hǎo.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "所以",
+      "sentence": "今天天气很冷，[ ___ ] 我还是来了。",
+      "pinyin": "Jīntiān tiānqì hěn lěng, [ ___ ] wǒ háishì lái le.",
       "slot": "CONJUNCTION"
     },
     {
@@ -207,9 +603,33 @@
       "slot": "ADJ_GENERAL"
     },
     {
+      "target": "长",
+      "sentence": "妈妈买的苹果看起来很 [ ___ ]。",
+      "pinyin": "Māma mǎi de píngguǒ kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "长",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
       "target": "跟",
       "sentence": "今天天气很冷，[ ___ ] 我还是来了。",
       "pinyin": "Jīntiān tiānqì hěn lěng, [ ___ ] wǒ háishì lái le.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "跟",
+      "sentence": "妈妈喜欢喝茶，爸爸 [ ___ ] 喜欢喝茶。",
+      "pinyin": "Māma xǐhuan hē chá, bàba [ ___ ] xǐhuan hē chá.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "跟",
+      "sentence": "我想去商店买书，[ ___ ] 今天太晚了。",
+      "pinyin": "Wǒ xiǎng qù shāngdiàn mǎi shū, [ ___ ] jīntiān tài wǎn le.",
       "slot": "CONJUNCTION"
     },
     {
@@ -219,9 +639,33 @@
       "slot": "VERB_MENTAL"
     },
     {
+      "target": "希望",
+      "sentence": "妹妹非常 [ ___ ] 这个好看的新书包。",
+      "pinyin": "Mèimei fēicháng [ ___ ] zhège hǎokàn de xīn shūbāo.",
+      "slot": "VERB_MENTAL"
+    },
+    {
+      "target": "希望",
+      "sentence": "我不太 [ ___ ] 他今天说的话。",
+      "pinyin": "Wǒ bú tài [ ___ ] tā jīntiān shuō de huà.",
+      "slot": "VERB_MENTAL"
+    },
+    {
       "target": "一起",
       "sentence": "今天的汉语书他 [ ___ ] 看完了。",
       "pinyin": "Jīntiān de Hànyǔ shū tā [ ___ ] kàn wán le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "一起",
+      "sentence": "朋友晚上九点 [ ___ ] 到我家来了。",
+      "pinyin": "Péngyou wǎnshang jiǔ diǎn [ ___ ] dào wǒ jiā lái le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "一起",
+      "sentence": "她 [ ___ ] 喜欢在家里看汉语书。",
+      "pinyin": "Tā [ ___ ] xǐhuan zài jiālǐ kàn Hànyǔ shū.",
       "slot": "ADVERB"
     },
     {
@@ -231,9 +675,33 @@
       "slot": "CONJUNCTION"
     },
     {
+      "target": "那么",
+      "sentence": "妈妈喜欢喝茶，爸爸 [ ___ ] 喜欢喝茶。",
+      "pinyin": "Māma xǐhuan hē chá, bàba [ ___ ] xǐhuan hē chá.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "那么",
+      "sentence": "我想去商店买书，[ ___ ] 今天太晚了。",
+      "pinyin": "Wǒ xiǎng qù shāngdiàn mǎi shū, [ ___ ] jīntiān tài wǎn le.",
+      "slot": "CONJUNCTION"
+    },
+    {
       "target": "起来",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "起来",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "起来",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -243,10 +711,46 @@
       "slot": "ADJ_APPEARANCE"
     },
     {
+      "target": "快",
+      "sentence": "老师买的那个新东西真 [ ___ ]！",
+      "pinyin": "Lǎoshī mǎi de nàge xīn dōngxi zhēn [ ___ ]!",
+      "slot": "ADJ_APPEARANCE"
+    },
+    {
+      "target": "快",
+      "sentence": "他家的新车看起来很 [ ___ ]。",
+      "pinyin": "Tā jiā de xīn chē kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_APPEARANCE"
+    },
+    {
       "target": "这么",
       "sentence": "今天上午和老师说话的人是 [ ___ ]。",
       "pinyin": "Jīntiān shàngwǔ hé lǎoshī shuōhuà de rén shì [ ___ ].",
       "slot": "PRONOUN"
+    },
+    {
+      "target": "这么",
+      "sentence": "明天 [ ___ ] 会和你一起去学校。",
+      "pinyin": "Míngtiān [ ___ ] huì hé nǐ yìqǐ qù xuéxiào.",
+      "slot": "PRONOUN"
+    },
+    {
+      "target": "这么",
+      "sentence": "前面那位朋友就是 [ ___ ]。",
+      "pinyin": "Qiánmiàn nà wèi péngyou jiùshì [ ___ ].",
+      "slot": "PRONOUN"
+    },
+    {
+      "target": "虽然",
+      "sentence": "爸爸 [ ___ ] 很忙，还是每天回家吃饭。",
+      "pinyin": "Bàba [ ___ ] hěn máng, háishi měitiān huí jiā chīfàn.",
+      "slot": "CONJUNCTION"
+    },
+    {
+      "target": "虽然",
+      "sentence": "这件衣服 [ ___ ] 有点贵，但是非常好看。",
+      "pinyin": "Zhè jiàn yīfu [ ___ ] yǒudiǎn guì, dànshì fēicháng hǎokàn.",
+      "slot": "CONJUNCTION"
     },
     {
       "target": "虽然",
@@ -261,9 +765,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "笑",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "笑",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "条",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "条",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "条",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -273,9 +801,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "出来",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "出来",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "周",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "周",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "周",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -285,9 +837,33 @@
       "slot": "PRONOUN"
     },
     {
+      "target": "每",
+      "sentence": "明天 [ ___ ] 会和你一起去学校。",
+      "pinyin": "Míngtiān [ ___ ] huì hé nǐ yìqǐ qù xuéxiào.",
+      "slot": "PRONOUN"
+    },
+    {
+      "target": "每",
+      "sentence": "前面那位朋友就是 [ ___ ]。",
+      "pinyin": "Qiánmiàn nà wèi péngyou jiùshì [ ___ ].",
+      "slot": "PRONOUN"
+    },
+    {
       "target": "路",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "路",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "路",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -297,9 +873,33 @@
       "slot": "ADJ_GENERAL"
     },
     {
+      "target": "头",
+      "sentence": "妈妈买的苹果看起来很 [ ___ ]。",
+      "pinyin": "Māma mǎi de píngguǒ kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "头",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
       "target": "别",
       "sentence": "今天的汉语书他 [ ___ ] 看完了。",
       "pinyin": "Jīntiān de Hànyǔ shū tā [ ___ ] kàn wán le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "别",
+      "sentence": "朋友晚上九点 [ ___ ] 到我家来了。",
+      "pinyin": "Péngyou wǎnshang jiǔ diǎn [ ___ ] dào wǒ jiā lái le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "别",
+      "sentence": "她 [ ___ ] 喜欢在家里看汉语书。",
+      "pinyin": "Tā [ ___ ] xǐhuan zài jiālǐ kàn Hànyǔ shū.",
       "slot": "ADVERB"
     },
     {
@@ -309,9 +909,33 @@
       "slot": "ADJ_GENERAL"
     },
     {
+      "target": "正",
+      "sentence": "妈妈买的苹果看起来很 [ ___ ]。",
+      "pinyin": "Māma mǎi de píngguǒ kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "正",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
       "target": "事情",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "事情",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "事情",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -321,9 +945,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "面",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "面",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "介绍",
       "sentence": "每天早上我都会在家认真 [ ___ ] 汉语。",
       "pinyin": "Měitiān zǎoshang wǒ dōu huì zài jiā rènzhēn [ ___ ] Hànyǔ.",
+      "slot": "VERB_STUDY_COMM"
+    },
+    {
+      "target": "介绍",
+      "sentence": "老师让学生在教室里 [ ___ ] 新书。",
+      "pinyin": "Lǎoshī ràng xuésheng zài jiàoshì lǐ [ ___ ] xīn shū.",
+      "slot": "VERB_STUDY_COMM"
+    },
+    {
+      "target": "介绍",
+      "sentence": "我们今天上午一起 [ ___ ] 这个字。",
+      "pinyin": "Wǒmen jīntiān shàngwǔ yìqǐ [ ___ ] zhège zì.",
       "slot": "VERB_STUDY_COMM"
     },
     {
@@ -333,9 +981,33 @@
       "slot": "VERB_MENTAL"
     },
     {
+      "target": "告诉",
+      "sentence": "妹妹非常 [ ___ ] 这个好看的新书包。",
+      "pinyin": "Mèimei fēicháng [ ___ ] zhège hǎokàn de xīn shūbāo.",
+      "slot": "VERB_MENTAL"
+    },
+    {
+      "target": "告诉",
+      "sentence": "我不太 [ ___ ] 他今天说的话。",
+      "pinyin": "Wǒ bú tài [ ___ ] tā jīntiān shuō de huà.",
+      "slot": "VERB_MENTAL"
+    },
+    {
       "target": "过去",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "过去",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "过去",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -345,9 +1017,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "拿",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "拿",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "站",
       "sentence": "我现在在 [ ___ ] 等好朋友。",
       "pinyin": "Wǒ xiànzài zài [ ___ ] děng hǎo péngyou.",
+      "slot": "PLACE"
+    },
+    {
+      "target": "站",
+      "sentence": "明天上午我要去 [ ___ ] 看老师。",
+      "pinyin": "Míngtiān shàngwǔ wǒ yào qù [ ___ ] kàn lǎoshī.",
+      "slot": "PLACE"
+    },
+    {
+      "target": "站",
+      "sentence": "昨天下午我们一起去了 [ ___ ]。",
+      "pinyin": "Zuótiān xiàwǔ wǒmen yìqǐ qù le [ ___ ].",
       "slot": "PLACE"
     },
     {
@@ -357,9 +1053,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "进",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "进",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "门",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "门",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "门",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -369,9 +1089,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "送",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "送",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "完",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "完",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "完",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -381,9 +1125,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "准备",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "准备",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "花",
       "sentence": "今天天气很 [ ___ ]，大家都想出门。",
       "pinyin": "Jīntiān tiānqì hěn [ ___ ], dàjiā dōu xiǎng chūmén.",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "花",
+      "sentence": "妈妈买的苹果看起来很 [ ___ ]。",
+      "pinyin": "Māma mǎi de píngguǒ kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "花",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "ADJ_GENERAL"
     },
     {
@@ -393,9 +1161,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "间",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "间",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "为什么",
       "sentence": "老师现在在说这个 [ ___ ]。",
       "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "OTHER"
+    },
+    {
+      "target": "为什么",
+      "sentence": "大家都在看那个 [ ___ ]。",
+      "pinyin": "Dàjiā dōu zài kàn nàge [ ___ ].",
+      "slot": "OTHER"
+    },
+    {
+      "target": "为什么",
+      "sentence": "今天我们学习了 [ ___ ]。",
+      "pinyin": "Jīntiān wǒmen xuéxí le [ ___ ].",
       "slot": "OTHER"
     },
     {
@@ -405,9 +1197,33 @@
       "slot": "ADJ_GENERAL"
     },
     {
+      "target": "近",
+      "sentence": "妈妈买的苹果看起来很 [ ___ ]。",
+      "pinyin": "Māma mǎi de píngguǒ kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "近",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
       "target": "不错",
       "sentence": "我觉得这件新衣服很 [ ___ ]。",
       "pinyin": "Wǒ juéde zhè jiàn xīn yīfu hěn [ ___ ].",
+      "slot": "ADJ_APPEARANCE"
+    },
+    {
+      "target": "不错",
+      "sentence": "老师买的那个新东西真 [ ___ ]！",
+      "pinyin": "Lǎoshī mǎi de nàge xīn dōngxi zhēn [ ___ ]!",
+      "slot": "ADJ_APPEARANCE"
+    },
+    {
+      "target": "不错",
+      "sentence": "他家的新车看起来很 [ ___ ]。",
+      "pinyin": "Tā jiā de xīn chē kàn qǐlái hěn [ ___ ].",
       "slot": "ADJ_APPEARANCE"
     },
     {
@@ -417,9 +1233,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "球",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "球",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "帮",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "帮",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "帮",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -429,9 +1269,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "楼",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "楼",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "包",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "包",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "包",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -441,9 +1305,33 @@
       "slot": "ADJ_EMOTION"
     },
     {
+      "target": "快乐",
+      "sentence": "今天他看起来很 [ ___ ]。",
+      "pinyin": "Jīntiān tā kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_EMOTION"
+    },
+    {
+      "target": "快乐",
+      "sentence": "今天天气很 [ ___ ]，大家都想出门。",
+      "pinyin": "Jīntiān tiānqì hěn [ ___ ], dàjiā dōu xiǎng chūmén.",
+      "slot": "ADJ_EMOTION"
+    },
+    {
       "target": "药",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "药",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "药",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -453,9 +1341,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "飞",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "飞",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "远",
       "sentence": "今天天气很 [ ___ ]，大家都想出门。",
       "pinyin": "Jīntiān tiānqì hěn [ ___ ], dàjiā dōu xiǎng chūmén.",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "远",
+      "sentence": "妈妈买的苹果看起来很 [ ___ ]。",
+      "pinyin": "Māma mǎi de píngguǒ kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "远",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "ADJ_GENERAL"
     },
     {
@@ -465,9 +1377,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "动",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "动",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "回来",
       "sentence": "时间不早了，我们现在 [ ___ ] 学校吧。",
       "pinyin": "Shíjiān bù zǎo le, wǒmen xiànzài [ ___ ] xuéxiào ba.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "回来",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "回来",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
       "slot": "VERB_MOTION"
     },
     {
@@ -477,9 +1413,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "身体",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "身体",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "跑",
       "sentence": "时间不早了，我们现在 [ ___ ] 学校吧。",
       "pinyin": "Shíjiān bù zǎo le, wǒmen xiànzài [ ___ ] xuéxiào ba.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "跑",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "跑",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
       "slot": "VERB_MOTION"
     },
     {
@@ -489,9 +1449,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "运动",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "运动",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "旅游",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "旅游",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "旅游",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -501,15 +1485,51 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "懂",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "懂",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "错",
-      "sentence": "我觉得这件新衣服很 [ ___ ]。",
-      "pinyin": "Wǒ juéde zhè jiàn xīn yīfu hěn [ ___ ].",
-      "slot": "ADJ_APPEARANCE"
+      "sentence": "今天天气很 [ ___ ]，大家都想出门。",
+      "pinyin": "Jīntiān tiānqì hěn [ ___ ], dàjiā dōu xiǎng chūmén.",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "错",
+      "sentence": "妈妈买的苹果看起来很 [ ___ ]。",
+      "pinyin": "Māma mǎi de píngguǒ kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "错",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "ADJ_GENERAL"
     },
     {
       "target": "里面",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "里面",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "里面",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -519,9 +1539,33 @@
       "slot": "ADVERB"
     },
     {
+      "target": "经常",
+      "sentence": "朋友晚上九点 [ ___ ] 到我家来了。",
+      "pinyin": "Péngyou wǎnshang jiǔ diǎn [ ___ ] dào wǒ jiā lái le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "经常",
+      "sentence": "她 [ ___ ] 喜欢在家里看汉语书。",
+      "pinyin": "Tā [ ___ ] xǐhuan zài jiālǐ kàn Hànyǔ shū.",
+      "slot": "ADVERB"
+    },
+    {
       "target": "往",
       "sentence": "时间不早了，我们现在 [ ___ ] 学校吧。",
       "pinyin": "Shíjiān bù zǎo le, wǒmen xiànzài [ ___ ] xuéxiào ba.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "往",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "往",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
       "slot": "VERB_MOTION"
     },
     {
@@ -531,9 +1575,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "下来",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "下来",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "眼睛",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "眼睛",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "眼睛",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -543,9 +1611,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "票",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "票",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "考试",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "考试",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "考试",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -555,9 +1647,33 @@
       "slot": "VERB_MENTAL"
     },
     {
+      "target": "记得",
+      "sentence": "妹妹非常 [ ___ ] 这个好看的新书包。",
+      "pinyin": "Mèimei fēicháng [ ___ ] zhège hǎokàn de xīn shūbāo.",
+      "slot": "VERB_MENTAL"
+    },
+    {
+      "target": "记得",
+      "sentence": "我不太 [ ___ ] 他今天说的话。",
+      "pinyin": "Wǒ bú tài [ ___ ] tā jīntiān shuō de huà.",
+      "slot": "VERB_MENTAL"
+    },
+    {
       "target": "过来",
       "sentence": "时间不早了，我们现在 [ ___ ] 学校吧。",
       "pinyin": "Shíjiān bù zǎo le, wǒmen xiànzài [ ___ ] xuéxiào ba.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "过来",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "过来",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
       "slot": "VERB_MOTION"
     },
     {
@@ -567,9 +1683,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "累",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "累",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "班",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "班",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "班",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -579,9 +1719,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "左",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "左",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "鱼",
       "sentence": "前面那只白色的 [ ___ ] 跑得很快。",
       "pinyin": "Qiánmiàn nà zhī báisè de [ ___ ] pǎo de hěn kuài.",
+      "slot": "ANIMAL"
+    },
+    {
+      "target": "鱼",
+      "sentence": "弟弟很喜欢那只小 [ ___ ]。",
+      "pinyin": "Dìdi hěn xǐhuan nà zhī xiǎo [ ___ ].",
+      "slot": "ANIMAL"
+    },
+    {
+      "target": "鱼",
+      "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
+      "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
       "slot": "ANIMAL"
     },
     {
@@ -591,9 +1755,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "下去",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "下去",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "考",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "考",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "考",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -603,9 +1791,33 @@
       "slot": "FOOD"
     },
     {
+      "target": "肉",
+      "sentence": "请吃这个 [ ___ ]，很好吃。",
+      "pinyin": "Qǐng chī zhège [ ___ ], hěn hǎochī.",
+      "slot": "FOOD"
+    },
+    {
+      "target": "肉",
+      "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
+      "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "FOOD"
+    },
+    {
       "target": "出去",
       "sentence": "时间不早了，我们现在 [ ___ ] 学校吧。",
       "pinyin": "Shíjiān bù zǎo le, wǒmen xiànzài [ ___ ] xuéxiào ba.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "出去",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "出去",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
       "slot": "VERB_MOTION"
     },
     {
@@ -615,9 +1827,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "离",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "离",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "那样",
       "sentence": "今天上午和老师说话的人是 [ ___ ]。",
       "pinyin": "Jīntiān shàngwǔ hé lǎoshī shuōhuà de rén shì [ ___ ].",
+      "slot": "PRONOUN"
+    },
+    {
+      "target": "那样",
+      "sentence": "明天 [ ___ ] 会和你一起去学校。",
+      "pinyin": "Míngtiān [ ___ ] huì hé nǐ yìqǐ qù xuéxiào.",
+      "slot": "PRONOUN"
+    },
+    {
+      "target": "那样",
+      "sentence": "前面那位朋友就是 [ ___ ]。",
+      "pinyin": "Qiánmiàn nà wèi péngyou jiùshì [ ___ ].",
       "slot": "PRONOUN"
     },
     {
@@ -627,9 +1863,33 @@
       "slot": "VERB_STUDY_COMM"
     },
     {
+      "target": "教",
+      "sentence": "我们今天上午一起 [ ___ ] 这个字。",
+      "pinyin": "Wǒmen jīntiān shàngwǔ yìqǐ [ ___ ] zhège zì.",
+      "slot": "VERB_STUDY_COMM"
+    },
+    {
+      "target": "教",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_STUDY_COMM"
+    },
+    {
       "target": "右",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "右",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "右",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -639,9 +1899,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "床",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "床",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "画",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "画",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "画",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -651,9 +1935,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "笔",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "笔",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "忘",
       "sentence": "我很 [ ___ ] 今天在学校学的新字。",
       "pinyin": "Wǒ hěn [ ___ ] jīntiān zài xuéxiào xué de xīn zì.",
+      "slot": "VERB_MENTAL"
+    },
+    {
+      "target": "忘",
+      "sentence": "妹妹非常 [ ___ ] 这个好看的新书包。",
+      "pinyin": "Mèimei fēicháng [ ___ ] zhège hǎokàn de xīn shūbāo.",
+      "slot": "VERB_MENTAL"
+    },
+    {
+      "target": "忘",
+      "sentence": "我不太 [ ___ ] 他今天说的话。",
+      "pinyin": "Wǒ bú tài [ ___ ] tā jīntiān shuō de huà.",
       "slot": "VERB_MENTAL"
     },
     {
@@ -663,9 +1971,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "足球",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "足球",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "洗",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "洗",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "洗",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -675,9 +2007,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "打开",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "打开",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "意思",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "意思",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "意思",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -687,9 +2043,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "题",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "题",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "妻子",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "妻子",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "妻子",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -699,9 +2079,33 @@
       "slot": "LANGUAGE"
     },
     {
+      "target": "鸟",
+      "sentence": "我每天早上都会读一读 [ ___ ]。",
+      "pinyin": "Wǒ měitiān zǎoshang dōu huì dú yi dú [ ___ ].",
+      "slot": "LANGUAGE"
+    },
+    {
+      "target": "鸟",
+      "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
+      "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "LANGUAGE"
+    },
+    {
       "target": "上面",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "上面",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "上面",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -711,9 +2115,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "回去",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "回去",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "后面",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "后面",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "后面",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -723,9 +2151,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "游",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "游",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "酒店",
       "sentence": "早上我很想喝一杯热 [ ___ ]。",
       "pinyin": "Zǎoshang wǒ hěn xiǎng hē yì bēi rè [ ___ ].",
+      "slot": "DRINK"
+    },
+    {
+      "target": "酒店",
+      "sentence": "请给我一杯 [ ___ ]，谢谢。",
+      "pinyin": "Qǐng gěi wǒ yì bēi [ ___ ], xièxie.",
+      "slot": "DRINK"
+    },
+    {
+      "target": "酒店",
+      "sentence": "妈妈今天买了很多 [ ___ ]。",
+      "pinyin": "Māma jīntiān mǎi le hěn duō [ ___ ].",
       "slot": "DRINK"
     },
     {
@@ -735,9 +2187,33 @@
       "slot": "ADVERB"
     },
     {
+      "target": "有时",
+      "sentence": "朋友晚上九点 [ ___ ] 到我家来了。",
+      "pinyin": "Péngyou wǎnshang jiǔ diǎn [ ___ ] dào wǒ jiā lái le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "有时",
+      "sentence": "她 [ ___ ] 喜欢在家里看汉语书。",
+      "pinyin": "Tā [ ___ ] xǐhuan zài jiālǐ kàn Hànyǔ shū.",
+      "slot": "ADVERB"
+    },
+    {
       "target": "坏",
       "sentence": "我觉得这件新衣服很 [ ___ ]。",
       "pinyin": "Wǒ juéde zhè jiàn xīn yīfu hěn [ ___ ].",
+      "slot": "ADJ_APPEARANCE"
+    },
+    {
+      "target": "坏",
+      "sentence": "老师买的那个新东西真 [ ___ ]！",
+      "pinyin": "Lǎoshī mǎi de nàge xīn dōngxi zhēn [ ___ ]!",
+      "slot": "ADJ_APPEARANCE"
+    },
+    {
+      "target": "坏",
+      "sentence": "他家的新车看起来很 [ ___ ]。",
+      "pinyin": "Tā jiā de xīn chē kàn qǐlái hěn [ ___ ].",
       "slot": "ADJ_APPEARANCE"
     },
     {
@@ -747,9 +2223,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "下面",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "下面",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "疼",
       "sentence": "我很 [ ___ ] 今天在学校学的新字。",
       "pinyin": "Wǒ hěn [ ___ ] jīntiān zài xuéxiào xué de xīn zì.",
+      "slot": "VERB_MENTAL"
+    },
+    {
+      "target": "疼",
+      "sentence": "妹妹非常 [ ___ ] 这个好看的新书包。",
+      "pinyin": "Mèimei fēicháng [ ___ ] zhège hǎokàn de xīn shūbāo.",
+      "slot": "VERB_MENTAL"
+    },
+    {
+      "target": "疼",
+      "sentence": "我不太 [ ___ ] 他今天说的话。",
+      "pinyin": "Wǒ bú tài [ ___ ] tā jīntiān shuō de huà.",
       "slot": "VERB_MENTAL"
     },
     {
@@ -759,9 +2259,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "外面",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "外面",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "绿色",
       "sentence": "今天天气很 [ ___ ]，大家都想出门。",
       "pinyin": "Jīntiān tiānqì hěn [ ___ ], dàjiā dōu xiǎng chūmén.",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "绿色",
+      "sentence": "妈妈买的苹果看起来很 [ ___ ]。",
+      "pinyin": "Māma mǎi de píngguǒ kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "绿色",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "ADJ_GENERAL"
     },
     {
@@ -771,9 +2295,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "路上",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "路上",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "颜色",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "COLOR"
+    },
+    {
+      "target": "颜色",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "COLOR"
+    },
+    {
+      "target": "颜色",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "COLOR"
     },
     {
@@ -783,9 +2331,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "生日",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "生日",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "丈夫",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "丈夫",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "丈夫",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -795,9 +2367,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "词",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "词",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "前面",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "前面",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "前面",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -807,9 +2403,33 @@
       "slot": "ADVERB"
     },
     {
+      "target": "有时候",
+      "sentence": "朋友晚上九点 [ ___ ] 到我家来了。",
+      "pinyin": "Péngyou wǎnshang jiǔ diǎn [ ___ ] dào wǒ jiā lái le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "有时候",
+      "sentence": "她 [ ___ ] 喜欢在家里看汉语书。",
+      "pinyin": "Tā [ ___ ] xǐhuan zài jiālǐ kàn Hànyǔ shū.",
+      "slot": "ADVERB"
+    },
+    {
       "target": "旁边",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "旁边",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "旁边",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -819,9 +2439,33 @@
       "slot": "COLOR"
     },
     {
+      "target": "黑色",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "COLOR"
+    },
+    {
+      "target": "黑色",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "COLOR"
+    },
+    {
       "target": "上来",
       "sentence": "时间不早了，我们现在 [ ___ ] 学校吧。",
       "pinyin": "Shíjiān bù zǎo le, wǒmen xiànzài [ ___ ] xuéxiào ba.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "上来",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "上来",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
       "slot": "VERB_MOTION"
     },
     {
@@ -831,9 +2475,33 @@
       "slot": "ADJ_APPEARANCE"
     },
     {
+      "target": "慢",
+      "sentence": "老师买的那个新东西真 [ ___ ]！",
+      "pinyin": "Lǎoshī mǎi de nàge xīn dōngxi zhēn [ ___ ]!",
+      "slot": "ADJ_APPEARANCE"
+    },
+    {
+      "target": "慢",
+      "sentence": "他家的新车看起来很 [ ___ ]。",
+      "pinyin": "Tā jiā de xīn chē kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_APPEARANCE"
+    },
+    {
       "target": "红色",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "COLOR"
+    },
+    {
+      "target": "红色",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "COLOR"
+    },
+    {
+      "target": "红色",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "COLOR"
     },
     {
@@ -843,9 +2511,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "过年",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "过年",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "外国",
       "sentence": "我现在在 [ ___ ] 等好朋友。",
       "pinyin": "Wǒ xiànzài zài [ ___ ] děng hǎo péngyou.",
+      "slot": "PLACE"
+    },
+    {
+      "target": "外国",
+      "sentence": "明天上午我要去 [ ___ ] 看老师。",
+      "pinyin": "Míngtiān shàngwǔ wǒ yào qù [ ___ ] kàn lǎoshī.",
+      "slot": "PLACE"
+    },
+    {
+      "target": "外国",
+      "sentence": "昨天下午我们一起去了 [ ___ ]。",
+      "pinyin": "Zuótiān xiàwǔ wǒmen yìqǐ qù le [ ___ ].",
       "slot": "PLACE"
     },
     {
@@ -855,9 +2547,33 @@
       "slot": "COLOR"
     },
     {
+      "target": "白色",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "COLOR"
+    },
+    {
+      "target": "白色",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "COLOR"
+    },
+    {
       "target": "咖啡",
       "sentence": "早上我很想喝一杯热 [ ___ ]。",
       "pinyin": "Zǎoshang wǒ hěn xiǎng hē yì bēi rè [ ___ ].",
+      "slot": "DRINK"
+    },
+    {
+      "target": "咖啡",
+      "sentence": "请给我一杯 [ ___ ]，谢谢。",
+      "pinyin": "Qǐng gěi wǒ yì bēi [ ___ ], xièxie.",
+      "slot": "DRINK"
+    },
+    {
+      "target": "咖啡",
+      "sentence": "妈妈今天买了很多 [ ___ ]。",
+      "pinyin": "Māma jīntiān mǎi le hěn duō [ ___ ].",
       "slot": "DRINK"
     },
     {
@@ -867,9 +2583,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "上网",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "上网",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "地铁",
       "sentence": "爸爸每天上午坐 [ ___ ] 去那里。",
       "pinyin": "Bàba měitiān shàngwǔ zuò [ ___ ] qù nàlǐ.",
+      "slot": "VEHICLE"
+    },
+    {
+      "target": "地铁",
+      "sentence": "他今天坐 [ ___ ] 回老家。",
+      "pinyin": "Tā jīntiān zuò [ ___ ] huí lǎojiā.",
+      "slot": "VEHICLE"
+    },
+    {
+      "target": "地铁",
+      "sentence": "我想坐 [ ___ ] 去中国朋友家。",
+      "pinyin": "Wǒ xiǎng zuò [ ___ ] qù Zhōngguó péngyou jiā.",
       "slot": "VEHICLE"
     },
     {
@@ -879,9 +2619,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "出门",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "出门",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "高中",
       "sentence": "我现在在 [ ___ ] 等好朋友。",
       "pinyin": "Wǒ xiànzài zài [ ___ ] děng hǎo péngyou.",
+      "slot": "PLACE"
+    },
+    {
+      "target": "高中",
+      "sentence": "明天上午我要去 [ ___ ] 看老师。",
+      "pinyin": "Míngtiān shàngwǔ wǒ yào qù [ ___ ] kàn lǎoshī.",
+      "slot": "PLACE"
+    },
+    {
+      "target": "高中",
+      "sentence": "昨天下午我们一起去了 [ ___ ]。",
+      "pinyin": "Zuótiān xiàwǔ wǒmen yìqǐ qù le [ ___ ].",
       "slot": "PLACE"
     },
     {
@@ -891,9 +2655,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "进去",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "进去",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "上去",
       "sentence": "时间不早了，我们现在 [ ___ ] 学校吧。",
       "pinyin": "Shíjiān bù zǎo le, wǒmen xiànzài [ ___ ] xuéxiào ba.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "上去",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "上去",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
       "slot": "VERB_MOTION"
     },
     {
@@ -903,9 +2691,33 @@
       "slot": "ADJ_GENERAL"
     },
     {
+      "target": "阴",
+      "sentence": "妈妈买的苹果看起来很 [ ___ ]。",
+      "pinyin": "Māma mǎi de píngguǒ kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "阴",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
       "target": "机场",
       "sentence": "我现在在 [ ___ ] 等好朋友。",
       "pinyin": "Wǒ xiànzài zài [ ___ ] děng hǎo péngyou.",
+      "slot": "PLACE"
+    },
+    {
+      "target": "机场",
+      "sentence": "明天上午我要去 [ ___ ] 看老师。",
+      "pinyin": "Míngtiān shàngwǔ wǒ yào qù [ ___ ] kàn lǎoshī.",
+      "slot": "PLACE"
+    },
+    {
+      "target": "机场",
+      "sentence": "昨天下午我们一起去了 [ ___ ]。",
+      "pinyin": "Zuótiān xiàwǔ wǒmen yìqǐ qù le [ ___ ].",
       "slot": "PLACE"
     },
     {
@@ -915,9 +2727,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "右边",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "右边",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "帮忙",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "帮忙",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "帮忙",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -927,9 +2763,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "进来",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "进来",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "踢",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "踢",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "踢",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -939,9 +2799,33 @@
       "slot": "MEASURE"
     },
     {
+      "target": "一会儿",
+      "sentence": "老师在那里拿了两 [ ___ ] 书。",
+      "pinyin": "Lǎoshī zài nàlǐ ná le liǎng [ ___ ] shū.",
+      "slot": "MEASURE"
+    },
+    {
+      "target": "一会儿",
+      "sentence": "妈妈给我买了两 [ ___ ] 苹果。",
+      "pinyin": "Māma gěi wǒ mǎi le liǎng [ ___ ] píngguǒ.",
+      "slot": "MEASURE"
+    },
+    {
       "target": "舒服",
       "sentence": "今天天气很 [ ___ ]，大家都想出门。",
       "pinyin": "Jīntiān tiānqì hěn [ ___ ], dàjiā dōu xiǎng chūmén.",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "舒服",
+      "sentence": "妈妈买的苹果看起来很 [ ___ ]。",
+      "pinyin": "Māma mǎi de píngguǒ kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_GENERAL"
+    },
+    {
+      "target": "舒服",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "ADJ_GENERAL"
     },
     {
@@ -951,9 +2835,33 @@
       "slot": "PLACE"
     },
     {
+      "target": "商场",
+      "sentence": "明天上午我要去 [ ___ ] 看老师。",
+      "pinyin": "Míngtiān shàngwǔ wǒ yào qù [ ___ ] kàn lǎoshī.",
+      "slot": "PLACE"
+    },
+    {
+      "target": "商场",
+      "sentence": "昨天下午我们一起去了 [ ___ ]。",
+      "pinyin": "Zuótiān xiàwǔ wǒmen yìqǐ qù le [ ___ ].",
+      "slot": "PLACE"
+    },
+    {
       "target": "小时候",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "小时候",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "小时候",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -963,9 +2871,33 @@
       "slot": "ADJ_WEATHER_TEMP"
     },
     {
+      "target": "晴",
+      "sentence": "今天天气很 [ ___ ]，大家都想出门。",
+      "pinyin": "Jīntiān tiānqì hěn [ ___ ], dàjiā dōu xiǎng chūmén.",
+      "slot": "ADJ_WEATHER_TEMP"
+    },
+    {
+      "target": "晴",
+      "sentence": "妈妈买的苹果看起来很 [ ___ ]。",
+      "pinyin": "Māma mǎi de píngguǒ kàn qǐlái hěn [ ___ ].",
+      "slot": "ADJ_WEATHER_TEMP"
+    },
+    {
       "target": "从小",
       "sentence": "今天的汉语书他 [ ___ ] 看完了。",
       "pinyin": "Jīntiān de Hànyǔ shū tā [ ___ ] kàn wán le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "从小",
+      "sentence": "朋友晚上九点 [ ___ ] 到我家来了。",
+      "pinyin": "Péngyou wǎnshang jiǔ diǎn [ ___ ] dào wǒ jiā lái le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "从小",
+      "sentence": "她 [ ___ ] 喜欢在家里看汉语书。",
+      "pinyin": "Tā [ ___ ] xǐhuan zài jiālǐ kàn Hànyǔ shū.",
       "slot": "ADVERB"
     },
     {
@@ -975,9 +2907,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "篮球",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "篮球",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "奶奶",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "奶奶",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "奶奶",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -987,9 +2943,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "姓名",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "姓名",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "爷爷",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "爷爷",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "爷爷",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -999,9 +2979,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "姓",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "姓",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "游泳",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "游泳",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "游泳",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -1011,9 +3015,33 @@
       "slot": "OTHER"
     },
     {
+      "target": "不好意思",
+      "sentence": "大家都在看那个 [ ___ ]。",
+      "pinyin": "Dàjiā dōu zài kàn nàge [ ___ ].",
+      "slot": "OTHER"
+    },
+    {
+      "target": "不好意思",
+      "sentence": "今天我们学习了 [ ___ ]。",
+      "pinyin": "Jīntiān wǒmen xuéxí le [ ___ ].",
+      "slot": "OTHER"
+    },
+    {
       "target": "有意思",
       "sentence": "老师现在在说这个 [ ___ ]。",
       "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "OTHER"
+    },
+    {
+      "target": "有意思",
+      "sentence": "大家都在看那个 [ ___ ]。",
+      "pinyin": "Dàjiā dōu zài kàn nàge [ ___ ].",
+      "slot": "OTHER"
+    },
+    {
+      "target": "有意思",
+      "sentence": "今天我们学习了 [ ___ ]。",
+      "pinyin": "Jīntiān wǒmen xuéxí le [ ___ ].",
       "slot": "OTHER"
     },
     {
@@ -1023,9 +3051,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "门票",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "门票",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "车站",
       "sentence": "爸爸每天上午坐 [ ___ ] 去那里。",
       "pinyin": "Bàba měitiān shàngwǔ zuò [ ___ ] qù nàlǐ.",
+      "slot": "VEHICLE"
+    },
+    {
+      "target": "车站",
+      "sentence": "他今天坐 [ ___ ] 回老家。",
+      "pinyin": "Tā jīntiān zuò [ ___ ] huí lǎojiā.",
+      "slot": "VEHICLE"
+    },
+    {
+      "target": "车站",
+      "sentence": "我想坐 [ ___ ] 去中国朋友家。",
+      "pinyin": "Wǒ xiǎng zuò [ ___ ] qù Zhōngguó péngyou jiā.",
       "slot": "VEHICLE"
     },
     {
@@ -1035,9 +3087,33 @@
       "slot": "PLACE"
     },
     {
+      "target": "教室",
+      "sentence": "明天上午我要去 [ ___ ] 看老师。",
+      "pinyin": "Míngtiān shàngwǔ wǒ yào qù [ ___ ] kàn lǎoshī.",
+      "slot": "PLACE"
+    },
+    {
+      "target": "教室",
+      "sentence": "昨天下午我们一起去了 [ ___ ]。",
+      "pinyin": "Zuótiān xiàwǔ wǒmen yìqǐ qù le [ ___ ].",
+      "slot": "PLACE"
+    },
+    {
       "target": "爱好",
       "sentence": "我很 [ ___ ] 今天在学校学的新字。",
       "pinyin": "Wǒ hěn [ ___ ] jīntiān zài xuéxiào xué de xīn zì.",
+      "slot": "VERB_MENTAL"
+    },
+    {
+      "target": "爱好",
+      "sentence": "妹妹非常 [ ___ ] 这个好看的新书包。",
+      "pinyin": "Mèimei fēicháng [ ___ ] zhège hǎokàn de xīn shūbāo.",
+      "slot": "VERB_MENTAL"
+    },
+    {
+      "target": "爱好",
+      "sentence": "我不太 [ ___ ] 他今天说的话。",
+      "pinyin": "Wǒ bú tài [ ___ ] tā jīntiān shuō de huà.",
       "slot": "VERB_MENTAL"
     },
     {
@@ -1047,9 +3123,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "出国",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "出国",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "裤子",
       "sentence": "今天很冷，快穿好这件 [ ___ ]。",
       "pinyin": "Jīntiān hěn lěng, kuài chuānhǎo zhè jiàn [ ___ ].",
+      "slot": "OBJECT_WEAR"
+    },
+    {
+      "target": "裤子",
+      "sentence": "爸爸在商店里买了一件新 [ ___ ]。",
+      "pinyin": "Bàba zài shāngdiàn lǐ mǎi le yí jiàn xīn [ ___ ].",
+      "slot": "OBJECT_WEAR"
+    },
+    {
+      "target": "裤子",
+      "sentence": "我觉得你穿这件 [ ___ ] 很漂亮。",
+      "pinyin": "Wǒ juéde nǐ chuān zhè jiàn [ ___ ] hěn piàoliang.",
       "slot": "OBJECT_WEAR"
     },
     {
@@ -1059,9 +3159,33 @@
       "slot": "VERB_MOTION"
     },
     {
+      "target": "走路",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "走路",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_MOTION"
+    },
+    {
       "target": "机票",
       "sentence": "爸爸每天上午坐 [ ___ ] 去那里。",
       "pinyin": "Bàba měitiān shàngwǔ zuò [ ___ ] qù nàlǐ.",
+      "slot": "VEHICLE"
+    },
+    {
+      "target": "机票",
+      "sentence": "他今天坐 [ ___ ] 回老家。",
+      "pinyin": "Tā jīntiān zuò [ ___ ] huí lǎojiā.",
+      "slot": "VEHICLE"
+    },
+    {
+      "target": "机票",
+      "sentence": "我想坐 [ ___ ] 去中国朋友家。",
+      "pinyin": "Wǒ xiǎng zuò [ ___ ] qù Zhōngguó péngyou jiā.",
       "slot": "VEHICLE"
     },
     {
@@ -1071,9 +3195,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "左边",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "左边",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "跳舞",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "跳舞",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "跳舞",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -1083,9 +3231,33 @@
       "slot": "ADVERB"
     },
     {
+      "target": "快要",
+      "sentence": "朋友晚上九点 [ ___ ] 到我家来了。",
+      "pinyin": "Péngyou wǎnshang jiǔ diǎn [ ___ ] dào wǒ jiā lái le.",
+      "slot": "ADVERB"
+    },
+    {
+      "target": "快要",
+      "sentence": "她 [ ___ ] 喜欢在家里看汉语书。",
+      "pinyin": "Tā [ ___ ] xǐhuan zài jiālǐ kàn Hànyǔ shū.",
+      "slot": "ADVERB"
+    },
+    {
       "target": "手表",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "手表",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "手表",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -1095,9 +3267,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "开学",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "开学",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "药店",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "药店",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "药店",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -1107,9 +3303,33 @@
       "slot": "DRINK"
     },
     {
+      "target": "奶茶",
+      "sentence": "请给我一杯 [ ___ ]，谢谢。",
+      "pinyin": "Qǐng gěi wǒ yì bēi [ ___ ], xièxie.",
+      "slot": "DRINK"
+    },
+    {
+      "target": "奶茶",
+      "sentence": "妈妈今天买了很多 [ ___ ]。",
+      "pinyin": "Māma jīntiān mǎi le hěn duō [ ___ ].",
+      "slot": "DRINK"
+    },
+    {
       "target": "跑步",
       "sentence": "时间不早了，我们现在 [ ___ ] 学校吧。",
       "pinyin": "Shíjiān bù zǎo le, wǒmen xiànzài [ ___ ] xuéxiào ba.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "跑步",
+      "sentence": "明天上午九点他会 [ ___ ] 我家。",
+      "pinyin": "Míngtiān shàngwǔ jiǔ diǎn tā huì [ ___ ] wǒ jiā.",
+      "slot": "VERB_MOTION"
+    },
+    {
+      "target": "跑步",
+      "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
+      "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
       "slot": "VERB_MOTION"
     },
     {
@@ -1119,9 +3339,33 @@
       "slot": "DRINK"
     },
     {
+      "target": "绿茶",
+      "sentence": "请给我一杯 [ ___ ]，谢谢。",
+      "pinyin": "Qǐng gěi wǒ yì bēi [ ___ ], xièxie.",
+      "slot": "DRINK"
+    },
+    {
+      "target": "绿茶",
+      "sentence": "妈妈今天买了很多 [ ___ ]。",
+      "pinyin": "Māma jīntiān mǎi le hěn duō [ ___ ].",
+      "slot": "DRINK"
+    },
+    {
       "target": "书包",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "书包",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "书包",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -1131,9 +3375,33 @@
       "slot": "PERSON"
     },
     {
+      "target": "个子",
+      "sentence": "明天下午我要去看我的 [ ___ ]。",
+      "pinyin": "Míngtiān xiàwǔ wǒ yào qù kàn wǒ de [ ___ ].",
+      "slot": "PERSON"
+    },
+    {
+      "target": "个子",
+      "sentence": "这位 [ ___ ] 很喜欢学说汉语。",
+      "pinyin": "Zhè wèi [ ___ ] hěn xǐhuan xué shuō Hànyǔ.",
+      "slot": "PERSON"
+    },
+    {
       "target": "没意思",
       "sentence": "老师现在在说这个 [ ___ ]。",
       "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "OTHER"
+    },
+    {
+      "target": "没意思",
+      "sentence": "大家都在看那个 [ ___ ]。",
+      "pinyin": "Dàjiā dōu zài kàn nàge [ ___ ].",
+      "slot": "OTHER"
+    },
+    {
+      "target": "没意思",
+      "sentence": "今天我们学习了 [ ___ ]。",
+      "pinyin": "Jīntiān wǒmen xuéxí le [ ___ ].",
       "slot": "OTHER"
     },
     {
@@ -1143,9 +3411,33 @@
       "slot": "LANGUAGE"
     },
     {
+      "target": "本子",
+      "sentence": "我每天早上都会读一读 [ ___ ]。",
+      "pinyin": "Wǒ měitiān zǎoshang dōu huì dú yi dú [ ___ ].",
+      "slot": "LANGUAGE"
+    },
+    {
+      "target": "本子",
+      "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
+      "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "LANGUAGE"
+    },
+    {
       "target": "洗手间",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "洗手间",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "洗手间",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -1155,9 +3447,33 @@
       "slot": "DRINK"
     },
     {
+      "target": "红茶",
+      "sentence": "请给我一杯 [ ___ ]，谢谢。",
+      "pinyin": "Qǐng gěi wǒ yì bēi [ ___ ], xièxie.",
+      "slot": "DRINK"
+    },
+    {
+      "target": "红茶",
+      "sentence": "妈妈今天买了很多 [ ___ ]。",
+      "pinyin": "Māma jīntiān mǎi le hěn duō [ ___ ].",
+      "slot": "DRINK"
+    },
+    {
       "target": "饭馆",
       "sentence": "我现在在 [ ___ ] 等好朋友。",
       "pinyin": "Wǒ xiànzài zài [ ___ ] děng hǎo péngyou.",
+      "slot": "PLACE"
+    },
+    {
+      "target": "饭馆",
+      "sentence": "明天上午我要去 [ ___ ] 看老师。",
+      "pinyin": "Míngtiān shàngwǔ wǒ yào qù [ ___ ] kàn lǎoshī.",
+      "slot": "PLACE"
+    },
+    {
+      "target": "饭馆",
+      "sentence": "昨天下午我们一起去了 [ ___ ]。",
+      "pinyin": "Zuótiān xiàwǔ wǒmen yìqǐ qù le [ ___ ].",
       "slot": "PLACE"
     },
     {
@@ -1167,9 +3483,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "女孩儿",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "女孩儿",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "小孩儿",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "小孩儿",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "小孩儿",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -1179,9 +3519,33 @@
       "slot": "PRONOUN"
     },
     {
+      "target": "多",
+      "sentence": "明天 [ ___ ] 会和你一起去学校。",
+      "pinyin": "Míngtiān [ ___ ] huì hé nǐ yìqǐ qù xuéxiào.",
+      "slot": "PRONOUN"
+    },
+    {
+      "target": "多",
+      "sentence": "前面那位朋友就是 [ ___ ]。",
+      "pinyin": "Qiánmiàn nà wèi péngyou jiùshì [ ___ ].",
+      "slot": "PRONOUN"
+    },
+    {
       "target": "打车",
       "sentence": "每天早上大家都可以一起 [ ___ ] 一下。",
       "pinyin": "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "打车",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "打车",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
       "slot": "VERB_GENERAL"
     },
     {
@@ -1191,9 +3555,33 @@
       "slot": "VERB_GENERAL"
     },
     {
+      "target": "点",
+      "sentence": "老师在教室里叫大家 [ ___ ] 一下。",
+      "pinyin": "Lǎoshī zài jiàoshì lǐ jiào dàjiā [ ___ ] yíxià.",
+      "slot": "VERB_GENERAL"
+    },
+    {
+      "target": "点",
+      "sentence": "今天下午他想在家 [ ___ ]。",
+      "pinyin": "Jīntiān xiàwǔ tā xiǎng zài jiā [ ___ ].",
+      "slot": "VERB_GENERAL"
+    },
+    {
       "target": "公交车",
       "sentence": "爸爸每天上午坐 [ ___ ] 去那里。",
       "pinyin": "Bàba měitiān shàngwǔ zuò [ ___ ] qù nàlǐ.",
+      "slot": "VEHICLE"
+    },
+    {
+      "target": "公交车",
+      "sentence": "他今天坐 [ ___ ] 回老家。",
+      "pinyin": "Tā jīntiān zuò [ ___ ] huí lǎojiā.",
+      "slot": "VEHICLE"
+    },
+    {
+      "target": "公交车",
+      "sentence": "我想坐 [ ___ ] 去中国朋友家。",
+      "pinyin": "Wǒ xiǎng zuò [ ___ ] qù Zhōngguó péngyou jiā.",
       "slot": "VEHICLE"
     },
     {
@@ -1203,9 +3591,33 @@
       "slot": "NOUN_GENERAL"
     },
     {
+      "target": "门口",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "门口",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
       "target": "男孩儿",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "男孩儿",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "男孩儿",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     },
     {
@@ -1215,9 +3627,33 @@
       "slot": "NUMBER"
     },
     {
+      "target": "万",
+      "sentence": "老师买了 [ ___ ] 本新汉语书。",
+      "pinyin": "Lǎoshī mǎi le [ ___ ] běn xīn Hànyǔ shū.",
+      "slot": "NUMBER"
+    },
+    {
+      "target": "万",
+      "sentence": "今天下午家里来了 [ ___ ] 个好朋友。",
+      "pinyin": "Jīntiān xiàwǔ jiālǐ lái le [ ___ ] gè hǎo péngyou.",
+      "slot": "NUMBER"
+    },
+    {
       "target": "网上",
       "sentence": "老师拿着桌上的那个 [ ___ ] 给大家看。",
       "pinyin": "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "网上",
+      "sentence": "爸爸在家里买了一个 [ ___ ]。",
+      "pinyin": "Bàba zài jiālǐ mǎi le yí gè [ ___ ].",
+      "slot": "NOUN_GENERAL"
+    },
+    {
+      "target": "网上",
+      "sentence": "老师现在在说这个 [ ___ ]。",
+      "pinyin": "Lǎoshī xiànzài zài shuō zhège [ ___ ].",
       "slot": "NOUN_GENERAL"
     }
   ]

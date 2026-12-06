@@ -30,10 +30,21 @@ data class Player(
     @SerializedName("user_id") val userId: Int,
     val username: String,
     @SerializedName("hsk_target") val hskTarget: Int,
+    @SerializedName("is_test_account") val isTestAccount: Boolean = false,
     val stats: PlayerStats,
 )
 
 typealias PlayerProfileResponse = Player
+
+data class DevModeVerifyRequest(
+    val passcode: String,
+)
+
+data class DevModeVerifyResponse(
+    @SerializedName("dev_mode_unlocked") val devModeUnlocked: Boolean,
+    @SerializedName("is_test_account") val isTestAccount: Boolean,
+    val message: String,
+)
 
 /**
  * Request body for PUT /api/player/profile.

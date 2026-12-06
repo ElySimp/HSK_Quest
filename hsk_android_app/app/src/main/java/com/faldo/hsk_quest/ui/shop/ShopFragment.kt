@@ -31,6 +31,7 @@ import com.faldo.hsk_quest.data.model.ShopItem
 import com.faldo.hsk_quest.databinding.FragmentShopBinding
 import com.faldo.hsk_quest.util.Sfx
 import com.faldo.hsk_quest.util.SpriteAnimator
+import com.faldo.hsk_quest.util.readableError
 import com.faldo.hsk_quest.util.showHqToast
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
@@ -89,11 +90,11 @@ class ShopFragment : Fragment() {
 
     private fun setupHubAndNavigation() {
         binding.btnShopBack.setOnClickListener {
-            when (viewModel.screenMode.value) {
-                ShopScreenMode.CHECKOUT -> viewModel.returnToHub()
-                ShopScreenMode.STORE_CATALOG -> viewModel.returnToHub()
-                ShopScreenMode.HUB -> {}
-            }
+            viewModel.navigateBack()
+        }
+
+        binding.btnShopRetry.setOnClickListener {
+            viewModel.loadData(force = true)
         }
 
         binding.btnShopCart.setOnClickListener {
@@ -147,7 +148,7 @@ class ShopFragment : Fragment() {
                     if (viewModel.isCheckingOut.value) return
                     when (viewModel.screenMode.value) {
                         ShopScreenMode.CHECKOUT, ShopScreenMode.STORE_CATALOG -> {
-                            viewModel.returnToHub()
+                            viewModel.navigateBack()
                         }
                         ShopScreenMode.HUB -> {
                             isEnabled = false
@@ -177,6 +178,17 @@ class ShopFragment : Fragment() {
             onUseClicked = { item -> onUseInventoryItem(item) },
             onItemDetailClicked = { item, ownedQty -> showItemDetailPopup(item, ownedQty) },
             onCartDeltaClicked = { item, delta -> viewModel.updateCartQuantity(item.id, delta) },
+            onBagTreatClicked = {
+                val navOptions = androidx.navigation.NavOptions.Builder()
+                    .setLaunchSingleTop(true)
+                    .setPopUpTo(R.id.homeFragment, false)
+                    .setEnterAnim(R.anim.slide_in_left_fade)
+                    .setExitAnim(R.anim.slide_out_right_fade)
+                    .setPopEnterAnim(R.anim.slide_in_right_fade)
+                    .setPopExitAnim(R.anim.slide_out_left_fade)
+                    .build()
+                findNavController().navigate(R.id.petFragment, null, navOptions)
+            },
         )
         binding.rvShopItems.layoutManager = LinearLayoutManager(requireContext())
         binding.rvShopItems.adapter = adapter
@@ -252,12 +264,13 @@ class ShopFragment : Fragment() {
                 launch {
                     viewModel.uiItems.collect { items ->
                         adapter.submitList(items)
-                        val isBagFilter = viewModel.filter.value == ShopFilter.BAG
-                        if (items.isEmpty() && isBagFilter) {
-                            binding.llShopEmpty.visibility = View.VISIBLE
-                        } else {
-                            binding.llShopEmpty.visibility = View.GONE
-                        }
+                        renderEmptyOrErrorState(items, viewModel.filter.value, viewModel.catalogError.value)
+                    }
+                }
+
+                launch {
+                    viewModel.catalogError.collect { err ->
+                        renderEmptyOrErrorState(viewModel.uiItems.value, viewModel.filter.value, err)
                     }
                 }
 
@@ -827,11 +840,11 @@ class ShopFragment : Fragment() {
         val btnMinus = TextView(ctx).apply {
             text = "−"
             gravity = Gravity.CENTER
-            textSize = 16f
+            textSize = 18f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
             setBackgroundResource(R.drawable.bg_stat_box)
-            layoutParams = LinearLayout.LayoutParams(dp(34), dp(34))
+            layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
             setOnClickListener {
                 viewModel.updateCartQuantity(item.id, -1)
                 tvPopupQty.text = "${viewModel.cart.value[item.id] ?: 0}"
@@ -841,11 +854,11 @@ class ShopFragment : Fragment() {
         val btnPlus = TextView(ctx).apply {
             text = "+"
             gravity = Gravity.CENTER
-            textSize = 16f
+            textSize = 18f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
             setBackgroundResource(R.drawable.bg_stat_box)
-            layoutParams = LinearLayout.LayoutParams(dp(34), dp(34))
+            layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
             setOnClickListener {
                 viewModel.updateCartQuantity(item.id, 1)
                 tvPopupQty.text = "${viewModel.cart.value[item.id] ?: 0}"
@@ -868,8 +881,11 @@ class ShopFragment : Fragment() {
         }
 
         val btnClose = MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = "Continue Shopping"
+            text = "Keep Shopping"
             textSize = 12f
+            insetTop = 0
+            insetBottom = 0
+            setPadding(dp(8), 0, dp(8), 0)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_primary))
             layoutParams = LinearLayout.LayoutParams(0, dp(42), 1f).apply {
                 marginEnd = dp(6)
@@ -880,6 +896,9 @@ class ShopFragment : Fragment() {
         val btnCheckoutNow = MaterialButton(ctx).apply {
             text = "Checkout 🛒"
             textSize = 12f
+            insetTop = 0
+            insetBottom = 0
+            setPadding(dp(8), 0, dp(8), 0)
             setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_gold))
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_bg_deep))
             layoutParams = LinearLayout.LayoutParams(0, dp(42), 1f).apply {
@@ -909,6 +928,33 @@ class ShopFragment : Fragment() {
         detailSheet = sheet
         sheet.setContentView(root)
         sheet.show()
+    }
+
+    private fun renderEmptyOrErrorState(
+        items: List<ShopUiItem>,
+        filter: ShopFilter,
+        catalogError: String?,
+    ) {
+        if (items.isNotEmpty()) {
+            binding.llShopEmpty.visibility = View.GONE
+            return
+        }
+        if (filter == ShopFilter.BAG) {
+            binding.llShopEmpty.visibility = View.VISIBLE
+            binding.tvEmptyIcon.text = "🎒"
+            binding.tvEmptyTitle.text = "Your satchel is empty"
+            binding.tvEmptyDesc.text =
+                "Visit the Imperial Market stores to stock up on potions, meals, and pet delicacies!"
+            binding.btnShopRetry.visibility = View.GONE
+        } else if (!catalogError.isNullOrBlank()) {
+            binding.llShopEmpty.visibility = View.VISIBLE
+            binding.tvEmptyIcon.text = "📡"
+            binding.tvEmptyTitle.text = "Merchant Connection Lost"
+            binding.tvEmptyDesc.text = readableError(catalogError)
+            binding.btnShopRetry.visibility = View.VISIBLE
+        } else {
+            binding.llShopEmpty.visibility = View.GONE
+        }
     }
 
     private fun onUseInventoryItem(item: InventoryItem) {

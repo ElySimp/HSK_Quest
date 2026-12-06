@@ -54,21 +54,6 @@
             tools:visibility="visible" />
 
         <TextView
-            android:id="@+id/btn_toggle_handwriting"
-            style="@style/HqText.Title"
-            android:layout_width="wrap_content"
-            android:layout_height="32dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_stat_box"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:paddingHorizontal="10dp"
-            android:text="🖌️"
-            android:textColor="@color/hq_gold"
-            android:textSize="15sp" />
-
-        <TextView
             android:id="@+id/btn_open_camera_ocr"
             style="@style/HqText.Title"
             android:layout_width="wrap_content"
@@ -84,117 +69,41 @@
             android:textSize="15sp" />
     </LinearLayout>
 
-    <!-- Pleco-Style Collapsible Handwriting Input Panel -->
+    <!-- 2-Tab Mode Switcher: Keyboard Dictionary vs Distraction-Free Hanzi Writing -->
     <LinearLayout
-        android:id="@+id/layout_handwriting_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:background="@drawable/bg_card_raised"
-        android:orientation="vertical"
-        android:padding="10dp"
-        android:visibility="gone"
-        tools:visibility="visible">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <!-- Handwriting Toolbar -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_tab_keyboard"
+            style="@style/HqButton.Primary.Compact"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:minHeight="38dp"
+            android:text="📖 Dictionary"
+            android:textSize="12sp" />
 
-            <TextView
-                android:id="@+id/tv_hw_status"
-                style="@style/HqText.Title"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="🖌️ Handwriting Input · Draw 1 Hanzi at a time"
-                android:textColor="@color/hq_gold"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/btn_hw_undo"
-                style="@style/HqText.Subtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_stat_box"
-                android:clickable="true"
-                android:focusable="true"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
-                android:text="↩️ Undo"
-                android:textColor="@color/hq_text_primary"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/btn_hw_clear"
-                style="@style/HqText.Subtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_stat_box"
-                android:clickable="true"
-                android:focusable="true"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
-                android:text="🧹 Clear"
-                android:textColor="@color/hq_gold"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/btn_hw_backspace"
-                style="@style/HqText.Subtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_stat_box"
-                android:clickable="true"
-                android:focusable="true"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
-                android:text="⌫"
-                android:textColor="@color/hq_crimson"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <!-- Interactive Handwriting Canvas -->
-        <com.faldo.hsk_quest.ui.battle.CanvasWritingView
-            android:id="@+id/canvas_handwriting_search"
-            android:layout_width="match_parent"
-            android:layout_height="168dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_card" />
-
-        <!-- Candidate Suggestion Bar Below Canvas -->
-        <TextView
-            android:id="@+id/tv_hw_candidate_hint"
-            style="@style/HqText.Subtitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Draw strokes above — matching Hanzi suggestions will appear below:"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_tab_handwriting"
+            style="@style/HqButton.Outlined.Compact"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:minHeight="38dp"
+            android:text="✍️ Write Hanzi"
             android:textColor="@color/hq_text_secondary"
-            android:textSize="11sp" />
-
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:id="@+id/ll_hw_candidates"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:minHeight="40dp"
-                android:orientation="horizontal" />
-        </HorizontalScrollView>
+            android:textSize="12sp"
+            app:strokeColor="@color/hq_stroke_gold" />
     </LinearLayout>
 
-    <!-- Horizontal HSK Level Filter Chips -->
+    <!-- Horizontal HSK Level Filter Chips (Dictionary tab only) -->
     <HorizontalScrollView
+        android:id="@+id/scroll_dict_level"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -215,10 +124,11 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:checked="true"
                 android:text="All HSK"
-                android:textColor="@color/hq_text_primary"
-                app:chipBackgroundColor="@color/hq_surface_high"
-                app:chipStrokeColor="@color/hq_stroke_gold" />
+                android:textColor="@color/btn_chip_text"
+                app:chipBackgroundColor="@color/btn_chip_bg"
+                app:chipStrokeColor="@color/btn_chip_stroke" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_level_weak"
@@ -226,20 +136,19 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="🎯 Weak Words"
-                android:textColor="@color/hq_gold"
-                app:chipBackgroundColor="@color/hq_surface_high"
-                app:chipStrokeColor="@color/hq_stroke_gold" />
+                android:textColor="@color/btn_chip_text"
+                app:chipBackgroundColor="@color/btn_chip_bg"
+                app:chipStrokeColor="@color/btn_chip_stroke" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_level_1"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:checked="true"
                 android:text="HSK 1"
-                android:textColor="@color/hq_text_primary"
-                app:chipBackgroundColor="@color/hq_surface_high"
-                app:chipStrokeColor="@color/hq_stroke_gold" />
+                android:textColor="@color/btn_chip_text"
+                app:chipBackgroundColor="@color/btn_chip_bg"
+                app:chipStrokeColor="@color/btn_chip_stroke" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_level_2"
@@ -247,9 +156,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="HSK 2"
-                android:textColor="@color/hq_text_primary"
-                app:chipBackgroundColor="@color/hq_surface_high"
-                app:chipStrokeColor="@color/hq_stroke_gold" />
+                android:textColor="@color/btn_chip_text"
+                app:chipBackgroundColor="@color/btn_chip_bg"
+                app:chipStrokeColor="@color/btn_chip_stroke" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_level_3"
@@ -257,9 +166,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="HSK 3"
-                android:textColor="@color/hq_text_primary"
-                app:chipBackgroundColor="@color/hq_surface_high"
-                app:chipStrokeColor="@color/hq_stroke_gold" />
+                android:textColor="@color/btn_chip_text"
+                app:chipBackgroundColor="@color/btn_chip_bg"
+                app:chipStrokeColor="@color/btn_chip_stroke" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_level_4"
@@ -267,9 +176,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="HSK 4"
-                android:textColor="@color/hq_text_primary"
-                app:chipBackgroundColor="@color/hq_surface_high"
-                app:chipStrokeColor="@color/hq_stroke_gold" />
+                android:textColor="@color/btn_chip_text"
+                app:chipBackgroundColor="@color/btn_chip_bg"
+                app:chipStrokeColor="@color/btn_chip_stroke" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_level_5"
@@ -277,9 +186,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="HSK 5"
-                android:textColor="@color/hq_text_primary"
-                app:chipBackgroundColor="@color/hq_surface_high"
-                app:chipStrokeColor="@color/hq_stroke_gold" />
+                android:textColor="@color/btn_chip_text"
+                app:chipBackgroundColor="@color/btn_chip_bg"
+                app:chipStrokeColor="@color/btn_chip_stroke" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_level_6"
@@ -287,9 +196,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="HSK 6"
-                android:textColor="@color/hq_text_primary"
-                app:chipBackgroundColor="@color/hq_surface_high"
-                app:chipStrokeColor="@color/hq_stroke_gold" />
+                android:textColor="@color/btn_chip_text"
+                app:chipBackgroundColor="@color/btn_chip_bg"
+                app:chipStrokeColor="@color/btn_chip_stroke" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_level_7"
@@ -297,106 +206,239 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="HSK 7–9"
-                android:textColor="@color/hq_text_primary"
-                app:chipBackgroundColor="@color/hq_surface_high"
-                app:chipStrokeColor="@color/hq_stroke_gold" />
+                android:textColor="@color/btn_chip_text"
+                app:chipBackgroundColor="@color/btn_chip_bg"
+                app:chipStrokeColor="@color/btn_chip_stroke" />
 
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 
-    <TextView
-        android:id="@+id/tv_dict_count"
-        style="@style/HqText.Subtitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="Showing 120 words · Tap any word to listen &amp; trace"
-        android:textColor="@color/hq_text_muted"
-        android:textSize="11sp" />
-
-    <!-- Multi-Word Sentence Breakdown Card -->
+    <!-- Tab 1: Keyboard / Full Dictionary List -->
     <LinearLayout
-        android:id="@+id/card_sentence_breakdown"
+        android:id="@+id/layout_keyboard_tab"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_dict_count"
+            style="@style/HqText.Subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Showing words · Tap any word to evaluate pronunciation &amp; trace"
+            android:textColor="@color/hq_text_muted"
+            android:textSize="11sp" />
+
+        <!-- Multi-Word Sentence Breakdown Card -->
+        <LinearLayout
+            android:id="@+id/card_sentence_breakdown"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card_raised"
+            android:orientation="vertical"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_sentence_header"
+                    style="@style/HqText.Title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="🧩 Sentence Breakdown"
+                    android:textColor="@color/hq_gold"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btn_speak_sentence"
+                    style="@style/HqText.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_stat_box"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="🔊 Speak Sentence"
+                    android:textColor="@color/hq_jade"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_sentence_gloss"
+                style="@style/HqText.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/hq_text_primary"
+                android:textSize="12sp"
+                tools:text="我 (wǒ: I)  •  爱 (ài: to love)  •  你 (nǐ: you)" />
+        </LinearLayout>
+
+        <!-- Results List & Empty State -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="6dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_dictionary"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingBottom="16dp" />
+
+            <TextView
+                android:id="@+id/tv_dict_empty"
+                style="@style/HqText.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_card"
+                android:gravity="center"
+                android:padding="24dp"
+                android:text="No matching HSK vocabulary found.\nTry searching by Hanzi (你好), Pinyin (ni hao / nihao), or English."
+                android:textColor="@color/hq_text_muted"
+                android:textSize="14sp"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Tab 2: Dedicated Distraction-Free Full-Screen Hanzi Writing Tab -->
+    <LinearLayout
+        android:id="@+id/layout_handwriting_panel"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
         android:layout_marginTop="8dp"
-        android:background="@drawable/bg_card_raised"
+        android:layout_weight="1"
         android:orientation="vertical"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="10dp"
         android:visibility="gone"
         tools:visibility="visible">
 
+        <!-- Slim Handwriting Toolbar -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/tv_sentence_header"
+                android:id="@+id/tv_hw_status"
                 style="@style/HqText.Title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="🧩 Sentence Breakdown"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="✍️ Draw a Hanzi"
+                android:textColor="@color/hq_gold"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/btn_hw_undo"
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_stat_box"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minWidth="42dp"
+                android:paddingHorizontal="10dp"
+                android:text="↩️"
+                android:textColor="@color/hq_text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/btn_hw_clear"
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_stat_box"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minWidth="42dp"
+                android:paddingHorizontal="10dp"
+                android:text="🧹"
                 android:textColor="@color/hq_gold"
                 android:textSize="13sp" />
 
             <TextView
-                android:id="@+id/btn_speak_sentence"
-                style="@style/HqText.Title"
+                android:id="@+id/btn_hw_backspace"
+                style="@style/HqText.Subtitle"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="6dp"
                 android:background="@drawable/bg_stat_box"
                 android:clickable="true"
                 android:focusable="true"
+                android:gravity="center"
+                android:minWidth="42dp"
                 android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="🔊 Speak Sentence"
-                android:textColor="@color/hq_jade"
-                android:textSize="11sp" />
+                android:text="⌫"
+                android:textColor="@color/hq_crimson"
+                android:textSize="13sp" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tv_sentence_gloss"
-            style="@style/HqText.Subtitle"
+        <!-- Full-Screen Interactive Handwriting Canvas -->
+        <com.faldo.hsk_quest.ui.battle.CanvasWritingView
+            android:id="@+id/canvas_handwriting_search"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/hq_text_primary"
-            android:textSize="12sp"
-            tools:text="我 (wǒ: I)  •  爱 (ài: to love)  •  你 (nǐ: you)" />
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_card_gold_border" />
+
+        <!-- Bottom Docked Suggested Hanzi Candidate Strip -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card_raised"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp">
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/ll_hw_candidates"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <TextView
+                android:id="@+id/tv_hw_empty_hint"
+                style="@style/HqText.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="Draw a Hanzi above"
+                android:textColor="@color/hq_text_muted"
+                android:textSize="12sp" />
+        </FrameLayout>
     </LinearLayout>
-
-    <!-- Results List & Empty State -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="6dp"
-        android:layout_weight="1">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rv_dictionary"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:overScrollMode="never"
-            android:paddingBottom="16dp" />
-
-        <TextView
-            android:id="@+id/tv_dict_empty"
-            style="@style/HqText.Subtitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:background="@drawable/bg_card"
-            android:gravity="center"
-            android:padding="24dp"
-            android:text="No matching HSK vocabulary found.\nTry searching by Hanzi (你好), Pinyin (ni hao / nihao), or English."
-            android:textColor="@color/hq_text_muted"
-            android:textSize="14sp"
-            android:visibility="gone" />
-    </FrameLayout>
 
 </LinearLayout>

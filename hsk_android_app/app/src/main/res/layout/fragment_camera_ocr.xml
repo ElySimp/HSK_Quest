@@ -78,19 +78,23 @@
 
             <TextView
                 android:id="@+id/btn_ocr_torch"
-                style="@style/HqText.Title"
-                android:layout_width="34dp"
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
                 android:layout_height="32dp"
                 android:background="@drawable/bg_stat_box"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:text="🔦"
-                android:textSize="14sp" />
+                android:paddingHorizontal="10dp"
+                android:text="🔦 OFF"
+                android:textColor="@color/hq_text_secondary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Processed ROI Thumbnail Preview (shows exact input fed to TFLite) -->
+        <!-- Processed ROI Thumbnail Preview (Single / Multi ROI modes only) -->
         <LinearLayout
+            android:id="@+id/card_ocr_ai_preview"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
@@ -98,7 +102,9 @@
             android:background="@drawable/bg_card"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="4dp">
+            android:padding="4dp"
+            android:visibility="gone"
+            tools:visibility="visible">
 
             <ImageView
                 android:id="@+id/iv_ocr_model_preview"
@@ -148,10 +154,11 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_grant_camera_permission"
-                style="@style/HqButton.Primary"
+                style="@style/HqButton.Primary.Compact"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
                 android:layout_marginTop="14dp"
+                android:paddingHorizontal="20dp"
                 android:text="Enable Camera" />
         </LinearLayout>
     </FrameLayout>
@@ -167,16 +174,31 @@
         android:paddingVertical="8dp">
 
         <TextView
-            android:id="@+id/btn_mode_single"
+            android:id="@+id/btn_mode_auto"
             android:layout_width="wrap_content"
             android:layout_height="32dp"
+            android:layout_marginEnd="6dp"
             android:background="@drawable/bg_stat_box"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:paddingHorizontal="10dp"
-            android:text="1 Hanzi"
+            android:text="🎯 Auto"
             android:textColor="@color/hq_gold"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btn_mode_single"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="1 Hanzi"
+            android:textColor="@color/hq_text_secondary"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -190,7 +212,7 @@
             android:focusable="true"
             android:gravity="center"
             android:paddingHorizontal="10dp"
-            android:text="Multi-Hanzi"
+            android:text="Multi"
             android:textColor="@color/hq_text_secondary"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -213,7 +235,8 @@
             android:text="📐 Box: M"
             android:textColor="@color/hq_text_secondary"
             android:textSize="12sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/btn_ocr_freeze"
@@ -254,10 +277,17 @@
                     android:id="@+id/tv_ocr_hanzi"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:maxWidth="140dp"
                     android:text="—"
                     android:textColor="@color/hq_gold"
-                    android:textSize="34sp"
-                    android:textStyle="bold" />
+                    android:textSize="30sp"
+                    android:textStyle="bold"
+                    app:autoSizeMaxTextSize="30sp"
+                    app:autoSizeMinTextSize="16sp"
+                    app:autoSizeStepGranularity="2sp"
+                    app:autoSizeTextType="uniform" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -333,7 +363,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_ocr_open_dict"
-                style="@style/HqButton.Primary"
+                style="@style/HqButton.Primary.Compact"
                 android:layout_width="match_parent"
                 android:layout_height="42dp"
                 android:layout_marginTop="12dp"

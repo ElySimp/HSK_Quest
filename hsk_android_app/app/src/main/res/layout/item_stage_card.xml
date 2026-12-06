@@ -95,15 +95,12 @@
     <!-- Right Column: Compact Challenge CTA -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_stage_action"
-        style="@style/HqButton.Primary"
+        style="@style/HqButton.Primary.Compact"
         android:layout_width="wrap_content"
         android:layout_height="40dp"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
         android:minWidth="92dp"
         android:minHeight="40dp"
         android:paddingHorizontal="12dp"
-        android:paddingVertical="0dp"
         android:text="Battle"
         android:textSize="12sp"
         app:cornerRadius="12dp" />

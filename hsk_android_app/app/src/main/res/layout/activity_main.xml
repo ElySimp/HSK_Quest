@@ -73,10 +73,17 @@
         android:layout_height="match_parent"
         android:layout_gravity="start"
         android:background="@color/hq_surface"
+        app:dividerInsetEnd="20dp"
+        app:dividerInsetStart="20dp"
         app:headerLayout="@layout/nav_header_main"
+        app:itemHorizontalPadding="20dp"
         app:itemIconTint="@color/hq_gold"
         app:itemRippleColor="@color/hq_gold_glow"
-        app:itemTextColor="@color/hq_text_primary"
-        app:menu="@menu/drawer_menu" />
+        app:itemShapeFillColor="@color/drawer_item_bg"
+        app:itemTextColor="@color/drawer_item_text"
+        app:itemVerticalPadding="10dp"
+        app:menu="@menu/drawer_menu"
+        app:subheaderColor="@color/hq_gold"
+        app:subheaderInsetStart="20dp" />
 
 </androidx.drawerlayout.widget.DrawerLayout>

@@ -5,6 +5,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import androidx.appcompat.app.AlertDialog
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -14,12 +16,14 @@ import androidx.navigation.fragment.findNavController
 import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.databinding.FragmentLoginBinding
 import com.faldo.hsk_quest.util.appContainer
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 class LoginFragment : Fragment() {
 
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
+    private var offlineDialog: AlertDialog? = null
 
     private val viewModel: AuthViewModel by viewModels {
         AuthViewModel.factory(appContainer.authRepository)
@@ -38,6 +42,8 @@ class LoginFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.btnLogin.setOnClickListener { submit() }
+        binding.etUsername.doAfterTextChanged { binding.tvError.visibility = View.GONE }
+        binding.etPassword.doAfterTextChanged { binding.tvError.visibility = View.GONE }
         binding.etPassword.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 submit()
@@ -70,6 +76,15 @@ class LoginFragment : Fragment() {
     }
 
     private fun submit() {
+        if (!appContainer.networkMonitor.isOnline()) {
+            offlineDialog?.dismiss()
+            offlineDialog = MaterialAlertDialogBuilder(requireContext())
+                .setTitle("No Internet Connection")
+                .setMessage("Please connect to the internet to log in.")
+                .setPositiveButton("OK", null)
+                .show()
+            return
+        }
         viewModel.login(
             username = binding.etUsername.text?.toString().orEmpty(),
             password = binding.etPassword.text?.toString().orEmpty(),
@@ -77,6 +92,8 @@ class LoginFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        offlineDialog?.dismiss()
+        offlineDialog = null
         super.onDestroyView()
         _binding = null
     }

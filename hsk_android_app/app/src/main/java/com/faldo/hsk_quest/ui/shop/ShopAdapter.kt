@@ -30,6 +30,7 @@ class ShopAdapter(
     private val onUseClicked: (InventoryItem) -> Unit = {},
     private val onItemDetailClicked: ((ShopItem, Int) -> Unit)? = null,
     private val onCartDeltaClicked: ((ShopItem, Int) -> Unit)? = null,
+    private val onBagTreatClicked: ((InventoryItem) -> Unit)? = null,
 ) : ListAdapter<ShopUiItem, ShopAdapter.ShopViewHolder>(ShopDiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ShopViewHolder {
@@ -233,12 +234,20 @@ class ShopAdapter(
                     binding.tvItemOwnedCount.visibility = View.VISIBLE
                     binding.tvItemOwnedCount.text = "Bag: ${inv.quantity}x"
 
-                    // Use button
+                    // Use or Sanctuary redirect button
                     binding.btnItemAction.visibility = View.VISIBLE
+                    val isPetTreat = inv.itemType == "pet_food" ||
+                        (inv.hpRestore <= 0 && inv.hpRestorePct <= 0 && inv.affectionBoost > 0)
                     binding.btnItemAction.apply {
-                        text = "Use"
-                        isEnabled = true
-                        setOnClickListener { onUseClicked(inv) }
+                        if (isPetTreat && onBagTreatClicked != null) {
+                            text = "Sanctuary ›"
+                            isEnabled = true
+                            setOnClickListener { onBagTreatClicked.invoke(inv) }
+                        } else {
+                            text = "Use"
+                            isEnabled = true
+                            setOnClickListener { onUseClicked(inv) }
+                        }
                     }
                 }
             }

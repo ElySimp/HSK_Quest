@@ -3,24 +3,36 @@ package com.faldo.hsk_quest
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.view.animation.OvershootInterpolator
+import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.RecyclerView
+import com.faldo.hsk_quest.data.remote.SessionEventBus
 import com.faldo.hsk_quest.databinding.ActivityMainBinding
 import com.faldo.hsk_quest.util.DisplayScaleNormalizer
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
 /**
@@ -42,6 +54,56 @@ class MainActivity : AppCompatActivity() {
     )
 
     private var currentTabIndex: Int = 0
+    private var isImmersiveScreen: Boolean = false
+    private val activeNotifUsername = MutableStateFlow("guest")
+
+    private fun clearBottomNavSelection() {
+        val menu = binding.bottomNav.menu
+        menu.setGroupCheckable(0, true, false)
+        for (i in 0 until menu.size()) {
+            menu.getItem(i).isChecked = false
+        }
+        menu.setGroupCheckable(0, true, true)
+    }
+
+    private fun styleLogoutDrawerItem() {
+        val logoutItem = binding.navView.menu.findItem(R.id.nav_logout) ?: return
+        val crimson = ContextCompat.getColor(this, R.color.hq_crimson)
+        val styledTitle = SpannableString(logoutItem.title).apply {
+            setSpan(ForegroundColorSpan(crimson), 0, length, 0)
+        }
+        logoutItem.title = styledTitle
+        logoutItem.icon?.mutate()?.let { icon ->
+            DrawableCompat.setTint(icon, crimson)
+            logoutItem.icon = icon
+        }
+    }
+
+    private fun syncDrawerCheckedItem(destinationId: Int) {
+        val rootMenu = binding.navView.menu
+        var foundTarget = false
+        for (i in 0 until rootMenu.size()) {
+            val item = rootMenu.getItem(i)
+            val subMenu = item.subMenu
+            if (subMenu != null) {
+                for (j in 0 until subMenu.size()) {
+                    val subItem = subMenu.getItem(j)
+                    if (subItem.isCheckable) {
+                        val match = (subItem.itemId == destinationId)
+                        subItem.isChecked = match
+                        if (match) foundTarget = true
+                    }
+                }
+            } else if (item.isCheckable) {
+                val match = (item.itemId == destinationId)
+                item.isChecked = match
+                if (match) foundTarget = true
+            }
+        }
+        if (foundTarget) {
+            binding.navView.setCheckedItem(destinationId)
+        }
+    }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(DisplayScaleNormalizer.wrapContext(newBase))
@@ -76,13 +138,30 @@ class MainActivity : AppCompatActivity() {
             R.id.gachaFragment,
             R.id.leaderboardFragment,
             R.id.practiceFragment,
+            R.id.notificationsFragment,
             R.id.settingsFragment,
         )
 
         appBarConfiguration = AppBarConfiguration(topLevelDestinations, binding.drawerLayout)
 
-        // Setup Toolbar with NavController
+        // Setup Toolbar with NavController and Notification Bell menu
         binding.toolbar.setupWithNavController(navController, appBarConfiguration)
+        binding.toolbar.inflateMenu(R.menu.toolbar_main_menu)
+        styleLogoutDrawerItem()
+        val notifActionView = binding.toolbar.menu.findItem(R.id.action_notifications)?.actionView
+        notifActionView?.setOnClickListener {
+            if (navController.currentDestination?.id != R.id.notificationsFragment) {
+                val navOptions = NavOptions.Builder()
+                    .setLaunchSingleTop(true)
+                    .setPopUpTo(R.id.homeFragment, false)
+                    .setEnterAnim(R.anim.screen_enter)
+                    .setExitAnim(R.anim.screen_exit)
+                    .setPopEnterAnim(R.anim.screen_pop_enter)
+                    .setPopExitAnim(R.anim.screen_pop_exit)
+                    .build()
+                navController.navigate(R.id.notificationsFragment, null, navOptions)
+            }
+        }
 
         // Setup 5-Tab BottomNavigationView with directional slide + fade animations
         binding.bottomNav.setOnItemSelectedListener { menuItem ->
@@ -113,20 +192,16 @@ class MainActivity : AppCompatActivity() {
             binding.drawerLayout.closeDrawer(GravityCompat.START)
             when (menuItem.itemId) {
                 R.id.nav_logout -> {
-                    lifecycleScope.launch {
-                        val container = (application as HskQuestApp).container
-                        container.authRepository.logout()
-                        container.questRepository.clearMemoryCache()
-                        container.petRepository.clearMemoryCache()
-                        container.shopRepository.clearMemoryCache()
-                        container.gachaRepository.clearMemoryCache()
-                        val navOptions = NavOptions.Builder()
-                            .setPopUpTo(R.id.nav_graph, true)
-                            .setEnterAnim(R.anim.screen_enter)
-                            .setExitAnim(R.anim.screen_exit)
-                            .build()
-                        navController.navigate(R.id.loginFragment, null, navOptions)
-                    }
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                        .setTitle("Log Out?")
+                        .setMessage("Are you sure you want to log out of MaoCAT?")
+                        .setNegativeButton("Cancel", null)
+                        .setPositiveButton("Log Out") { _, _ ->
+                            lifecycleScope.launch {
+                                performFullLogoutAndRedirectToLogin(showExpiredToast = false)
+                            }
+                        }
+                        .show()
                     true
                 }
                 in tabOrder -> {
@@ -152,15 +227,23 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Hide toolbar and lock drawer on auth/splash/battle screens
+        // Hide toolbar and lock drawer on auth/splash/battle/camera screens
         navController.addOnDestinationChangedListener { _, destination, _ ->
+            lifecycleScope.launch {
+                val container = (application as HskQuestApp).container
+                val uname = container.tokenManager.getUsername() ?: "guest"
+                activeNotifUsername.value = uname
+                container.engineSettingsManager.refreshDevModeForUser(uname)
+            }
             val isImmersive = when (destination.id) {
                 R.id.splashFragment,
                 R.id.loginFragment,
                 R.id.registerFragment,
-                R.id.battleFragment -> true
+                R.id.battleFragment,
+                R.id.cameraOcrFragment -> true
                 else -> false
             }
+            isImmersiveScreen = isImmersive
 
             if (isImmersive) {
                 binding.toolbar.visibility = View.GONE
@@ -168,18 +251,98 @@ class MainActivity : AppCompatActivity() {
                 binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
             } else {
                 binding.toolbar.visibility = View.VISIBLE
-                binding.bottomNav.visibility = View.VISIBLE
+                val isImeVisible = ViewCompat.getRootWindowInsets(binding.mainContentContainer)
+                    ?.isVisible(WindowInsetsCompat.Type.ime()) == true
+                binding.bottomNav.visibility = if (isImeVisible) View.GONE else View.VISIBLE
                 binding.bottomNav.translationY = 0f
                 binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED)
 
-                // Keep checked bottom nav tab and drawer item in sync
-                binding.navView.setCheckedItem(destination.id)
+                // Keep checked bottom nav tab and drawer item in sync across submenus
+                syncDrawerCheckedItem(destination.id)
                 val tabIdx = tabOrder.indexOf(destination.id)
                 if (tabIdx >= 0) {
                     currentTabIndex = tabIdx
                     binding.bottomNav.menu.findItem(destination.id)?.isChecked = true
+                } else {
+                    clearBottomNavSelection()
                 }
             }
+        }
+
+        // Global 401 session-expired handler, drawer header profile, & unread notifications badge observer
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    SessionEventBus.sessionExpired.collect {
+                        performFullLogoutAndRedirectToLogin(showExpiredToast = true)
+                    }
+                }
+                launch {
+                    val container = (application as HskQuestApp).container
+                    container.playerRepository.observeLocalPlayer().collect { player ->
+                        val headerView = binding.navView.getHeaderView(0) ?: return@collect
+                        val tvUser = headerView.findViewById<TextView>(R.id.tv_nav_username)
+                        val tvSub = headerView.findViewById<TextView>(R.id.tv_nav_level_target)
+                        if (player != null) {
+                            tvUser?.text = player.username
+                            tvSub?.text = "Lv. ${player.stats.level} · HSK ${player.hskTarget} · ${player.stats.league.replaceFirstChar { it.uppercase() }}"
+                        } else {
+                            tvUser?.text = getString(R.string.app_name)
+                            tvSub?.text = getString(R.string.nav_header_tagline)
+                        }
+                    }
+                }
+                launch {
+                    val container = (application as HskQuestApp).container
+                    @OptIn(ExperimentalCoroutinesApi::class)
+                    activeNotifUsername
+                        .flatMapLatest { uname -> container.appNotificationDao.observeUnreadCount(uname) }
+                        .collect { unread ->
+                            val bellBadge = binding.toolbar.menu
+                                .findItem(R.id.action_notifications)
+                                ?.actionView
+                                ?.findViewById<TextView>(R.id.tv_bell_badge)
+                            if (bellBadge != null) {
+                                bellBadge.visibility = if (unread > 0) View.VISIBLE else View.GONE
+                                bellBadge.text = if (unread > 99) "99+" else unread.toString()
+                            }
+                            val drawerItem = binding.navView.menu.findItem(R.id.notificationsFragment)
+                            if (drawerItem != null) {
+                                drawerItem.title = if (unread > 0) {
+                                    "${getString(R.string.nav_notifications)} ($unread)"
+                                } else {
+                                    getString(R.string.nav_notifications)
+                                }
+                            }
+                        }
+                }
+            }
+        }
+    }
+
+    private suspend fun performFullLogoutAndRedirectToLogin(showExpiredToast: Boolean) {
+        val container = (application as HskQuestApp).container
+        container.authRepository.logout()
+        container.playerRepository.clearMemoryCache()
+        container.questRepository.clearMemoryCache()
+        container.petRepository.clearMemoryCache()
+        container.shopRepository.clearMemoryCache()
+        container.gachaRepository.clearMemoryCache()
+        container.leaderboardRepository.clearMemoryCache()
+        SessionEventBus.resetExpiryFlag()
+
+        if (showExpiredToast) {
+            Toast.makeText(this, "Session expired, please login again.", Toast.LENGTH_LONG).show()
+        }
+
+        val currentId = navController.currentDestination?.id
+        if (currentId != R.id.loginFragment && currentId != R.id.registerFragment) {
+            val navOptions = NavOptions.Builder()
+                .setPopUpTo(R.id.nav_graph, true)
+                .setEnterAnim(R.anim.screen_enter)
+                .setExitAnim(R.anim.screen_exit)
+                .build()
+            navController.navigate(R.id.loginFragment, null, navOptions)
         }
     }
 
@@ -198,10 +361,9 @@ class MainActivity : AppCompatActivity() {
 
         currentTabIndex = targetIndex
 
-        val isGoingHome = targetId == R.id.homeFragment
         val navOptions = NavOptions.Builder()
             .setLaunchSingleTop(true)
-            .setPopUpTo(R.id.homeFragment, inclusive = isGoingHome)
+            .setPopUpTo(R.id.homeFragment, inclusive = false)
             .setEnterAnim(enterAnim)
             .setExitAnim(exitAnim)
             .setPopEnterAnim(R.anim.slide_in_left_fade)
@@ -261,6 +423,10 @@ class MainActivity : AppCompatActivity() {
                     WindowInsetsCompat.Type.displayCutout() or
                     WindowInsetsCompat.Type.ime()
             )
+            val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+            if (!isImmersiveScreen) {
+                binding.bottomNav.visibility = if (imeVisible) View.GONE else View.VISIBLE
+            }
             view.updatePadding(
                 left = bars.left,
                 top = bars.top + extraTopBufferPx,

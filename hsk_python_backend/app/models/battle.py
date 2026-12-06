@@ -3,7 +3,7 @@ Battle-related models — history log and weakness tracking.
 """
 from datetime import datetime, timezone
 
-from sqlalchemy import Integer, String, Float, DateTime, ForeignKey, UniqueConstraint, func
+from sqlalchemy import Boolean, Integer, String, Float, DateTime, ForeignKey, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -33,6 +33,10 @@ class BattleHistory(Base):
     # --- Skill type tested ---
     # "reading" | "writing" | "listening" | "speaking" | "mixed"
     skill_type: Mapped[str] = mapped_column(String(20), default="reading")
+
+    # --- Research telemetry & idempotency ---
+    algorithm_mode: Mapped[str] = mapped_column(String(24), default="rule_based")
+    client_battle_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
 
     # --- Rewards earned ---
     xp_earned: Mapped[int] = mapped_column(Integer, default=0)
@@ -104,5 +108,29 @@ class UserVocabMastery(Base):
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
+    )
+
+
+class QuestionAttemptLog(Base):
+    """Per-question research telemetry linking user, algorithm mode, skill, and response time."""
+    __tablename__ = "question_attempt_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    battle_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("battle_history.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    algorithm_mode: Mapped[str] = mapped_column(String(24), default="rule_based", index=True)
+    hsk_level: Mapped[int] = mapped_column(Integer, default=1)
+    hanzi: Mapped[str] = mapped_column(String(32), default="", index=True)
+    question_type: Mapped[str] = mapped_column(String(32), default="multiple_choice")
+    skill_type: Mapped[str] = mapped_column(String(20), default="reading")
+    is_correct: Mapped[bool] = mapped_column(Boolean, default=False)
+    response_time_ms: Mapped[int] = mapped_column(Integer, default=0)
+    scheduler_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
     )
 

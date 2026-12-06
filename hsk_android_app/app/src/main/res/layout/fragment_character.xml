@@ -19,6 +19,46 @@
         android:paddingTop="14dp"
         android:paddingBottom="24dp">
 
+        <ProgressBar
+            android:id="@+id/progress_character"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginVertical="12dp"
+            android:indeterminateTint="@color/hq_gold"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/card_character_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tv_character_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Could not load hero profile."
+                android:textColor="@color/hq_crimson"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_character_retry"
+                style="@style/HqButton.Primary.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginTop="10dp"
+                android:text="↻ Retry"
+                android:textAllCaps="false"
+                android:textSize="12sp" />
+        </LinearLayout>
+
         <!-- Unified 3-Pill Status Bar: Gems · Coins · HP -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -209,7 +249,9 @@
             android:background="@drawable/bg_card_gold_border"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="14dp">
+            android:padding="14dp"
+            android:visibility="gone"
+            tools:visibility="visible">
 
             <TextView
                 android:id="@+id/tv_unspent_points"
@@ -542,7 +584,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Question Engine &amp; Settings"
+                    android:text="Settings &amp; Preferences"
                     android:textColor="@color/hq_text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -552,15 +594,15 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:text="Audio, Speech Speed &amp; Battle Prefs"
                     android:textColor="@color/hq_gold"
-                    android:textSize="11.5sp"
-                    tools:text="Engine A · Rule-Based" />
+                    android:textSize="11.5sp" />
             </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Switch ›"
+                android:text="Open ›"
                 android:textColor="@color/hq_gold"
                 android:textSize="12sp"
                 android:textStyle="bold" />

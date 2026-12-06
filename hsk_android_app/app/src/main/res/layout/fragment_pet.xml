@@ -126,6 +126,56 @@
             android:indeterminateTint="@color/hq_gold"
             android:visibility="gone" />
 
+        <!-- Connection Error State (Separate from Empty State) -->
+        <LinearLayout
+            android:id="@+id/layout_pet_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_card_raised"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="28dp"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📡"
+                android:textSize="38sp" />
+
+            <TextView
+                style="@style/HqText.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="Sanctuary Connection Lost"
+                android:textColor="@color/hq_gold"
+                android:textSize="17sp" />
+
+            <TextView
+                android:id="@+id/tv_pet_error_msg"
+                style="@style/HqText.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:textColor="@color/hq_text_secondary"
+                android:textSize="13sp"
+                tools:text="Please check your internet connection and try again." />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_pet_retry"
+                style="@style/HqButton.Primary.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_marginTop="16dp"
+                android:paddingHorizontal="24dp"
+                android:text="Retry Connection" />
+        </LinearLayout>
+
         <!-- Empty State: No Pet Owned -->
         <LinearLayout
             android:id="@+id/layout_no_pet"
@@ -201,6 +251,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_card_gold_border"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -267,8 +319,10 @@
                 <!-- Sprite Animation Container -->
                 <FrameLayout
                     android:layout_width="168dp"
-                    android:layout_height="136dp"
-                    android:layout_marginVertical="8dp">
+                    android:layout_height="152dp"
+                    android:layout_marginVertical="8dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
 
                     <View
                         android:id="@+id/view_pet_aura"
@@ -404,7 +458,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:gravity="center"
-                    android:text="🎮 Play RPS or Blackjack · 🎒 Bag: 0 treats"
+                    android:text="🎮 Treasure Dive or Blackjack · 🎒 Bag: 0 treats"
                     android:textColor="@color/hq_text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -432,7 +486,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="🎒 Pet Inventory"
+                        android:text="🐾 Companion Roster"
                         android:textColor="@color/hq_gold"
                         android:textSize="15sp" />
 
@@ -469,7 +523,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minHeight="46dp"
-                    android:text="🎒 Open Pet Inventory ›"
+                    android:text="🐾 Open Companion Roster ›"
                     android:textColor="@color/hq_gold"
                     android:textSize="13sp"
                     app:cornerRadius="12dp"

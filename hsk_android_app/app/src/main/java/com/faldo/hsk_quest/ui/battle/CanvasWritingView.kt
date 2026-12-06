@@ -97,6 +97,7 @@ class CanvasWritingView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!isEnabled) return false
         val x = event.x
         val y = event.y
 
@@ -128,6 +129,13 @@ class CanvasWritingView @JvmOverloads constructor(
 
                 onStrokeCountChanged?.invoke(paths.size)
                 onStrokesChanged?.invoke(strokeVectors.map { it.toList() })
+                return true
+            }
+
+            MotionEvent.ACTION_CANCEL -> {
+                currentPath.reset()
+                currentStrokePoints.clear()
+                invalidate()
                 return true
             }
 

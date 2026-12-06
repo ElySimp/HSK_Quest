@@ -94,8 +94,8 @@ class CharacterViewModel(
 
     fun updateProfile(username: String, hskTarget: Int) {
         val trimmed = username.trim()
-        if (trimmed.length < 2 || trimmed.length > 50) {
-            _toastMessage.value = "Username must be between 2 and 50 characters."
+        if (!com.faldo.hsk_quest.util.Constants.USERNAME_REGEX.matches(trimmed)) {
+            _toastMessage.value = "Username: 3-50 chars, letters/numbers/_ only"
             return
         }
         viewModelScope.launch {

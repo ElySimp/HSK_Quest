@@ -31,6 +31,8 @@ data class ToneModelMeta(
     val numPhoneClasses: Int,
     val numToneClasses: Int,
     val minPhoneSimPct: Float,
+    val shortWordMaxPhones: Int = 3,
+    val shortWordMinPhoneSimPct: Float = 50.0f,
     val exactMatchToneScorePct: Float,
     val allTonesOkFloorPct: Float,
     val sandhiT3T3Allowed: Boolean,
@@ -334,6 +336,16 @@ class PinyinPhoneConverter(
                 numPhoneClasses = metaRoot.get("num_phone_classes").asInt,
                 numToneClasses = metaRoot.get("num_tone_classes").asInt,
                 minPhoneSimPct = gradingObj.get("min_phone_sim_pct").asFloat,
+                shortWordMaxPhones = if (gradingObj.has("short_word_max_phones")) {
+                    gradingObj.get("short_word_max_phones").asInt
+                } else {
+                    3
+                },
+                shortWordMinPhoneSimPct = if (gradingObj.has("short_word_min_phone_sim_pct")) {
+                    gradingObj.get("short_word_min_phone_sim_pct").asFloat
+                } else {
+                    50.0f
+                },
                 exactMatchToneScorePct = gradingObj.get("exact_match_tone_score_pct").asFloat,
                 allTonesOkFloorPct = gradingObj.get("all_tones_ok_floor_pct").asFloat,
                 sandhiT3T3Allowed = gradingObj.get("sandhi_t3_t3_allowed").asBoolean,

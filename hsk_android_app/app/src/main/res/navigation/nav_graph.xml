@@ -222,6 +222,12 @@
         tools:layout="@layout/fragment_camera_ocr" />
 
     <fragment
+        android:id="@+id/notificationsFragment"
+        android:name="com.faldo.hsk_quest.ui.notifications.NotificationsFragment"
+        android:label="@string/title_notifications"
+        tools:layout="@layout/fragment_notifications" />
+
+    <fragment
         android:id="@+id/settingsFragment"
         android:name="com.faldo.hsk_quest.ui.settings.SettingsFragment"
         android:label="@string/title_settings"

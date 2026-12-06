@@ -34,9 +34,9 @@
         android:textColor="@color/hq_text_secondary"
         android:textSize="12sp" />
 
-    <!-- Option 1: Rock-Paper-Scissors -->
+    <!-- Option 1: Dragon's Treasure Dive (High Risk, High Return) -->
     <LinearLayout
-        android:id="@+id/card_pick_rps"
+        android:id="@+id/card_pick_treasure_dive"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -52,7 +52,7 @@
             android:layout_height="46dp"
             android:background="@drawable/bg_stat_box"
             android:gravity="center"
-            android:text="✊"
+            android:text="🐉"
             android:textSize="22sp" />
 
         <LinearLayout
@@ -66,7 +66,7 @@
                 style="@style/HqText.Title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Rock · Paper · Scissors"
+                android:text="Dragon's Treasure Dive"
                 android:textColor="@color/hq_text_primary"
                 android:textSize="15sp" />
 
@@ -75,7 +75,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Free · +2 to +10 ❤️ Affection · Win 1–5 🪙"
+                android:text="High Risk · 10 🪙 Stake · Win up to +65 🪙 &amp; +40 ❤️ (Trap: -10 🪙, -5 ❤️)"
                 android:textColor="@color/hq_sky"
                 android:textSize="11.5sp" />
         </LinearLayout>
@@ -89,7 +89,7 @@
             android:textSize="20sp" />
     </LinearLayout>
 
-    <!-- Option 2: Blackjack 21 -->
+    <!-- Option 2: Blackjack 21 (Medium Risk) -->
     <LinearLayout
         android:id="@+id/card_pick_blackjack"
         android:layout_width="match_parent"
@@ -130,7 +130,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="5 🪙 Stake · Win +5 🪙 &amp; +8 ❤️ · Lose -5 🪙"
+                android:text="Medium Risk · 5 🪙 Stake · Win +5 🪙 &amp; +8 ❤️ · Lose -5 🪙"
                 android:textColor="@color/hq_jade"
                 android:textSize="11.5sp" />
         </LinearLayout>

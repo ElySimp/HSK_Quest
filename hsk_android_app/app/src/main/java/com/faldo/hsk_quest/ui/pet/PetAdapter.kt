@@ -55,7 +55,14 @@ class PetAdapter(
             binding.cardPetRoot.setBackgroundResource(borderRes)
 
             val spec = PetBuffCatalog.resolveSpec(pet)
-            binding.tvPetThumbBuff.text = "${spec.title} • ${spec.shortBadge}"
+            binding.tvPetThumbBuffTitle.text = "✨ ${spec.title}"
+            if (pet.isSleeping) {
+                binding.tvPetThumbBuff.text = "💤 Inactive below 25❤️ · ${spec.summary}"
+                binding.tvPetThumbBuff.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_muted))
+            } else {
+                binding.tvPetThumbBuff.text = spec.summary
+                binding.tvPetThumbBuff.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_secondary))
+            }
 
             val affInt = pet.affection.toInt().coerceIn(0, 100)
             binding.progressThumbAffection.progress = affInt
@@ -65,7 +72,7 @@ class PetAdapter(
                     if (pet.isSleeping) R.color.hq_crimson else R.color.hq_gold,
                 )
             )
-            binding.tvThumbAffection.text = "♥ $affInt"
+            binding.tvThumbAffection.text = "♥ $affInt/100"
 
             when {
                 pet.isActive -> {
@@ -103,6 +110,8 @@ class PetAdapter(
             if (pet.isActive) {
                 binding.btnEquipThumb.text = "Equipped ★"
                 binding.btnEquipThumb.isEnabled = false
+                binding.btnEquipThumb.setOnClickListener(null)
+                binding.cardPetRoot.setOnClickListener(null)
                 binding.btnEquipThumb.setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
                 binding.btnEquipThumb.strokeColor = ColorStateList.valueOf(
                     ContextCompat.getColor(ctx, R.color.hq_stroke_gold)
@@ -115,6 +124,9 @@ class PetAdapter(
                     ContextCompat.getColor(ctx, rarityColorRes)
                 )
                 binding.btnEquipThumb.setOnClickListener {
+                    onEquipClick(pet)
+                }
+                binding.cardPetRoot.setOnClickListener {
                     onEquipClick(pet)
                 }
             }

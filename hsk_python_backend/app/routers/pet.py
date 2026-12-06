@@ -1,5 +1,5 @@
 """
-Pet router — /api/pet endpoints for Tamagotchi care, Rock-Paper-Scissors, and equipping.
+Pet router — /api/pet endpoints for Tamagotchi care, Blackjack, Dragon's Treasure Dive, and equipping.
 """
 from datetime import datetime, timedelta, timezone
 import random
@@ -19,9 +19,10 @@ from app.routers.shop import SHOP_ITEMS, get_item_meta
 from app.schemas.pet import (
     PetResponse,
     PetListResponse,
-    RpsRequest,
-    RpsResponse,
-    RpsSettleRequest,
+    TreasureDivePickRequest,
+    TreasureDiveCashoutRequest,
+    TreasureDiveSettleRequest,
+    TreasureDiveStateResponse,
     FeedPetRequest,
     FeedPetResponse,
     BlackjackActionRequest,
@@ -36,12 +37,16 @@ settings = get_settings()
 
 router = APIRouter(prefix="/api/pet", tags=["Pet"])
 
-VALID_RPS_CHOICES = {"rock", "paper", "scissors"}
-WINNING_CONDITIONS = {
-    ("rock", "scissors"),
-    ("scissors", "paper"),
-    ("paper", "rock"),
+TREASURE_DIVE_STAKE = 10
+TREASURE_DIVE_MAX_FLOORS = 4
+TREASURE_DIVE_TRAP_AFFECTION_PENALTY = 5.0
+TREASURE_DIVE_REWARDS: dict[int, tuple[int, float]] = {
+    1: (12, 6.0),
+    2: (22, 14.0),
+    3: (38, 24.0),
+    4: (65, 40.0),
 }
+_CONSUMED_DIVE_STEPS: dict[tuple[str, int], float] = {}
 
 
 def _to_pet_response(pet: Pet | None) -> PetResponse | None:
@@ -126,104 +131,227 @@ async def equip_pet(
     return response
 
 
-def _compute_rps_outcome(player_choice: str, pet_choice: str) -> str:
-    if player_choice == pet_choice:
-        return "tie"
-    if (player_choice, pet_choice) in WINNING_CONDITIONS:
-        return "win"
-    return "lose"
+# ---------------------------------------------------------------------------
+# Dragon's Treasure Dive (10-coin High-Risk Push-Your-Luck, stateless signed JWT)
+# ---------------------------------------------------------------------------
+def _sign_dive_token(user_id: int, game_id: str, step: int, cleared_floors: int, trap_index: int) -> str:
+    payload = {
+        "kind": "pet_treasure_dive",
+        "sub": str(user_id),
+        "jti": game_id,
+        "step": step,
+        "cleared_floors": cleared_floors,
+        "trap_index": trap_index,
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=15),
+    }
+    return jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 
-async def _apply_rps_outcome(
-    db: AsyncSession,
-    user_id: int,
-    pet: Pet,
-    stats: PlayerStats | None,
-    player_choice: str,
-    pet_choice: str,
-    outcome: str,
-    coins_dropped: int,
-) -> RpsResponse:
-    if outcome == "tie":
-        affection_gained = 3.0
-        msg = f"It's a draw! Both chose {player_choice}. Your pet enjoyed playing!"
-    elif outcome == "win":
-        affection_gained = 10.0
-        msg = f"Victory! Your {player_choice} beats {pet_choice}! Your pet is super happy!"
-    else:
-        affection_gained = 1.0
-        msg = f"Your pet's {pet_choice} beats {player_choice}! Your pet looks proud!"
+def _consume_dive_token(token: str, user_id: int) -> dict:
+    try:
+        payload = jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
+    except JWTError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Treasure Dive session expired or invalid. Please start a new dive.",
+        )
+    if payload.get("kind") != "pet_treasure_dive" or str(payload.get("sub")) != str(user_id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid Treasure Dive owner.")
 
-    pet.affection = min(100.0, (pet.affection or 0.0) + affection_gained)
+    game_id = str(payload.get("jti", ""))
+    step = int(payload.get("step", 0))
+    now_ts = time.time()
+    if len(_CONSUMED_DIVE_STEPS) > 500:
+        expired = [k for k, ts in _CONSUMED_DIVE_STEPS.items() if now_ts - ts > 900.0]
+        for k in expired:
+            _CONSUMED_DIVE_STEPS.pop(k, None)
 
-    if coins_dropped > 0 and stats:
-        stats.coins += coins_dropped
-        msg += f" Found {coins_dropped} coin{'s' if coins_dropped != 1 else ''} on the floor!"
-
-    quest_increments: dict[str, int] = {"pet_care": 1, "pet_rps": 1}
-    if coins_dropped > 0:
-        quest_increments["coins_earned"] = coins_dropped
-    await record_quest_progress(db, user_id, quest_increments)
-
-    return RpsResponse(
-        player_choice=player_choice,
-        pet_choice=pet_choice,
-        outcome=outcome,
-        affection_gained=affection_gained,
-        current_affection=round(pet.affection, 1),
-        coins_dropped=coins_dropped,
-        remaining_coins=stats.coins if stats else None,
-        message=msg,
-    )
+    step_key = (game_id, step)
+    if step_key in _CONSUMED_DIVE_STEPS:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This Treasure Dive step was already played.",
+        )
+    _CONSUMED_DIVE_STEPS[step_key] = now_ts
+    return payload
 
 
-@router.post("/interact/rps", response_model=RpsResponse)
-async def play_rock_paper_scissors(
-    request: RpsRequest,
+@router.post("/interact/treasure-dive/start", response_model=TreasureDiveStateResponse)
+async def start_treasure_dive(
     user_id: int = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
-    """
-    Play Rock-Paper-Scissors against your companion pet.
-    Free to play: awards affection and a 50% chance of coin drop on win.
-    """
-    player_choice = request.choice.lower().strip()
-    if player_choice not in VALID_RPS_CHOICES:
+    """Start a 10-Coin Push-Your-Luck Dragon's Treasure Dive (4 floors, 3 chests per floor, 1 trap)."""
+    pet, stats = await _require_active_pet_and_stats(db, user_id)
+    if stats.coins < TREASURE_DIVE_STAKE:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Choice must be 'rock', 'paper', or 'scissors'",
+            detail=f"Need at least {TREASURE_DIVE_STAKE} Coins to dive into the Dragon Cavern!",
         )
 
-    # Fetch active pet
-    pet_res = await db.execute(
-        select(Pet).where(Pet.user_id == user_id, Pet.is_active == True)
+    stats.coins -= TREASURE_DIVE_STAKE
+    trap_index = random.randint(0, 2)
+    game_id = secrets.token_hex(12)
+    token = _sign_dive_token(user_id=user_id, game_id=game_id, step=0, cleared_floors=0, trap_index=trap_index)
+    next_coins, next_aff = TREASURE_DIVE_REWARDS[1]
+    await db.commit()
+
+    return TreasureDiveStateResponse(
+        game_token=token,
+        status="playing",
+        floor=1,
+        max_floors=TREASURE_DIVE_MAX_FLOORS,
+        stake_coins=TREASURE_DIVE_STAKE,
+        current_payout_coins=0,
+        current_affection_reward=0.0,
+        next_payout_coins=next_coins,
+        next_affection_reward=next_aff,
+        coins_delta=-TREASURE_DIVE_STAKE,
+        remaining_coins=stats.coins,
+        affection_delta=0.0,
+        current_affection=round(pet.affection, 1),
+        message=f"Floor 1: Pick a chest! 2 hold treasure, 1 hides a dragon trap.",
     )
-    pet = pet_res.scalar_one_or_none()
-    if not pet:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="You must have an active pet equipped to play mini-games",
+
+
+@router.post("/interact/treasure-dive/pick", response_model=TreasureDiveStateResponse)
+async def pick_treasure_dive_chest(
+    request: TreasureDivePickRequest,
+    user_id: int = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Open one of 3 chests on the current floor."""
+    payload = _consume_dive_token(request.game_token, user_id)
+    pet, stats = await _require_active_pet_and_stats(db, user_id)
+
+    cleared = int(payload.get("cleared_floors", 0))
+    trap_index = int(payload.get("trap_index", 0))
+    current_floor = cleared + 1
+
+    if request.chest_index == trap_index:
+        before_aff = float(pet.affection or 0.0)
+        pet.affection = max(0.0, before_aff - TREASURE_DIVE_TRAP_AFFECTION_PENALTY)
+        await record_quest_progress(db, user_id, {"pet_care": 1, "pet_treasure_dive": 1})
+        await db.commit()
+        return TreasureDiveStateResponse(
+            game_token=None,
+            status="trapped",
+            floor=current_floor,
+            max_floors=TREASURE_DIVE_MAX_FLOORS,
+            stake_coins=TREASURE_DIVE_STAKE,
+            current_payout_coins=0,
+            current_affection_reward=0.0,
+            next_payout_coins=0,
+            next_affection_reward=0.0,
+            revealed_trap_index=trap_index,
+            picked_chest_index=request.chest_index,
+            coins_delta=-TREASURE_DIVE_STAKE,
+            remaining_coins=stats.coins,
+            affection_delta=-TREASURE_DIVE_TRAP_AFFECTION_PENALTY,
+            current_affection=round(pet.affection, 1),
+            message=f"Ambush on Floor {current_floor}! Lost {TREASURE_DIVE_STAKE} Coins & {pet.name} got startled (-5 Affection).",
         )
 
-    pet_choice = random.choice(list(VALID_RPS_CHOICES))
-    outcome = _compute_rps_outcome(player_choice, pet_choice)
-    coins_dropped = 0
-    if outcome == "win" and random.random() < 0.5:
-        coins_dropped = random.randint(1, 5)
+    new_cleared = cleared + 1
+    payout_coins, payout_aff = TREASURE_DIVE_REWARDS[new_cleared]
+    if new_cleared >= TREASURE_DIVE_MAX_FLOORS:
+        stats.coins += payout_coins
+        pet.affection = min(100.0, float(pet.affection or 0.0) + payout_aff)
+        net_profit = payout_coins - TREASURE_DIVE_STAKE
+        quest_inc = {"pet_care": 1, "pet_treasure_dive": 1}
+        if net_profit > 0:
+            quest_inc["coins_earned"] = net_profit
+        await record_quest_progress(db, user_id, quest_inc)
+        await db.commit()
+        return TreasureDiveStateResponse(
+            game_token=None,
+            status="jackpot",
+            floor=new_cleared,
+            max_floors=TREASURE_DIVE_MAX_FLOORS,
+            stake_coins=TREASURE_DIVE_STAKE,
+            current_payout_coins=payout_coins,
+            current_affection_reward=payout_aff,
+            next_payout_coins=payout_coins,
+            next_affection_reward=payout_aff,
+            revealed_trap_index=trap_index,
+            picked_chest_index=request.chest_index,
+            coins_delta=net_profit,
+            remaining_coins=stats.coins,
+            affection_delta=payout_aff,
+            current_affection=round(pet.affection, 1),
+            message=f"DRAGON JACKPOT! Cleared all 4 floors: +{payout_coins} Coins & +{int(payout_aff)} Affection!",
+        )
 
-    stats_res = await db.execute(
-        select(PlayerStats).where(PlayerStats.user_id == user_id)
-    )
-    stats = stats_res.scalar_one_or_none()
-    return await _apply_rps_outcome(
-        db=db,
+    next_floor = new_cleared + 1
+    next_coins, next_aff = TREASURE_DIVE_REWARDS[next_floor]
+    next_token = _sign_dive_token(
         user_id=user_id,
-        pet=pet,
-        stats=stats,
-        player_choice=player_choice,
-        pet_choice=pet_choice,
-        outcome=outcome,
-        coins_dropped=coins_dropped,
+        game_id=str(payload["jti"]),
+        step=int(payload["step"]) + 1,
+        cleared_floors=new_cleared,
+        trap_index=random.randint(0, 2),
+    )
+    return TreasureDiveStateResponse(
+        game_token=next_token,
+        status="playing",
+        floor=next_floor,
+        max_floors=TREASURE_DIVE_MAX_FLOORS,
+        stake_coins=TREASURE_DIVE_STAKE,
+        current_payout_coins=payout_coins,
+        current_affection_reward=payout_aff,
+        next_payout_coins=next_coins,
+        next_affection_reward=next_aff,
+        revealed_trap_index=trap_index,
+        picked_chest_index=request.chest_index,
+        coins_delta=0,
+        remaining_coins=stats.coins,
+        affection_delta=0.0,
+        current_affection=round(pet.affection, 1),
+        message=f"Floor {new_cleared} clear! Bank {payout_coins} 🪙 & +{int(payout_aff)} ❤️ now, or brave Floor {next_floor}!",
+    )
+
+
+@router.post("/interact/treasure-dive/cashout", response_model=TreasureDiveStateResponse)
+async def cashout_treasure_dive(
+    request: TreasureDiveCashoutRequest,
+    user_id: int = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Safely cash out banked Dragon's Treasure Dive coins and pet affection."""
+    payload = _consume_dive_token(request.game_token, user_id)
+    cleared = int(payload.get("cleared_floors", 0))
+    if cleared < 1:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Clear at least Floor 1 before cashing out.",
+        )
+
+    pet, stats = await _require_active_pet_and_stats(db, user_id)
+    payout_coins, payout_aff = TREASURE_DIVE_REWARDS[min(cleared, TREASURE_DIVE_MAX_FLOORS)]
+    stats.coins += payout_coins
+    pet.affection = min(100.0, float(pet.affection or 0.0) + payout_aff)
+    net_profit = payout_coins - TREASURE_DIVE_STAKE
+    quest_inc = {"pet_care": 1, "pet_treasure_dive": 1}
+    if net_profit > 0:
+        quest_inc["coins_earned"] = net_profit
+    await record_quest_progress(db, user_id, quest_inc)
+    await db.commit()
+
+    return TreasureDiveStateResponse(
+        game_token=None,
+        status="cashed_out",
+        floor=cleared,
+        max_floors=TREASURE_DIVE_MAX_FLOORS,
+        stake_coins=TREASURE_DIVE_STAKE,
+        current_payout_coins=payout_coins,
+        current_affection_reward=payout_aff,
+        next_payout_coins=payout_coins,
+        next_affection_reward=payout_aff,
+        coins_delta=net_profit,
+        remaining_coins=stats.coins,
+        affection_delta=payout_aff,
+        current_affection=round(pet.affection, 1),
+        message=f"Escaped safely from Floor {cleared}! Collected {payout_coins} Coins (+{int(payout_aff)} Affection).",
     )
 
 
@@ -663,40 +791,6 @@ def _claim_local_round(kind: str, user_id: int, round_id: str) -> None:
     _SETTLED_LOCAL_ROUNDS[round_key] = now_ts
 
 
-@router.post("/interact/rps/settle", response_model=RpsResponse)
-async def settle_local_rps(
-    request: RpsSettleRequest,
-    user_id: int = Depends(get_current_user_id),
-    db: AsyncSession = Depends(get_db),
-):
-    """Verify and settle a locally played Rock-Paper-Scissors round."""
-    expected_outcome = _compute_rps_outcome(request.player_choice, request.pet_choice)
-    if request.outcome != expected_outcome:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="RPS outcome does not match player and pet choices.",
-        )
-    if request.outcome != "win" and request.coins_dropped != 0:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Coin drops are only valid on an RPS victory.",
-        )
-
-    pet, stats = await _require_active_pet_and_stats(db, user_id)
-    _claim_local_round("rps", user_id, request.round_id)
-
-    return await _apply_rps_outcome(
-        db=db,
-        user_id=user_id,
-        pet=pet,
-        stats=stats,
-        player_choice=request.player_choice,
-        pet_choice=request.pet_choice,
-        outcome=request.outcome,
-        coins_dropped=request.coins_dropped,
-    )
-
-
 @router.post("/interact/blackjack/settle", response_model=BlackjackStateResponse)
 async def settle_local_blackjack(
     request: BlackjackSettleRequest,
@@ -756,4 +850,116 @@ async def settle_local_blackjack(
         player_cards=request.player_cards,
         dealer_cards=request.dealer_cards,
         forced_bust=(request.outcome == "player_bust"),
+    )
+
+
+@router.post("/interact/treasure-dive/settle", response_model=TreasureDiveStateResponse)
+async def settle_local_treasure_dive(
+    request: TreasureDiveSettleRequest,
+    user_id: int = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Verify and settle a locally played 10-coin Dragon's Treasure Dive round."""
+    if any(idx not in (0, 1, 2) for idx in request.trap_indices):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Trap indices must each be 0, 1, or 2.",
+        )
+    if any(idx not in (0, 1, 2) for idx in request.picked_chests):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Picked chest indices must each be 0, 1, or 2.",
+        )
+
+    cleared = 0
+    expected_outcome = "cashed_out"
+    trapped_floor_index = None
+    for idx, picked in enumerate(request.picked_chests):
+        if picked == request.trap_indices[idx]:
+            if idx != len(request.picked_chests) - 1:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Cannot continue picking chests after hitting a trap.",
+                )
+            expected_outcome = "trapped"
+            trapped_floor_index = idx
+            cleared = idx
+            break
+    else:
+        cleared = len(request.picked_chests)
+        expected_outcome = "jackpot" if cleared >= TREASURE_DIVE_MAX_FLOORS else "cashed_out"
+
+    if request.outcome != expected_outcome:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Treasure Dive outcome does not match chest picks.",
+        )
+
+    pet, stats = await _require_active_pet_and_stats(db, user_id)
+    if stats.coins < TREASURE_DIVE_STAKE:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Need at least {TREASURE_DIVE_STAKE} Coins to dive into the Dragon Cavern!",
+        )
+
+    _claim_local_round("treasure_dive", user_id, request.round_id)
+    stats.coins -= TREASURE_DIVE_STAKE
+
+    if expected_outcome == "trapped" and trapped_floor_index is not None:
+        before_aff = float(pet.affection or 0.0)
+        pet.affection = max(0.0, before_aff - TREASURE_DIVE_TRAP_AFFECTION_PENALTY)
+        await record_quest_progress(db, user_id, {"pet_care": 1, "pet_treasure_dive": 1})
+        await db.commit()
+        current_floor = trapped_floor_index + 1
+        return TreasureDiveStateResponse(
+            game_token=None,
+            status="trapped",
+            floor=current_floor,
+            max_floors=TREASURE_DIVE_MAX_FLOORS,
+            stake_coins=TREASURE_DIVE_STAKE,
+            current_payout_coins=0,
+            current_affection_reward=0.0,
+            next_payout_coins=0,
+            next_affection_reward=0.0,
+            revealed_trap_index=request.trap_indices[trapped_floor_index],
+            picked_chest_index=request.picked_chests[-1],
+            coins_delta=-TREASURE_DIVE_STAKE,
+            remaining_coins=stats.coins,
+            affection_delta=-TREASURE_DIVE_TRAP_AFFECTION_PENALTY,
+            current_affection=round(pet.affection, 1),
+            message=f"Ambush on Floor {current_floor}! Lost {TREASURE_DIVE_STAKE} Coins & {pet.name} got startled (-5 Affection).",
+        )
+
+    payout_coins, payout_aff = TREASURE_DIVE_REWARDS[min(cleared, TREASURE_DIVE_MAX_FLOORS)]
+    stats.coins += payout_coins
+    pet.affection = min(100.0, float(pet.affection or 0.0) + payout_aff)
+    net_profit = payout_coins - TREASURE_DIVE_STAKE
+    quest_inc = {"pet_care": 1, "pet_treasure_dive": 1}
+    if net_profit > 0:
+        quest_inc["coins_earned"] = net_profit
+    await record_quest_progress(db, user_id, quest_inc)
+    await db.commit()
+
+    msg = (
+        f"DRAGON JACKPOT! Cleared all {TREASURE_DIVE_MAX_FLOORS} floors: +{payout_coins} Coins & +{int(payout_aff)} Affection!"
+        if expected_outcome == "jackpot"
+        else f"Escaped safely from Floor {cleared}! Collected {payout_coins} Coins (+{int(payout_aff)} Affection)."
+    )
+    return TreasureDiveStateResponse(
+        game_token=None,
+        status=expected_outcome,
+        floor=cleared,
+        max_floors=TREASURE_DIVE_MAX_FLOORS,
+        stake_coins=TREASURE_DIVE_STAKE,
+        current_payout_coins=payout_coins,
+        current_affection_reward=payout_aff,
+        next_payout_coins=payout_coins,
+        next_affection_reward=payout_aff,
+        revealed_trap_index=request.trap_indices[min(cleared - 1, TREASURE_DIVE_MAX_FLOORS - 1)],
+        picked_chest_index=request.picked_chests[-1],
+        coins_delta=net_profit,
+        remaining_coins=stats.coins,
+        affection_delta=payout_aff,
+        current_affection=round(pet.affection, 1),
+        message=msg,
     )

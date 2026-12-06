@@ -12,7 +12,7 @@
       "target": "对",
       "sentence": "老师说的这句话很 [ ___ ]。",
       "pinyin": "Lǎoshī shuō de zhè jù huà hěn [ ___ ].",
-      "slot": "MEASURE"
+      "slot": "ADJ_GENERAL"
     },
     {
       "target": "着",

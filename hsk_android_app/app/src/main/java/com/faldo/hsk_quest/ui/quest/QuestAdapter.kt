@@ -16,6 +16,7 @@ import com.faldo.hsk_quest.databinding.ItemQuestCardBinding
  */
 class QuestAdapter(
     private val onClaimClick: (DailyQuestItemResponse) -> Unit,
+    private val onGoClick: (DailyQuestItemResponse) -> Unit = {},
 ) : ListAdapter<DailyQuestItemResponse, QuestAdapter.QuestViewHolder>(DiffCallback) {
 
     var claimingKey: String? = null
@@ -34,7 +35,7 @@ class QuestAdapter(
     }
 
     override fun onBindViewHolder(holder: QuestViewHolder, position: Int) {
-        holder.bind(getItem(position), onClaimClick)
+        holder.bind(getItem(position), onClaimClick, onGoClick)
     }
 
     class QuestViewHolder(
@@ -45,8 +46,9 @@ class QuestAdapter(
         fun bind(
             quest: DailyQuestItemResponse,
             onClaimClick: (DailyQuestItemResponse) -> Unit,
+            onGoClick: (DailyQuestItemResponse) -> Unit,
         ) {
-            bindQuestCard(binding, quest, currentClaimingKey(), onClaimClick)
+            bindQuestCard(binding, quest, currentClaimingKey(), onClaimClick, onGoClick)
         }
     }
 
@@ -66,6 +68,7 @@ class QuestAdapter(
             quest: DailyQuestItemResponse,
             claimingKey: String?,
             onClaimClick: (DailyQuestItemResponse) -> Unit,
+            onGoClick: (DailyQuestItemResponse) -> Unit = {},
         ) {
             val ctx = binding.root.context
             val target = quest.target.coerceAtLeast(1)
@@ -115,13 +118,13 @@ class QuestAdapter(
                     binding.cardQuestRoot.setBackgroundResource(R.drawable.bg_card)
                     binding.cardQuestRoot.alpha = 1.0f
                     binding.progressQuest.setIndicatorColor(ContextCompat.getColor(ctx, R.color.hq_sky))
-                    binding.btnQuestClaim.text = "$progress/$target"
-                    binding.btnQuestClaim.isEnabled = false
-                    binding.btnQuestClaim.setOnClickListener(null)
+                    binding.btnQuestClaim.text = "Go →"
+                    binding.btnQuestClaim.isEnabled = true
+                    binding.btnQuestClaim.setOnClickListener { onGoClick(quest) }
                     binding.btnQuestClaim.backgroundTintList = ColorStateList.valueOf(
-                        ContextCompat.getColor(ctx, R.color.hq_surface_high)
+                        ContextCompat.getColor(ctx, R.color.hq_surface_light)
                     )
-                    binding.btnQuestClaim.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_muted))
+                    binding.btnQuestClaim.setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
                 }
             }
         }

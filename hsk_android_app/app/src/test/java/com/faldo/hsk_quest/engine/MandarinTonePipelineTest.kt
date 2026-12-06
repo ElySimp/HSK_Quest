@@ -246,6 +246,61 @@ class MandarinTonePipelineTest {
     }
 
     @Test
+    fun toneEvaluator_appliesAdaptiveShortWordMinPhoneThreshold() {
+        val converter = loadRealConverter()
+        val meta = converter.meta
+        assertEquals(3, meta.shortWordMaxPhones)
+        assertEquals(50.0f, meta.shortWordMinPhoneSimPct, 0.01f)
+
+        val tSteps = 40
+        // Short word (2 phones: m + ao) with 1 phoneme mismatch -> 50% similarity passes short-word floor (50%).
+        val mao = converter.segmentPrimary("māo")!!
+        assertEquals(2, mao.phoneIds.size)
+        val bao = converter.segmentPrimary("bāo")!!
+        val halfShortCtc = buildSyntheticCtcLogits(tSteps, meta.numPhoneClasses, meta.blankIndex, bao.phoneIds)
+        val firstToneLogits = buildSyntheticToneLogits(
+            tSteps = tSteps,
+            numClasses = meta.numToneClasses,
+            splitFrame = tSteps,
+            firstTone = 1,
+            secondTone = 1,
+        )
+        val shortWordResult = TfliteMandarinToneEvaluator.gradeUtterance(
+            ctcLogits = halfShortCtc,
+            toneRaw = firstToneLogits,
+            nSubFrames = tSteps,
+            parsed = mao,
+            meta = meta,
+            hanzi = "猫",
+        )
+        assertEquals(50.0f, shortWordResult.phoneSimPct, 0.5f)
+        assertEquals(SpeechGrade.EXACT_MATCH, shortWordResult.grade)
+
+        // Longer word (4 phones: x + ve + x + i) with 2 mismatches -> 50% < 65% standard floor -> NO_MATCH.
+        val xuexi = converter.segmentPrimary("xuéxí")!!
+        assertEquals(4, xuexi.phoneIds.size)
+        val halfLongIds = listOf(bao.phoneIds[0], bao.phoneIds[1], xuexi.phoneIds[2], xuexi.phoneIds[3])
+        val halfLongCtc = buildSyntheticCtcLogits(tSteps, meta.numPhoneClasses, meta.blankIndex, halfLongIds)
+        val secondToneLogits = buildSyntheticToneLogits(
+            tSteps = tSteps,
+            numClasses = meta.numToneClasses,
+            splitFrame = 20,
+            firstTone = 2,
+            secondTone = 2,
+        )
+        val longWordResult = TfliteMandarinToneEvaluator.gradeUtterance(
+            ctcLogits = halfLongCtc,
+            toneRaw = secondToneLogits,
+            nSubFrames = tSteps,
+            parsed = xuexi,
+            meta = meta,
+            hanzi = "学习",
+        )
+        assertEquals(50.0f, longWordResult.phoneSimPct, 0.5f)
+        assertEquals(SpeechGrade.NO_MATCH, longWordResult.grade)
+    }
+
+    @Test
     fun battleEngine_appliesExactAndLenientSpeakingMultipliers() {
         val monster = Monster(
             id = "tone_guardian",
@@ -301,6 +356,45 @@ class MandarinTonePipelineTest {
             statDef = 0,
         )
         assertEquals(0.0, noMatchState.lastDamageDealt, 0.001)
+    }
+
+    @Test
+    fun audioQualityAnalyzer_classifiesCleanNoisyAndClippedSignalsCorrectly() {
+        val sampleRate = MandarinAudioFeatureExtractor.SAMPLE_RATE
+
+        // 1) Clean speech burst with quiet lead-in and tail
+        val cleanClip = FloatArray(sampleRate)
+        for (n in 4000 until 12000) {
+            val t = n.toDouble() / sampleRate
+            cleanClip[n] = (0.35 * sin(2.0 * PI * 220.0 * t)).toFloat()
+        }
+        val cleanReport = MandarinAudioFeatureExtractor.analyzeAudioQuality(cleanClip)
+        assertEquals(AudioNoiseLevel.CLEAN, cleanReport.noiseLevel)
+        assertTrue("Clean clip should have SNR > 14 dB, was ${cleanReport.snrDb}", cleanReport.snrDb > 14f)
+        assertEquals(null, cleanReport.warningMessage)
+
+        // 2) Constant loud background noise floor drowning out dynamic range
+        val noisyClip = FloatArray(sampleRate) { i ->
+            val t = i.toDouble() / sampleRate
+            (0.18 * sin(2.0 * PI * 180.0 * t) + 0.14 * sin(2.0 * PI * 1100.0 * t)).toFloat()
+        }
+        val noisyReport = MandarinAudioFeatureExtractor.analyzeAudioQuality(noisyClip)
+        assertEquals(AudioNoiseLevel.NOISY, noisyReport.noiseLevel)
+        assertNotNull(noisyReport.warningMessage)
+
+        // 3) Clipped microphone input (>= 0.98f peaks)
+        val clippedWave = FloatArray(sampleRate) { i ->
+            val t = i.toDouble() / sampleRate
+            if (i in 4000 until 10000) {
+                (1.1f * sin(2.0 * PI * 250.0 * t).toFloat()).coerceIn(-1f, 1f)
+            } else {
+                0.002f * sin(2.0 * PI * 60.0 * t).toFloat()
+            }
+        }
+        val clippedReport = MandarinAudioFeatureExtractor.analyzeAudioQuality(clippedWave)
+        assertEquals(AudioNoiseLevel.NOISY, clippedReport.noiseLevel)
+        assertTrue("Clipping ratio should exceed 3%, was ${clippedReport.clippingRatio}", clippedReport.clippingRatio >= 0.03f)
+        assertNotNull(clippedReport.warningMessage)
     }
 
     private fun buildSyntheticCtcLogits(

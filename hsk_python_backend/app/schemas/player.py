@@ -40,9 +40,22 @@ class PlayerProfileResponse(BaseModel):
     user_id: int
     username: str
     hsk_target: int
+    is_test_account: bool = False
     stats: PlayerStatsResponse
 
     model_config = {"from_attributes": True}
+
+
+class DevModeVerifyRequest(BaseModel):
+    """Passcode payload to unlock Research & Developer Mode for a test account."""
+    passcode: str = Field(..., min_length=1, max_length=128)
+
+
+class DevModeVerifyResponse(BaseModel):
+    """Result of server-side developer passcode verification."""
+    dev_mode_unlocked: bool
+    is_test_account: bool
+    message: str
 
 
 class DailyStatusResponse(BaseModel):

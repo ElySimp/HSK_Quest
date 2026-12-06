@@ -11,8 +11,10 @@ import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -32,18 +34,22 @@ import com.faldo.hsk_quest.data.local.DictionaryEntry
 import com.faldo.hsk_quest.data.local.HskJsonLoader
 import com.faldo.hsk_quest.data.model.HskTerm
 import com.faldo.hsk_quest.databinding.FragmentPracticeBinding
+import com.faldo.hsk_quest.engine.AudioNoiseLevel
 import com.faldo.hsk_quest.engine.HandwritingEngineRegistry
-import com.faldo.hsk_quest.ui.battle.AudioRecorderHelper
+import com.faldo.hsk_quest.engine.MandarinAudioFeatureExtractor
+import com.faldo.hsk_quest.engine.SpeechGrade
 import com.faldo.hsk_quest.ui.battle.CanvasWritingView
+import com.faldo.hsk_quest.ui.battle.Pcm16kAudioRecorder
 import com.faldo.hsk_quest.ui.ocr.CameraOcrFragment
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.showHqToast
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.io.File
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /**
@@ -59,18 +65,17 @@ class PracticeFragment : Fragment() {
     private var _binding: FragmentPracticeBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var audioHelper: AudioRecorderHelper
-    private var recordedAudioFile: File? = null
+    private val pcmAudioRecorder = Pcm16kAudioRecorder()
     private var pendingRecordingCallback: (() -> Unit)? = null
 
     private var tts: TextToSpeech? = null
     private var isTtsReady: Boolean = false
 
     private val dictionaryAdapter = DictionaryAdapter()
-    private var selectedLevelFilter: Int? = 1
+    private var selectedLevelFilter: Int? = null
     private var searchJob: Job? = null
     private var handwritingJob: Job? = null
-    private var isHandwritingPanelOpen: Boolean = false
+    private var isHandwritingTabActive: Boolean = false
     private var activePracticeSheet: BottomSheetDialog? = null
 
     private sealed interface DictionaryListItem {
@@ -110,13 +115,13 @@ class PracticeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        audioHelper = AudioRecorderHelper(requireContext())
 
         initTextToSpeech()
         setupRecyclerView()
         setupSearchAndFilters()
         setupHandwritingPanel()
         setupCameraOcrResultListener()
+        selectDictionaryTab(isWritingTab = false)
         executeSearch(immediate = true)
         (activity as? MainActivity)?.attachRecyclerScrollListener(binding.rvDictionary)
     }
@@ -159,11 +164,11 @@ class PracticeFragment : Fragment() {
     private fun speakMandarin(hanzi: String) {
         val engine = tts
         if (engine != null && isTtsReady) {
-            engine.speak(
-                hanzi,
-                TextToSpeech.QUEUE_FLUSH,
-                null,
-                "hsk_tts_${System.currentTimeMillis()}",
+            com.faldo.hsk_quest.util.TtsHelper.speakMandarin(
+                tts = engine,
+                text = hanzi,
+                settings = appContainer.engineSettingsManager,
+                utteranceId = "hsk_tts_${System.currentTimeMillis()}",
             )
         } else {
             Toast.makeText(
@@ -189,13 +194,26 @@ class PracticeFragment : Fragment() {
             executeSearch(immediate = false)
         }
 
+        binding.etDictSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                hideKeyboard()
+                if (isHandwritingTabActive) {
+                    selectDictionaryTab(isWritingTab = false)
+                }
+                executeSearch(immediate = true)
+                true
+            } else {
+                false
+            }
+        }
+
         binding.btnClearSearch.setOnClickListener {
             binding.etDictSearch.setText("")
             executeSearch(immediate = true)
         }
 
         binding.chipGroupDictLevel.setOnCheckedStateChangeListener { _, checkedIds ->
-            val checkedId = checkedIds.firstOrNull() ?: R.id.chip_level_1
+            val checkedId = checkedIds.firstOrNull() ?: R.id.chip_level_all
             selectedLevelFilter = when (checkedId) {
                 R.id.chip_level_all -> null
                 R.id.chip_level_weak -> -1
@@ -206,15 +224,40 @@ class PracticeFragment : Fragment() {
                 R.id.chip_level_5 -> 5
                 R.id.chip_level_6 -> 6
                 R.id.chip_level_7 -> 7
-                else -> 1
+                else -> null
             }
             executeSearch(immediate = true)
         }
     }
 
+    private fun selectDictionaryTab(isWritingTab: Boolean) {
+        val b = _binding ?: return
+        isHandwritingTabActive = isWritingTab
+        val ctx = requireContext()
+
+        b.scrollDictLevel.visibility = if (isWritingTab) View.GONE else View.VISIBLE
+
+        if (isWritingTab) {
+            b.layoutKeyboardTab.visibility = View.GONE
+            b.layoutHandwritingPanel.visibility = View.VISIBLE
+            b.btnTabKeyboard.setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_surface))
+            b.btnTabKeyboard.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_secondary))
+            b.btnTabHandwriting.setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+            b.btnTabHandwriting.setTextColor(ContextCompat.getColor(ctx, R.color.hq_bg_deep))
+            hideKeyboard()
+        } else {
+            b.layoutHandwritingPanel.visibility = View.GONE
+            b.layoutKeyboardTab.visibility = View.VISIBLE
+            b.btnTabKeyboard.setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+            b.btnTabKeyboard.setTextColor(ContextCompat.getColor(ctx, R.color.hq_bg_deep))
+            b.btnTabHandwriting.setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_surface))
+            b.btnTabHandwriting.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_secondary))
+        }
+    }
+
     /**
-     * Configures the Pleco-style Handwriting Brush panel (🖌️) with live stroke recognition
-     * and tappable candidate chips below the drawing canvas.
+     * Configures the 2-Tab Handwriting input experience with a full-screen writing canvas
+     * and a compact candidate suggestion strip docked at the bottom.
      */
     private fun setupHandwritingPanel() {
         binding.btnOpenCameraOcr.setOnClickListener {
@@ -222,16 +265,12 @@ class PracticeFragment : Fragment() {
             findNavController().navigate(R.id.action_practice_to_camera_ocr)
         }
 
-        binding.btnToggleHandwriting.setOnClickListener {
-            isHandwritingPanelOpen = !isHandwritingPanelOpen
-            if (isHandwritingPanelOpen) {
-                binding.layoutHandwritingPanel.visibility = View.VISIBLE
-                binding.btnToggleHandwriting.text = "⌨️"
-                hideKeyboard()
-            } else {
-                binding.layoutHandwritingPanel.visibility = View.GONE
-                binding.btnToggleHandwriting.text = "🖌️"
-            }
+        binding.btnTabKeyboard.setOnClickListener {
+            selectDictionaryTab(isWritingTab = false)
+        }
+
+        binding.btnTabHandwriting.setOnClickListener {
+            selectDictionaryTab(isWritingTab = true)
         }
 
         binding.btnHwUndo.setOnClickListener {
@@ -262,13 +301,14 @@ class PracticeFragment : Fragment() {
         val b = _binding ?: return
 
         if (strokes.isEmpty()) {
-            b.tvHwStatus.text = "🖌️ Handwriting Input · Draw 1+ Hanzi"
-            b.tvHwCandidateHint.text = "Draw strokes above — matching Hanzi suggestions will appear below:"
+            b.tvHwStatus.text = "✍️ Draw a Hanzi"
             b.llHwCandidates.removeAllViews()
+            b.tvHwEmptyHint.text = "Draw a Hanzi above"
+            b.tvHwEmptyHint.visibility = View.VISIBLE
             return
         }
 
-        b.tvHwStatus.text = "🖌️ Strokes: ${strokes.size} · Matching Hanzi..."
+        b.tvHwStatus.text = "✍️ Strokes: ${strokes.size} · Matching..."
         handwritingJob = viewLifecycleOwner.lifecycleScope.launch {
             val allEntries = appContainer.hskJsonLoader.loadDictionaryEntries(null)
             val result = HandwritingEngineRegistry.activeRecognizer.recognizeWithMultiCharSupport(
@@ -281,19 +321,22 @@ class PracticeFragment : Fragment() {
             bindingNow.llHwCandidates.removeAllViews()
 
             if (candidates.isEmpty()) {
-                bindingNow.tvHwCandidateHint.text = "Keep drawing strokes to refine Hanzi suggestions..."
+                bindingNow.tvHwEmptyHint.text = "Keep drawing strokes..."
+                bindingNow.tvHwEmptyHint.visibility = View.VISIBLE
                 return@launch
             }
 
-            bindingNow.tvHwStatus.text =
-                "🖌️ Strokes: ${strokes.size} · Ready (${result.inferenceLatencyMs}ms TFLite)"
-            bindingNow.tvHwCandidateHint.text = "Tap a suggested Hanzi below to insert into search:"
+            bindingNow.tvHwEmptyHint.visibility = View.GONE
+            val isDev = appContainer.engineSettingsManager.devModeUnlocked.value
+            val hwLatencySuffix = if (isDev) " (${result.inferenceLatencyMs}ms TFLite)" else ""
+            bindingNow.tvHwStatus.text = "✍️ Strokes: ${strokes.size} · Ready$hwLatencySuffix"
 
             val ctx = requireContext()
             candidates.forEachIndexed { index, candidate ->
                 val chip = LinearLayout(ctx).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
+                    minimumWidth = dp(56)
                     setBackgroundResource(if (index == 0) R.drawable.bg_card_raised else R.drawable.bg_card)
                     setPadding(dp(12), dp(6), dp(12), dp(6))
                     layoutParams = LinearLayout.LayoutParams(
@@ -321,7 +364,7 @@ class PracticeFragment : Fragment() {
 
                 val tvSub = TextView(ctx).apply {
                     text = candidate.pinyin
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
                     setTextColor(ContextCompat.getColor(ctx, R.color.hq_jade))
                     gravity = Gravity.CENTER
                 }
@@ -335,8 +378,7 @@ class PracticeFragment : Fragment() {
                     bindingNow.etDictSearch.setText(nextQuery)
                     bindingNow.etDictSearch.setSelection(nextQuery.length)
                     bindingNow.canvasHandwritingSearch.clear()
-                    bindingNow.tvHwCandidateHint.text =
-                        "✓ Inserted '${candidate.hanzi}' (${candidate.pinyin}) · Draw next Hanzi or tap a word below"
+                    bindingNow.tvHwStatus.text = "✓ Added ${candidate.hanzi}"
                     executeSearch(immediate = true)
                 }
 
@@ -457,11 +499,14 @@ class PracticeFragment : Fragment() {
                 val entries = smartResponse.flatEntries
                 dictionaryAdapter.submitList(entries.map { DictionaryListItem.Entry(it) })
 
-                b.tvDictCount.text = if (query.isBlank()) {
-                    "Showing ${entries.size} words ($levelDesc) · Tap any word to listen & trace"
+                val countLabel = if (entries.size >= 120) {
+                    "Showing top ${entries.size} words ($levelDesc) · Type to search specific words"
+                } else if (query.isBlank()) {
+                    "Showing ${entries.size} words ($levelDesc) · Tap any word to evaluate & trace"
                 } else {
-                    "Found ${entries.size} matches in $levelDesc · Tap any word to listen & trace"
+                    "Found ${entries.size} matches in $levelDesc · Tap any word to evaluate & trace"
                 }
+                b.tvDictCount.text = countLabel
                 updateEmptyState(entries.isEmpty(), isWeakFilter = false)
             }
         }
@@ -473,7 +518,7 @@ class PracticeFragment : Fragment() {
             b.tvDictEmpty.text = if (isWeakFilter) {
                 "No weak words recorded yet! 🎉\nAny HSK words you miss during combat will automatically appear here for focused review."
             } else {
-                "No matching HSK vocabulary found.\nTry searching a word (你好 / ni hao), a sentence (wo ai ni / 我爱你), or tap 🖌️ to draw Hanzi."
+                "No matching HSK vocabulary found.\nTry searching a word (你好 / ni hao), a sentence (wo ai ni / 我爱你), or switch to Write Hanzi."
             }
             b.tvDictEmpty.visibility = View.VISIBLE
             b.rvDictionary.visibility = View.GONE
@@ -485,7 +530,7 @@ class PracticeFragment : Fragment() {
 
     private fun showWordPracticeSheet(entry: DictionaryEntry) {
         activePracticeSheet?.dismiss()
-        audioHelper.releaseAll()
+        pcmAudioRecorder.cancel()
 
         val ctx = requireContext()
         val sheet = BottomSheetDialog(ctx)
@@ -563,7 +608,7 @@ class PracticeFragment : Fragment() {
         }
         container.addView(tvEnglish)
 
-        // Audio Bar Card: TTS + Voice Recording & Playback
+        // Audio & ToneNet AI Pronunciation Evaluator Card
         val audioCard = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.bg_card)
@@ -589,118 +634,220 @@ class PracticeFragment : Fragment() {
             ),
         )
 
+        val evaluator = appContainer.mandarinToneEvaluator
+        val isSupportedByToneNet = evaluator != null &&
+            evaluator.isTermSupported(entry.term.pinyin)
+
+        val btnEvaluateSpeech = MaterialButton(ctx).apply {
+            text = "🎙️ Evaluate Pronunciation (AI)"
+            isAllCaps = false
+            isEnabled = isSupportedByToneNet
+            setBackgroundColor(
+                ContextCompat.getColor(
+                    ctx,
+                    if (isSupportedByToneNet) R.color.hq_jade else R.color.hq_surface_high,
+                )
+            )
+            setTextColor(
+                ContextCompat.getColor(
+                    ctx,
+                    if (isSupportedByToneNet) R.color.hq_bg_deep else R.color.hq_text_muted,
+                )
+            )
+            typeface = Typeface.DEFAULT_BOLD
+        }
+
         val tvAudioStatus = TextView(ctx).apply {
-            text = "Compare your pronunciation with native Mandarin TTS:"
+            text = when {
+                evaluator == null -> "ToneNet ML model unavailable on this device. Use Listen (TTS) above to practice."
+                !isSupportedByToneNet -> "AI Tone Evaluation supports 1–4 syllable HSK words. Listen with Mandarin TTS above."
+                else -> "Tap Evaluate Pronunciation and speak \"${entry.term.simplified}\" (${entry.term.pinyin}) aloud."
+            }
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_secondary))
             setPadding(0, dp(8), 0, dp(6))
         }
-        audioCard.addView(tvAudioStatus)
 
-        val recordRow = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
+        val tvNoiseBanner = TextView(ctx).apply {
+            visibility = View.GONE
+            setBackgroundResource(R.drawable.bg_stat_box)
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
         }
 
-        val btnRecord = MaterialButton(ctx).apply {
-            text = "🎤 Record Voice"
-            isAllCaps = false
+        val tvSyllableDetail = TextView(ctx).apply {
+            visibility = View.GONE
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_surface_high))
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_primary))
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.2f).apply {
-                marginEnd = dp(4)
+            setPadding(0, dp(6), 0, dp(2))
+        }
+
+        var speechEvalJob: Job? = null
+        var isEvaluatingSpeech = false
+
+        val startSpeechEvaluation = {
+            if (!isEvaluatingSpeech && evaluator != null && isSupportedByToneNet) {
+                if (pcmAudioRecorder.isRecording) {
+                    btnEvaluateSpeech.isEnabled = false
+                    btnEvaluateSpeech.text = "⏳ Analyzing tones..."
+                    pcmAudioRecorder.stop()
+                } else {
+                    btnEvaluateSpeech.isEnabled = false
+                    btnEvaluateSpeech.text = "🎙️ Starting mic..."
+                    tvNoiseBanner.visibility = View.GONE
+                    tvSyllableDetail.visibility = View.GONE
+                    tvAudioStatus.text = "🎙️ Speak \"${entry.term.simplified}\" clearly now..."
+                    tvAudioStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+
+                    pcmAudioRecorder.start(object : Pcm16kAudioRecorder.Listener {
+                        override fun onRecordingStarted() {
+                            if (activePracticeSheet !== sheet) return
+                            btnEvaluateSpeech.isEnabled = true
+                            btnEvaluateSpeech.text = "⏹️ Tap to Stop & Score"
+                        }
+
+                        override fun onAmplitude(rmsNormalized: Float) {
+                            if (activePracticeSheet !== sheet || isEvaluatingSpeech) return
+                            val bars = when {
+                                rmsNormalized >= 0.45f -> "▂▄▆█"
+                                rmsNormalized >= 0.22f -> "▂▄▆"
+                                rmsNormalized >= 0.08f -> "▂▄"
+                                else -> "▂"
+                            }
+                            btnEvaluateSpeech.text = "⏹️ Stop & Score ($bars)"
+                        }
+
+                        override fun onRecordingCompleted(samples: FloatArray) {
+                            if (activePracticeSheet !== sheet) return
+                            if (!MandarinAudioFeatureExtractor.hasAudibleSpeech(samples)) {
+                                btnEvaluateSpeech.isEnabled = true
+                                btnEvaluateSpeech.text = "🎙️ Evaluate Pronunciation (AI)"
+                                tvAudioStatus.text = "⚠️ Mic didn't catch clear speech. Speak closer to the mic and try again."
+                                tvAudioStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+                                return
+                            }
+
+                            isEvaluatingSpeech = true
+                            btnEvaluateSpeech.isEnabled = false
+                            btnEvaluateSpeech.text = "⏳ Scoring pronunciation..."
+                            speechEvalJob?.cancel()
+                            speechEvalJob = viewLifecycleOwner.lifecycleScope.launch {
+                                val result = withContext(Dispatchers.Default) {
+                                    evaluator.evaluateAudio(
+                                        wav16k = samples,
+                                        targetPinyin = entry.term.pinyin,
+                                        hanzi = entry.term.simplified,
+                                    )
+                                }
+                                isEvaluatingSpeech = false
+                                if (activePracticeSheet !== sheet) return@launch
+                                btnEvaluateSpeech.isEnabled = true
+                                btnEvaluateSpeech.text = "🎙️ Evaluate Again (AI)"
+
+                                if (result == null) {
+                                    tvAudioStatus.text = "⚠️ Could not evaluate this term. Listen via TTS above."
+                                    tvAudioStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+                                    return@launch
+                                }
+
+                                val gradeColor = when (result.grade) {
+                                    SpeechGrade.EXACT_MATCH -> R.color.hq_jade
+                                    SpeechGrade.TONE_LENIENT_MATCH -> R.color.hq_gold
+                                    SpeechGrade.NO_MATCH -> R.color.hq_crimson
+                                }
+                                tvAudioStatus.setTextColor(ContextCompat.getColor(ctx, gradeColor))
+                                tvAudioStatus.text =
+                                    "${result.feedback}\nTone Accuracy: ${result.toneScorePct.toInt()}% · Phoneme Match: ${result.phoneSimPct.toInt()}%"
+
+                                if (result.syllableReports.isNotEmpty()) {
+                                    val breakdown = result.syllableReports.joinToString("  |  ") { rep ->
+                                        if (rep.toneOk) {
+                                            "${rep.display}: T${rep.expectedTone} ✓"
+                                        } else {
+                                            "${rep.display}: T${rep.expectedTone} ✗ (heard T${rep.predictedTone})"
+                                        }
+                                    }
+                                    tvSyllableDetail.visibility = View.VISIBLE
+                                    tvSyllableDetail.text = "Syllables: $breakdown"
+                                }
+
+                                val quality = result.audioQuality
+                                if (quality != null) {
+                                    tvNoiseBanner.visibility = View.VISIBLE
+                                    when (quality.noiseLevel) {
+                                        AudioNoiseLevel.NOISY -> {
+                                            tvNoiseBanner.setTextColor(ContextCompat.getColor(ctx, R.color.hq_crimson))
+                                            tvNoiseBanner.text = quality.warningMessage
+                                        }
+                                        AudioNoiseLevel.MODERATE -> {
+                                            tvNoiseBanner.setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+                                            tvNoiseBanner.text = quality.warningMessage
+                                        }
+                                        AudioNoiseLevel.CLEAN -> {
+                                            tvNoiseBanner.setTextColor(ContextCompat.getColor(ctx, R.color.hq_jade))
+                                            tvNoiseBanner.text = "🔇 Audio Quality: Clean (SNR ${quality.snrDb.toInt()} dB)"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        override fun onRecordingError(message: String) {
+                            isEvaluatingSpeech = false
+                            if (activePracticeSheet !== sheet) return
+                            btnEvaluateSpeech.isEnabled = true
+                            btnEvaluateSpeech.text = "🎙️ Evaluate Pronunciation (AI)"
+                            tvAudioStatus.text = "⚠️ Mic error: $message"
+                            tvAudioStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_crimson))
+                        }
+                    })
+                }
             }
         }
 
-        val btnStop = MaterialButton(ctx).apply {
-            text = "⏹ Stop"
-            isAllCaps = false
-            isEnabled = false
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_surface_high))
-            setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_primary))
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.9f).apply {
-                marginStart = dp(2)
-                marginEnd = dp(2)
-            }
-        }
-
-        val btnPlayMine = MaterialButton(ctx).apply {
-            text = "▶️ Play Mine"
-            isAllCaps = false
-            isEnabled = recordedAudioFile?.exists() == true
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_surface_high))
-            setTextColor(ContextCompat.getColor(ctx, R.color.hq_jade))
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.1f).apply {
-                marginStart = dp(4)
-            }
-        }
-
-        val startRecordingAction = {
-            val target = File(ctx.cacheDir, "dict_voice_${System.currentTimeMillis()}.m4a")
-            val started = audioHelper.startRecording(target)
-            if (started) {
-                btnRecord.isEnabled = false
-                btnStop.isEnabled = true
-                btnPlayMine.isEnabled = false
-                tvAudioStatus.text = "🔴 Recording... Say \"${entry.term.simplified}\" (${entry.term.pinyin})"
-                tvAudioStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_crimson))
+        btnEvaluateSpeech.setOnClickListener {
+            if (pcmAudioRecorder.isRecording) {
+                startSpeechEvaluation()
+            } else if (hasAudioPermission()) {
+                startSpeechEvaluation()
             } else {
-                Toast.makeText(ctx, "Unable to start microphone recorder.", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        btnRecord.setOnClickListener {
-            if (hasAudioPermission()) {
-                startRecordingAction()
-            } else {
-                pendingRecordingCallback = startRecordingAction
+                pendingRecordingCallback = startSpeechEvaluation
                 requestAudioPermission.launch(Manifest.permission.RECORD_AUDIO)
             }
         }
 
-        btnStop.setOnClickListener {
-            val file = audioHelper.stopRecording()
-            recordedAudioFile = file
-            btnRecord.isEnabled = true
-            btnStop.isEnabled = false
-            val validFile = file != null && file.exists() && file.length() > 0L
-            btnPlayMine.isEnabled = validFile
-            if (validFile) {
-                tvAudioStatus.text = "✓ Voice captured! Tap '▶️ Play Mine' or '🔊 Listen (TTS)' to compare."
-                tvAudioStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_jade))
-            } else {
-                tvAudioStatus.text = "Recording stopped."
-                tvAudioStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_muted))
-            }
-        }
-
-        btnPlayMine.setOnClickListener {
-            val file = recordedAudioFile ?: return@setOnClickListener
-            btnPlayMine.isEnabled = false
-            tvAudioStatus.text = "🔊 Playing back your voice recording..."
-            tvAudioStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
-            val started = audioHelper.playAudio(file) {
-                btnPlayMine.isEnabled = true
-                tvAudioStatus.text = "✓ Playback finished."
-                tvAudioStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_jade))
-            }
-            if (!started) {
-                btnPlayMine.isEnabled = true
-                tvAudioStatus.text = "Unable to play recording."
-            }
-        }
-
-        recordRow.addView(btnRecord)
-        recordRow.addView(btnStop)
-        recordRow.addView(btnPlayMine)
-        audioCard.addView(recordRow)
+        audioCard.addView(tvAudioStatus)
+        audioCard.addView(
+            btnEvaluateSpeech,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ),
+        )
+        audioCard.addView(tvSyllableDetail)
+        audioCard.addView(
+            tvNoiseBanner,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply {
+                topMargin = dp(6)
+            },
+        )
         container.addView(audioCard)
 
-        // Hanzi Trace & Writing Pad Section
+        // Hanzi Stroke Tracing Pad Section (with BottomSheet drag lock + sequential multi-char progression)
+        val targetWord = entry.term.simplified.trim().ifBlank { entry.term.simplified }
+        val totalTraceChars = targetWord.length.coerceAtLeast(1)
+        var traceCharIdx = 0
+
         val tvTraceTitle = TextView(ctx).apply {
-            text = "✍️ Hanzi Stroke Tracing Pad (${entry.term.simplified})"
+            text = if (totalTraceChars > 1) {
+                "✍️ Hanzi Stroke Tracing · Char 1/$totalTraceChars (${targetWord.take(1)} in $targetWord)"
+            } else {
+                "✍️ Hanzi Stroke Tracing Pad ($targetWord)"
+            }
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
             typeface = Typeface.DEFAULT_BOLD
@@ -709,13 +856,27 @@ class PracticeFragment : Fragment() {
         container.addView(tvTraceTitle)
 
         val canvasView = CanvasWritingView(ctx).apply {
-            setBackgroundResource(R.drawable.bg_card)
-            setGuideText(entry.term.simplified)
+            setBackgroundResource(R.drawable.bg_card_gold_border)
+            setGuideText(targetWord.getOrNull(0)?.toString() ?: targetWord)
+        }
+        canvasView.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                    scrollRoot.requestDisallowInterceptTouchEvent(true)
+                    sheet.behavior.isDraggable = false
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    scrollRoot.requestDisallowInterceptTouchEvent(false)
+                    sheet.behavior.isDraggable = true
+                }
+            }
+            false
         }
         container.addView(
             canvasView,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(220)).apply {
-                topMargin = dp(4)
+            LinearLayout.LayoutParams(dp(230), dp(230)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = dp(6)
             },
         )
 
@@ -726,26 +887,49 @@ class PracticeFragment : Fragment() {
         }
 
         val tvStrokeCounter = TextView(ctx).apply {
-            text = "Strokes drawn: 0"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            text = "Strokes: 0"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_primary))
             typeface = Typeface.DEFAULT_BOLD
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
 
+        val btnUndoTrace = MaterialButton(ctx).apply {
+            text = "↩ Undo"
+            isAllCaps = false
+            setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_surface_high))
+            setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_primary))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply {
+                marginEnd = dp(6)
+            }
+            setOnClickListener {
+                canvasView.undoLastStroke()
+            }
+        }
+
         val btnClearCanvas = MaterialButton(ctx).apply {
-            text = "🧹 Clear Canvas"
+            text = "🧹 Clear"
             isAllCaps = false
             setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_surface_high))
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
             setOnClickListener {
+                traceCharIdx = 0
+                canvasView.setGuideText(targetWord.getOrNull(0)?.toString() ?: targetWord)
                 canvasView.clear()
+                tvTraceTitle.text = if (totalTraceChars > 1) {
+                    "✍️ Hanzi Stroke Tracing · Char 1/$totalTraceChars (${targetWord.take(1)} in $targetWord)"
+                } else {
+                    "✍️ Hanzi Stroke Tracing Pad ($targetWord)"
+                }
             }
         }
 
         var traceEvalJob: Job? = null
         canvasView.onStrokeCountChanged = { count ->
-            tvStrokeCounter.text = "Strokes drawn: $count"
+            tvStrokeCounter.text = "Strokes: $count"
             tvStrokeCounter.setTextColor(
                 ContextCompat.getColor(
                     ctx,
@@ -756,43 +940,63 @@ class PracticeFragment : Fragment() {
         canvasView.onStrokesChanged = { strokes ->
             traceEvalJob?.cancel()
             if (strokes.isEmpty()) {
-                tvStrokeCounter.text = "Strokes drawn: 0"
+                tvStrokeCounter.text = "Strokes: 0"
             } else {
                 traceEvalJob = viewLifecycleOwner.lifecycleScope.launch {
-                    delay(140L)
+                    delay(180L)
                     val entries = appContainer.hskJsonLoader.loadDictionaryEntries(null)
-                    val result = HandwritingEngineRegistry.activeRecognizer.recognizeWithMultiCharSupport(
+                    val result = HandwritingEngineRegistry.activeRecognizer.recognize(
                         strokes = strokes,
                         allEntries = entries,
                         limit = 5,
                     )
+                    if (activePracticeSheet !== sheet) return@launch
                     val top = result.candidates.firstOrNull()
-                    val matched = result.candidates.take(3).any { cand ->
-                        cand.hanzi == entry.term.simplified ||
-                            (entry.term.simplified.length > 1 && cand.hanzi == entry.term.simplified.take(1))
+                    val expectedChar = targetWord.getOrNull(traceCharIdx)?.toString() ?: targetWord
+                    val tradChar = entry.term.traditional?.trim()?.getOrNull(traceCharIdx)?.toString()
+                    val accepted = setOfNotNull(expectedChar, tradChar)
+                    val matched = result.candidates.take(3).any { it.hanzi in accepted }
+
+                    if (matched && traceCharIdx + 1 < totalTraceChars) {
+                        traceCharIdx += 1
+                        val nextChar = targetWord.getOrNull(traceCharIdx)?.toString() ?: targetWord
+                        tvStrokeCounter.text = "✅ Matched '$expectedChar'! Advancing to Char ${traceCharIdx + 1}/$totalTraceChars..."
+                        tvStrokeCounter.setTextColor(ContextCompat.getColor(ctx, R.color.hq_jade))
+                        delay(550L)
+                        if (activePracticeSheet === sheet) {
+                            canvasView.setGuideText(nextChar)
+                            canvasView.clear()
+                            tvTraceTitle.text =
+                                "✍️ Hanzi Stroke Tracing · Char ${traceCharIdx + 1}/$totalTraceChars ($nextChar in $targetWord)"
+                        }
+                    } else if (matched) {
+                        tvStrokeCounter.text = if (totalTraceChars > 1) {
+                            "🎉 Completed all $totalTraceChars chars of $targetWord!"
+                        } else {
+                            "✅ Matched $targetWord!"
+                        }
+                        tvStrokeCounter.setTextColor(ContextCompat.getColor(ctx, R.color.hq_jade))
+                    } else {
+                        tvStrokeCounter.text = if (top != null) {
+                            "Strokes: ${strokes.size} · AI reads: ${top.hanzi}"
+                        } else {
+                            "Strokes: ${strokes.size}"
+                        }
+                        tvStrokeCounter.setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
                     }
-                    tvStrokeCounter.text = when {
-                        matched -> "Strokes: ${strokes.size} · ✅ Matched ${entry.term.simplified}!"
-                        top != null -> "Strokes: ${strokes.size} · AI reads: ${top.hanzi}"
-                        else -> "Strokes drawn: ${strokes.size}"
-                    }
-                    tvStrokeCounter.setTextColor(
-                        ContextCompat.getColor(
-                            ctx,
-                            if (matched) R.color.hq_jade else R.color.hq_gold,
-                        ),
-                    )
                 }
             }
         }
 
         traceFooter.addView(tvStrokeCounter)
+        traceFooter.addView(btnUndoTrace)
         traceFooter.addView(btnClearCanvas)
         container.addView(traceFooter)
 
         sheet.setOnDismissListener {
             traceEvalJob?.cancel()
-            audioHelper.releaseAll()
+            speechEvalJob?.cancel()
+            pcmAudioRecorder.cancel()
             if (activePracticeSheet === sheet) {
                 activePracticeSheet = null
             }
@@ -833,7 +1037,7 @@ class PracticeFragment : Fragment() {
         handwritingJob?.cancel()
         activePracticeSheet?.dismiss()
         activePracticeSheet = null
-        audioHelper.releaseAll()
+        pcmAudioRecorder.cancel()
         tts?.stop()
         tts?.shutdown()
         tts = null

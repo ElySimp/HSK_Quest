@@ -33,4 +33,7 @@ interface StageProgressDao {
 
     @Query("SELECT COUNT(*) FROM stage_progress WHERE username = :username AND areaId = :areaId AND monsterType = 'boss' AND isCleared = 1")
     suspend fun isBossClearedForArea(username: String, areaId: Int): Int
+
+    @Query("UPDATE stage_progress SET username = :newUser WHERE username = :oldUser")
+    suspend fun renameUser(oldUser: String, newUser: String)
 }

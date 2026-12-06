@@ -11,6 +11,16 @@ data class VocabDeltaDto(
     @SerializedName("correct_delta") val correctDelta: Int = 0,
 )
 
+data class QuestionAttemptDto(
+    val hanzi: String,
+    @SerializedName("hsk_level") val hskLevel: Int = 1,
+    @SerializedName("question_type") val questionType: String = "multiple_choice",
+    @SerializedName("skill_type") val skillType: String = "reading",
+    @SerializedName("is_correct") val isCorrect: Boolean,
+    @SerializedName("response_time_ms") val responseTimeMs: Long = 0L,
+    @SerializedName("scheduler_reason") val schedulerReason: String? = null,
+)
+
 data class BattleResultRequest(
     @SerializedName("monster_id") val monsterId: Int,
     @SerializedName("area_id") val areaId: Int,
@@ -23,6 +33,9 @@ data class BattleResultRequest(
     @SerializedName("skill_type") val skillType: String = "reading",
     @SerializedName("hp_healed_by_pet") val hpHealedByPet: Double = 0.0,
     @SerializedName("vocab_deltas") val vocabDeltas: List<VocabDeltaDto> = emptyList(),
+    @SerializedName("algorithm_mode") val algorithmMode: String = "rule_based",
+    @SerializedName("client_battle_id") val clientBattleId: String? = null,
+    @SerializedName("question_logs") val questionLogs: List<QuestionAttemptDto> = emptyList(),
 )
 
 data class BattleResultResponse(
@@ -37,5 +50,6 @@ data class BattleResultResponse(
     @SerializedName("lost_item") val lostItem: String?,
     @SerializedName("pet_affection_delta") val petAffectionDelta: Double = 0.0,
     @SerializedName("pet_affection") val petAffection: Double? = null,
+    @SerializedName("already_processed") val alreadyProcessed: Boolean = false,
     val message: String,
 )

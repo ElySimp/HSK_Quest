@@ -171,16 +171,13 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_item_action"
-            style="@style/HqButton.Primary"
+            style="@style/HqButton.Primary.Compact"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="36dp"
             android:layout_marginTop="4dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
             android:maxLines="1"
-            android:minHeight="34dp"
+            android:minHeight="36dp"
             android:paddingHorizontal="12dp"
-            android:paddingVertical="0dp"
             android:singleLine="true"
             android:textSize="11sp"
             tools:text="+ Add" />
@@ -197,15 +194,15 @@
 
             <TextView
                 android:id="@+id/btn_cart_minus"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:background="@drawable/bg_stat_box"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:text="−"
                 android:textColor="@color/hq_gold"
-                android:textSize="15sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -213,7 +210,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:minWidth="26dp"
+                android:minWidth="28dp"
                 android:paddingHorizontal="4dp"
                 android:text="1"
                 android:textColor="@color/hq_text_primary"
@@ -222,15 +219,15 @@
 
             <TextView
                 android:id="@+id/btn_cart_plus"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:background="@drawable/bg_stat_box"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:text="+"
                 android:textColor="@color/hq_gold"
-                android:textSize="15sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>

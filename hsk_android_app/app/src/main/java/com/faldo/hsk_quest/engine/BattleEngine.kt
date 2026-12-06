@@ -105,6 +105,7 @@ object BattleEngine {
                 isUnderleveledBoss = isUnderleveledBoss,
                 playerMaxHp = currentState.playerMaxHp,
                 damageReductionPct = petBuff?.monsterDamageReductionPct ?: 0,
+                isBossEnraged = currentState.isBossEnraged,
             )
 
             val shieldUsed = currentState.shieldsRemaining > 0
@@ -178,7 +179,14 @@ object BattleEngine {
     }
 
     fun dismissLowHpWarning(currentState: BattleState): BattleState {
-        return currentState.copy(isLowHpWarningActive = false)
+        return currentState.copy(
+            isLowHpWarningActive = false,
+            lastDamageDealt = 0.0,
+            lastDamageTaken = 0.0,
+            wasShieldBlocked = false,
+            lastPetHeal = 0.0,
+            lastRebirthTriggered = false,
+        )
     }
 
     fun applyElixirHeal(currentState: BattleState, healAmount: Int): BattleState {

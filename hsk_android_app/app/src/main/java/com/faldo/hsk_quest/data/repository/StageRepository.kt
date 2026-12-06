@@ -43,7 +43,7 @@ class StageRepository(
         4 to AreaMetadata("Dragon Gate Rapids", "龙门飞瀑", "Roaring waters test courageous adventurers.", 8),
         5 to AreaMetadata("Phoenix Summit", "凤凰天顶", "Scorching volcanic trials of celestial flames.", 12),
         6 to AreaMetadata("Jade Palace Ruins", "玉虚古殿", "Imperial ruins guarded by stone warriors.", 16),
-        7 to AreaMetadata("Abyssal Netherlands", "九幽渊薮", "Perilous dark realm of twisted phantoms.", 20),
+        7 to AreaMetadata("Abyssal Netherrealm", "九幽渊薮", "Perilous dark realm of twisted phantoms.", 20),
         8 to AreaMetadata("Celestial Sky Pagoda", "通天浮屠", "High altar touching the realm of deities.", 25),
         9 to AreaMetadata("Primal Chaos Void", "太虚归一", "The ultimate expanse where master scholars reign.", 30),
     )

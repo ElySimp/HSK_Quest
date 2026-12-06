@@ -22,8 +22,8 @@
     },
     {
       "target": "还",
-      "sentence": "时间不早了，我们现在 [ ___ ] 学校吧。",
-      "pinyin": "Shíjiān bù zǎo le, wǒmen xiànzài [ ___ ] xuéxiào ba.",
+      "sentence": "现在八点了，他 [ ___ ] 在看汉语书。",
+      "pinyin": "Xiànzài bā diǎn le, tā [ ___ ] zài kàn Hànyǔ shū.",
       "slot": "VERB_MOTION"
     },
     {

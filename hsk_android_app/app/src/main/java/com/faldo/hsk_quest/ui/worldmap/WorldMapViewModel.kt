@@ -43,6 +43,13 @@ class WorldMapViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     init {
+        viewModelScope.launch {
+            playerRepository.observeLocalPlayer().collect { localPlayer ->
+                if (localPlayer != null) {
+                    _playerLevel.value = localPlayer.stats.level
+                }
+            }
+        }
         loadPlayerLevel()
     }
 

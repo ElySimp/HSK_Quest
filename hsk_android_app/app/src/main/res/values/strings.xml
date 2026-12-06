@@ -4,15 +4,20 @@
     <string name="app_logo_hanzi">汉语</string>
 
     <!-- Navigation Drawer -->
+    <string name="nav_cat_adventure">ADVENTURE</string>
+    <string name="nav_cat_companions">COMPANIONS</string>
+    <string name="nav_cat_study">STUDY</string>
+    <string name="nav_cat_account">ACCOUNT</string>
     <string name="nav_home">Home Base</string>
     <string name="nav_world_map">World Map</string>
     <string name="nav_quest">Daily Quests</string>
     <string name="nav_character">Character &amp; Stats</string>
-    <string name="nav_pet">Companion Pet</string>
+    <string name="nav_pet">Pet Sanctuary</string>
     <string name="nav_shop">Merchant Shop</string>
     <string name="nav_gacha">Pet Gacha</string>
     <string name="nav_leaderboard">Leaderboard</string>
-    <string name="nav_practice">AI Practice (Lab)</string>
+    <string name="nav_practice">HSK Dictionary</string>
+    <string name="nav_notifications">Notifications</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_logout">Log out</string>
     <string name="nav_header_tagline">RPG × Adaptive Chinese</string>
@@ -75,7 +80,7 @@
     <string name="battle_return_map">World Map</string>
 
     <!-- AI Practice (Lab) -->
-    <string name="title_practice">AI Practice Lab</string>
+    <string name="title_practice">HSK Dictionary</string>
     <string name="practice_canvas_title">Hanzi Stroke Canvas</string>
     <string name="practice_canvas_desc">Draw Hanzi strokes below (minimum 2 strokes required):</string>
     <string name="practice_clear_canvas">Clear Canvas</string>
@@ -90,7 +95,8 @@
     <string name="title_gacha">Gacha</string>
     <string name="title_leaderboard">Leaderboard</string>
     <string name="title_pet">Companion Pet</string>
-    <string name="title_settings">Settings &amp; AI Engines</string>
+    <string name="title_notifications">Notifications</string>
+    <string name="title_settings">Settings</string>
     <string name="placeholder_coming">Coming in %1$s</string>
     <string name="back">Back</string>
 

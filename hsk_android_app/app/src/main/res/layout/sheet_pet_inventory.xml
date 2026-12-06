@@ -28,7 +28,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="🎒 Pet Inventory"
+            android:text="🐾 Companion Roster"
             android:textColor="@color/hq_gold"
             android:textSize="18sp" />
 
@@ -81,7 +81,7 @@
             android:overScrollMode="never"
             app:layout_constrainedHeight="true"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintHeight_max="340dp"
+            app:layout_constraintHeight_max="440dp"
             app:layout_constraintTop_toTopOf="parent"
             tools:listitem="@layout/item_pet_card" />
     </androidx.constraintlayout.widget.ConstraintLayout>

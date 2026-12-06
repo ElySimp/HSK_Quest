@@ -163,6 +163,14 @@ class HomeViewModel(
             val currentInBag = prevInventory.firstOrNull { it.itemId == item.itemId }
             if (currentInBag == null || currentInBag.quantity <= 0) return@launch
 
+            if (currentStats != null &&
+                (item.hpRestore > 0 || item.hpRestorePct > 0) &&
+                currentStats.hp >= currentStats.maxHp
+            ) {
+                _homeMessage.emit("❤️ Your HP is already full (${currentStats.hp}/${currentStats.maxHp})!")
+                return@launch
+            }
+
             val nextHp: Int
             val healedAmt: Int
             if (currentStats != null) {
