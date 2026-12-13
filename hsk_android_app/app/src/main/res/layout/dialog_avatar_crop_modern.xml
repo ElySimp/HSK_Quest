@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_modern_dialog"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        style="@style/HqText.Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Crop Profile Photo"
+        android:textColor="@color/modern_text_primary"
+        android:textSize="18sp" />
+
+    <TextView
+        style="@style/HqText.Subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:text="Pinch to zoom and drag to center your avatar"
+        android:textColor="@color/modern_text_secondary"
+        android:textSize="12sp" />
+
+    <com.faldo.hsk_quest.ui.character.CropImageView
+        android:id="@+id/crop_image_view"
+        android:layout_width="match_parent"
+        android:layout_height="290dp"
+        android:layout_marginTop="14dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_crop_cancel"
+            style="@style/HqButton.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="Cancel"
+            android:textAllCaps="false"
+            android:textColor="@color/modern_text_secondary"
+            app:cornerRadius="22dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_crop_save"
+            style="@style/HqButton.Primary"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:text="Use Photo"
+            android:textAllCaps="false"
+            app:cornerRadius="22dp" />
+    </LinearLayout>
+
+</LinearLayout>

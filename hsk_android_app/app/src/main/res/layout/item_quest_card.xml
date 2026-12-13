@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
-    android:background="@drawable/bg_card"
+    android:background="?attr/hqCardBg"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="14dp">
@@ -16,7 +16,7 @@
         android:id="@+id/tv_quest_icon"
         android:layout_width="46dp"
         android:layout_height="46dp"
-        android:background="@drawable/bg_stat_box"
+        android:background="?attr/hqStatPillBg"
         android:gravity="center"
         android:textSize="22sp"
         tools:text="⚔️" />
@@ -64,7 +64,7 @@
                 android:max="10"
                 android:progress="5"
                 app:indicatorColor="@color/hq_sky"
-                app:trackColor="@color/hq_bg_deep"
+                app:trackColor="?attr/hqProgressTrackColor"
                 app:trackCornerRadius="3dp"
                 app:trackThickness="6dp" />
 

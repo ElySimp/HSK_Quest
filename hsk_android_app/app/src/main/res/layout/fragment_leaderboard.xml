@@ -5,7 +5,7 @@
     android:id="@+id/leaderboard_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_screen"
+    android:background="?attr/hqScreenBg"
     android:orientation="vertical"
     android:paddingHorizontal="16dp"
     android:paddingTop="12dp"
@@ -15,7 +15,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_card_gold_border"
+        android:background="?attr/hqCardFeaturedBg"
         android:orientation="vertical"
         android:padding="14dp">
 
@@ -82,7 +82,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:paddingVertical="8dp">
@@ -110,7 +110,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:paddingVertical="8dp">
@@ -233,7 +233,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:background="@drawable/bg_card"
+        android:background="?attr/hqCardBg"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="24dp"
@@ -270,7 +270,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:background="@drawable/bg_card"
+        android:background="?attr/hqCardBg"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="24dp"

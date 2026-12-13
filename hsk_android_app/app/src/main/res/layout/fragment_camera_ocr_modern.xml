@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/modern_bg_obsidian"
+    android:orientation="vertical"
+    tools:context=".ui.ocr.CameraOcrFragment">
+
+    <!-- Camera Preview + Live Word Boxes + Interactive Lens Photo Overlay -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1.18">
+
+        <androidx.camera.view.PreviewView
+            android:id="@+id/preview_view_ocr"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:scaleType="fillCenter" />
+
+        <com.faldo.hsk_quest.ui.ocr.CameraOcrOverlayView
+            android:id="@+id/ocr_overlay_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.faldo.hsk_quest.ui.ocr.LensPhotoOverlayView
+            android:id="@+id/lens_photo_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/modern_bg_obsidian"
+            android:visibility="gone" />
+
+        <!-- Top Floating Obsidian Glass Live HUD -->
+        <LinearLayout
+            android:id="@+id/layout_live_hud"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:background="#B807080C"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp">
+
+            <TextView
+                android:id="@+id/btn_ocr_back"
+                style="@style/HqText.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_modern_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="Back"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="12.5sp" />
+
+            <TextView
+                style="@style/HqText.Title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Hanzi Lens"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/btn_ocr_polarity"
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_modern_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/google_sans_bold"
+                android:gravity="center"
+                android:paddingHorizontal="11dp"
+                android:text="Dark Ink"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/btn_ocr_torch"
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_modern_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/google_sans_bold"
+                android:gravity="center"
+                android:paddingHorizontal="11dp"
+                android:text="Torch"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Top Floating Lens Snapshot HUD Controls -->
+        <LinearLayout
+            android:id="@+id/layout_lens_hud"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:background="#CC07080C"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <TextView
+                android:id="@+id/btn_lens_retake"
+                style="@style/HqText.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_modern_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="Retake"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="12.5sp" />
+
+            <TextView
+                style="@style/HqText.Title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Lens Snapshot"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/btn_lens_toggle_pinyin"
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_modern_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/google_sans_bold"
+                android:gravity="center"
+                android:paddingHorizontal="11dp"
+                android:text="Aa ON"
+                android:textColor="@color/modern_jade"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/btn_lens_copy_all"
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_modern_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/google_sans_bold"
+                android:gravity="center"
+                android:paddingHorizontal="11dp"
+                android:text="Copy"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Tactile Floating Snap Shutter Orb -->
+        <TextView
+            android:id="@+id/btn_ocr_snap_lens"
+            android:layout_width="58dp"
+            android:layout_height="58dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_modern_circle_btn"
+            android:clickable="true"
+            android:contentDescription="Snap photo for interactive Lens scan"
+            android:elevation="8dp"
+            android:focusable="true"
+            android:fontFamily="@font/google_sans_bold"
+            android:gravity="center"
+            android:text="SCAN"
+            android:textColor="@color/modern_accent_ivory"
+            android:textSize="11sp" />
+
+        <!-- Processed ROI Thumbnail Preview -->
+        <LinearLayout
+            android:id="@+id/card_ocr_ai_preview"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="12dp"
+            android:background="@drawable/bg_modern_card"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="6dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:id="@+id/iv_ocr_model_preview"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:background="@android:color/white"
+                android:contentDescription="Preprocessed Hanzi input"
+                android:scaleType="fitCenter" />
+
+            <TextView
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="AI ROI"
+                android:textColor="@color/modern_text_muted"
+                android:textSize="9.5sp" />
+        </LinearLayout>
+
+        <!-- Camera Permission Fallback Card -->
+        <LinearLayout
+            android:id="@+id/layout_ocr_permission_denied"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_modern_screen"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="28dp"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <TextView
+                style="@style/HqText.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Camera Access Needed"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="19sp" />
+
+            <TextView
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="Grant Camera permission to scan printed or handwritten Hanzi in real time."
+                android:textColor="@color/modern_text_secondary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_grant_camera_permission"
+                style="@style/HqButton.Primary"
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:layout_marginTop="16dp"
+                android:paddingHorizontal="24dp"
+                android:text="Enable Camera"
+                android:textAllCaps="false"
+                app:cornerRadius="23dp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Scanner Controls Pill Bar -->
+    <LinearLayout
+        android:id="@+id/layout_ocr_controls_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/modern_surface_glass"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp">
+
+        <TextView
+            android:id="@+id/btn_mode_auto"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_modern_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/google_sans_bold"
+            android:gravity="center"
+            android:paddingHorizontal="13dp"
+            android:text="Auto"
+            android:textColor="@color/modern_accent_ivory"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/btn_mode_single"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_modern_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/google_sans_bold"
+            android:gravity="center"
+            android:paddingHorizontal="13dp"
+            android:text="1 Hanzi"
+            android:textColor="@color/modern_text_secondary"
+            android:textSize="12sp" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/btn_roi_size"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_modern_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/google_sans_bold"
+            android:gravity="center"
+            android:paddingHorizontal="11dp"
+            android:text="Box: M"
+            android:textColor="@color/modern_text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/btn_ocr_freeze"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_modern_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/google_sans_bold"
+            android:gravity="center"
+            android:paddingHorizontal="13dp"
+            android:text="Freeze"
+            android:textColor="@color/modern_jade"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Frosted Live Dictionary Drawer -->
+    <ScrollView
+        android:id="@+id/scroll_ocr_result"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.82"
+        android:background="@drawable/bg_modern_sheet"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tv_ocr_lock_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_modern_pill"
+                android:fontFamily="@font/google_sans_bold"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="Paused while reading · Tap Live to resume"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="10.5sp"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_ocr_hanzi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/google_sans_bold"
+                    android:maxLines="2"
+                    android:maxWidth="148dp"
+                    android:text="—"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="30sp"
+                    app:autoSizeMaxTextSize="30sp"
+                    app:autoSizeMinTextSize="16sp"
+                    app:autoSizeStepGranularity="2sp"
+                    app:autoSizeTextType="uniform" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_ocr_pinyin"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/google_sans_bold"
+                        android:text="Point camera at Chinese text"
+                        android:textColor="@color/modern_jade"
+                        android:textSize="17sp" />
+
+                    <TextView
+                        android:id="@+id/tv_ocr_meta"
+                        style="@style/HqText.Subtitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Google ML Kit Chinese OCR (HSK 1-9)"
+                        android:textColor="@color/modern_text_muted"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btn_ocr_speak"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_modern_circle_btn"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/google_sans_bold"
+                    android:gravity="center"
+                    android:text="Aa"
+                    android:textColor="@color/modern_sky"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_ocr_english"
+                style="@style/HqText.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Real-time Pinyin and definition will appear here automatically."
+                android:textColor="@color/modern_text_primary"
+                android:textSize="14sp" />
+
+            <TextView
+                style="@style/HqText.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Word &amp; character breakdown (tap to inspect):"
+                android:textColor="@color/modern_text_muted"
+                android:textSize="11sp" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/ll_ocr_alternatives"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_ocr_open_dict"
+                    style="@style/HqButton.Primary.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:enabled="false"
+                    android:text="Search Dictionary"
+                    android:textAllCaps="false"
+                    android:textSize="13sp"
+                    app:cornerRadius="22dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_ocr_search_line"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:paddingHorizontal="14dp"
+                    android:text="Full Line"
+                    android:textAllCaps="false"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="12.5sp"
+                    android:visibility="gone"
+                    app:cornerRadius="22dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

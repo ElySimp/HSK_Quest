@@ -3,8 +3,9 @@ Player router — /api/player endpoints for stats, profile and daily rewards.
 """
 from datetime import date, timedelta
 import secrets
+import time
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,6 +18,7 @@ from app.models.daily import DailyClaim
 from app.schemas.player import (
     PlayerStatsResponse,
     AllocateStatRequest,
+    AllocateStatsBatchRequest,
     UpdateProfileRequest,
     PlayerProfileResponse,
     DevModeVerifyRequest,
@@ -34,6 +36,51 @@ router = APIRouter(prefix="/api/player", tags=["Player"])
 DAILY_BASE_COINS = 50
 DAILY_STREAK_BONUS = 10
 DAILY_MAX_STREAK_BONUS_DAYS = 7
+MAX_AVATAR_BYTES = 262_144  # 256 KB
+
+
+def _detect_image_mime(data: bytes) -> str | None:
+    """Sniff canonical image MIME type from magic bytes."""
+    if len(data) >= 3 and data[:3] == b"\xff\xd8\xff":
+        return "image/jpeg"
+    if len(data) >= 8 and data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "image/png"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def _build_stats_response(stats: PlayerStats) -> PlayerStatsResponse:
+    """Build serialized PlayerStatsResponse from a PlayerStats ORM row."""
+    return PlayerStatsResponse(
+        level=stats.level,
+        xp=stats.xp,
+        xp_to_next_level=xp_to_next_level(stats.level),
+        unspent_stat_points=stats.unspent_stat_points,
+        stat_str=stats.stat_str,
+        stat_dex=stats.stat_dex,
+        stat_def=stats.stat_def,
+        stat_vit=stats.stat_vit,
+        hp=stats.hp,
+        max_hp=stats.max_hp,
+        survival_hp=stats.hp,
+        coins=stats.coins,
+        diamonds=stats.diamonds,
+        league=stats.league,
+        highest_area_cleared=stats.highest_area_cleared,
+    )
+
+
+def _build_profile_response(user: User, stats: PlayerStats) -> PlayerProfileResponse:
+    """Assemble PlayerProfileResponse from ORM User + PlayerStats rows."""
+    return PlayerProfileResponse(
+        user_id=user.id,
+        username=user.username,
+        hsk_target=user.hsk_target,
+        is_test_account=bool(user.is_test_account),
+        avatar_url=user.avatar_url,
+        stats=_build_stats_response(stats),
+    )
 
 
 @router.get("/me", response_model=PlayerProfileResponse)
@@ -63,29 +110,7 @@ async def get_profile(
         stats.survival_hp = stats.hp
         await db.flush()
 
-    return PlayerProfileResponse(
-        user_id=user.id,
-        username=user.username,
-        hsk_target=user.hsk_target,
-        is_test_account=bool(user.is_test_account),
-        stats=PlayerStatsResponse(
-            level=stats.level,
-            xp=stats.xp,
-            xp_to_next_level=xp_to_next_level(stats.level),
-            unspent_stat_points=stats.unspent_stat_points,
-            stat_str=stats.stat_str,
-            stat_dex=stats.stat_dex,
-            stat_def=stats.stat_def,
-            stat_vit=stats.stat_vit,
-            hp=stats.hp,
-            max_hp=stats.max_hp,
-            survival_hp=stats.hp,
-            coins=stats.coins,
-            diamonds=stats.diamonds,
-            league=stats.league,
-            highest_area_cleared=stats.highest_area_cleared,
-        ),
-    )
+    return _build_profile_response(user, stats)
 
 
 @router.put("/profile", response_model=PlayerProfileResponse)
@@ -139,28 +164,90 @@ async def update_profile(
     await db.commit()
     await db.refresh(current_user)
 
-    return PlayerProfileResponse(
-        user_id=current_user.id,
-        username=current_user.username,
-        hsk_target=current_user.hsk_target,
-        is_test_account=bool(current_user.is_test_account),
-        stats=PlayerStatsResponse(
-            level=stats.level,
-            xp=stats.xp,
-            xp_to_next_level=xp_to_next_level(stats.level),
-            unspent_stat_points=stats.unspent_stat_points,
-            stat_str=stats.stat_str,
-            stat_dex=stats.stat_dex,
-            stat_def=stats.stat_def,
-            stat_vit=stats.stat_vit,
-            hp=stats.hp,
-            max_hp=stats.max_hp,
-            survival_hp=stats.hp,
-            coins=stats.coins,
-            diamonds=stats.diamonds,
-            league=stats.league,
-            highest_area_cleared=stats.highest_area_cleared,
-        ),
+    return _build_profile_response(current_user, stats)
+
+
+@router.post("/avatar", response_model=PlayerProfileResponse)
+async def upload_avatar(
+    file: UploadFile = File(...),
+    user_id: int = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Upload and store a compressed profile picture (JPEG, PNG, or WebP up to 256 KB)."""
+    data = await file.read(MAX_AVATAR_BYTES + 1)
+    if not data:
+        raise HTTPException(status_code=400, detail="Uploaded avatar image is empty.")
+    if len(data) > MAX_AVATAR_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail="Avatar image exceeds 256 KB limit. Please pick a smaller image.",
+        )
+
+    detected_mime = _detect_image_mime(data)
+    if detected_mime is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported image format. Please use JPEG, PNG, or WebP.",
+        )
+
+    result = await db.execute(
+        select(User, PlayerStats)
+        .outerjoin(PlayerStats, PlayerStats.user_id == User.id)
+        .where(User.id == user_id)
+    )
+    row = result.first()
+    if not row or not row[1]:
+        raise HTTPException(status_code=404, detail="Player profile not found")
+    current_user, stats = row
+
+    current_user.avatar_data = data
+    current_user.avatar_mime = detected_mime
+    current_user.avatar_url = f"/api/player/avatar/{current_user.id}?v={int(time.time())}"
+    await db.commit()
+    await db.refresh(current_user)
+    return _build_profile_response(current_user, stats)
+
+
+@router.delete("/avatar", response_model=PlayerProfileResponse)
+async def delete_avatar(
+    user_id: int = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Remove the player's custom profile picture."""
+    result = await db.execute(
+        select(User, PlayerStats)
+        .outerjoin(PlayerStats, PlayerStats.user_id == User.id)
+        .where(User.id == user_id)
+    )
+    row = result.first()
+    if not row or not row[1]:
+        raise HTTPException(status_code=404, detail="Player profile not found")
+    current_user, stats = row
+
+    current_user.avatar_data = None
+    current_user.avatar_mime = None
+    current_user.avatar_url = None
+    await db.commit()
+    await db.refresh(current_user)
+    return _build_profile_response(current_user, stats)
+
+
+@router.get("/avatar/{target_user_id}")
+async def get_player_avatar(
+    target_user_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Serve stored avatar bytes for any user (consumed by Glide with cache-busting query)."""
+    result = await db.execute(
+        select(User.avatar_data, User.avatar_mime).where(User.id == target_user_id)
+    )
+    row = result.first()
+    if not row or not row[0]:
+        raise HTTPException(status_code=404, detail="Avatar not found")
+    return Response(
+        content=bytes(row[0]),
+        media_type=row[1] or "image/jpeg",
+        headers={"Cache-Control": "public, max-age=86400"},
     )
 
 
@@ -195,6 +282,25 @@ async def verify_dev_mode(
     )
 
 
+async def _load_and_sync_stats(db: AsyncSession, user_id: int) -> PlayerStats:
+    """Fetch PlayerStats row and ensure level-based Max HP bonus is applied."""
+    result = await db.execute(
+        select(PlayerStats).where(PlayerStats.user_id == user_id)
+    )
+    stats = result.scalar_one_or_none()
+    if not stats:
+        raise HTTPException(status_code=404, detail="Player stats not found")
+
+    expected_max_hp = calculate_max_hp(stats.stat_vit, stats.level)
+    if stats.max_hp < expected_max_hp:
+        hp_delta = expected_max_hp - stats.max_hp
+        stats.max_hp = expected_max_hp
+        stats.hp = min(stats.max_hp, stats.hp + hp_delta)
+        stats.survival_hp = stats.hp
+        await db.flush()
+    return stats
+
+
 @router.post("/allocate-stat", response_model=PlayerStatsResponse)
 async def allocate_stat(
     request: AllocateStatRequest,
@@ -210,58 +316,56 @@ async def allocate_stat(
     - DEF: -0.5 Raw Damage received per point
     - VIT: +5 Max HP per point (base 100) + restores 5 HP
     """
-    result = await db.execute(
-        select(PlayerStats).where(PlayerStats.user_id == user_id)
-    )
-    stats = result.scalar_one_or_none()
-    if not stats:
-        raise HTTPException(status_code=404, detail="Player stats not found")
-
-    # Sync level-based Max HP bonus (+5 per level) for existing accounts
-    expected_max_hp = calculate_max_hp(stats.stat_vit, stats.level)
-    if stats.max_hp < expected_max_hp:
-        hp_delta = expected_max_hp - stats.max_hp
-        stats.max_hp = expected_max_hp
-        stats.hp = min(stats.max_hp, stats.hp + hp_delta)
-        stats.survival_hp = stats.hp
-        await db.flush()
-
+    stats = await _load_and_sync_stats(db, user_id)
     if stats.unspent_stat_points <= 0:
         raise HTTPException(
             status_code=400, detail="No unspent stat points available"
         )
 
-    # Allocate the point
     stat_field = f"stat_{request.stat_name}"
-    current_value = getattr(stats, stat_field)
-    setattr(stats, stat_field, current_value + 1)
+    setattr(stats, stat_field, getattr(stats, stat_field) + 1)
     stats.unspent_stat_points -= 1
 
-    # Recalculate max HP if VIT changed and heal proportionally
     if request.stat_name == "vit":
         stats.max_hp = calculate_max_hp(stats.stat_vit, stats.level)
         stats.hp = min(stats.max_hp, stats.hp + 5)
 
     stats.survival_hp = stats.hp
     await db.flush()
+    return _build_stats_response(stats)
 
-    return PlayerStatsResponse(
-        level=stats.level,
-        xp=stats.xp,
-        xp_to_next_level=xp_to_next_level(stats.level),
-        unspent_stat_points=stats.unspent_stat_points,
-        stat_str=stats.stat_str,
-        stat_dex=stats.stat_dex,
-        stat_def=stats.stat_def,
-        stat_vit=stats.stat_vit,
-        hp=stats.hp,
-        max_hp=stats.max_hp,
-        survival_hp=stats.hp,
-        coins=stats.coins,
-        diamonds=stats.diamonds,
-        league=stats.league,
-        highest_area_cleared=stats.highest_area_cleared,
-    )
+
+@router.post("/allocate-stats-batch", response_model=PlayerStatsResponse)
+async def allocate_stats_batch(
+    request: AllocateStatsBatchRequest,
+    user_id: int = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Allocate multiple unspent stat points across STR, DEX, DEF, and VIT atomically."""
+    stats = await _load_and_sync_stats(db, user_id)
+    total = request.stat_str + request.stat_dex + request.stat_def + request.stat_vit
+    if total <= 0:
+        raise HTTPException(
+            status_code=400, detail="At least 1 stat point must be allocated"
+        )
+    if total > stats.unspent_stat_points:
+        raise HTTPException(
+            status_code=400, detail="Not enough unspent stat points available"
+        )
+
+    stats.stat_str += request.stat_str
+    stats.stat_dex += request.stat_dex
+    stats.stat_def += request.stat_def
+    stats.stat_vit += request.stat_vit
+    stats.unspent_stat_points -= total
+
+    if request.stat_vit > 0:
+        stats.max_hp = calculate_max_hp(stats.stat_vit, stats.level)
+        stats.hp = min(stats.max_hp, stats.hp + (5 * request.stat_vit))
+
+    stats.survival_hp = stats.hp
+    await db.flush()
+    return _build_stats_response(stats)
 
 
 # ---------------------------------------------------------------------------

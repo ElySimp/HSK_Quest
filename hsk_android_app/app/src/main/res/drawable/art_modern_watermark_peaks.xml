@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="140dp"
+    android:viewportWidth="320"
+    android:viewportHeight="140">
+    <!-- Atmospheric layered Chinese landscape peaks silhouette -->
+    <path
+        android:fillAlpha="0.06"
+        android:fillColor="#FFFFFF"
+        android:pathData="M0,140 L0,106 L58,74 L112,98 L178,44 L244,92 L292,66 L320,84 L320,140 Z" />
+    <path
+        android:fillAlpha="0.04"
+        android:fillColor="#F4E8D4"
+        android:pathData="M0,140 L0,120 L76,94 L142,116 L220,76 L278,108 L320,96 L320,140 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M248,26 A16,16 0 1,1 247.99,26 Z"
+        android:strokeAlpha="0.12"
+        android:strokeColor="#F4E8D4"
+        android:strokeWidth="1.2" />
+</vector>

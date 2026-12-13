@@ -4,7 +4,7 @@
     android:id="@+id/multi_reveal_dialog_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_card_gold_border"
+    android:background="?attr/hqCardFeaturedBg"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -41,7 +41,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:background="@drawable/bg_stat_box"
+            android:background="?attr/hqStatPillBg"
             android:paddingHorizontal="12dp"
             android:paddingVertical="4dp"
             android:textColor="@color/hq_gold"
@@ -67,7 +67,7 @@
         android:layout_width="match_parent"
         android:layout_height="280dp"
         android:layout_marginTop="10dp"
-        android:background="@drawable/bg_stat_box"
+        android:background="?attr/hqCardBg"
         android:fadeScrollbars="false"
         android:padding="6dp">
 

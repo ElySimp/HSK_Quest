@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
-    android:background="@drawable/bg_card_common_border"
+    android:background="?attr/hqRarityCommonBg"
     android:gravity="top"
     android:orientation="horizontal"
     android:padding="14dp">
@@ -15,7 +15,7 @@
     <FrameLayout
         android:layout_width="64dp"
         android:layout_height="64dp"
-        android:background="@drawable/bg_stat_box">
+        android:background="?attr/hqStatPillBg">
 
         <View
             android:layout_width="58dp"
@@ -65,7 +65,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:maxLines="1"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="3dp"

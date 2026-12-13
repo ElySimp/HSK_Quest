@@ -5,7 +5,7 @@
     android:id="@+id/settings_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_screen"
+    android:background="?attr/hqScreenBg"
     android:clipToPadding="false"
     android:fillViewport="true"
     android:overScrollMode="never"
@@ -23,7 +23,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card_gold_border"
+            android:background="?attr/hqCardFeaturedBg"
             android:orientation="vertical"
             android:padding="16dp">
 
@@ -39,8 +39,211 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Audio levels, Mandarin voice pacing, and battle comfort options."
+                android:text="Visual theme, tone colors, audio levels, and battle comfort."
                 android:textSize="12.5sp" />
+        </LinearLayout>
+
+        <!-- APPEARANCE Section Header -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.08"
+            android:text="APPEARANCE"
+            android:textColor="?attr/hqAccentColor"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/hqCardBg"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🎨 Interface Theme"
+                android:textColor="@color/hq_text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Switch cleanly between Classic RPG and Ambient Obsidian Glass."
+                android:textColor="@color/hq_text_secondary"
+                android:textSize="11.5sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <!-- Legacy RPG Theme Card -->
+                <LinearLayout
+                    android:id="@+id/card_theme_legacy"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="?attr/hqCardFeaturedBg"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="🏛️ Legacy"
+                            android:textColor="@color/hq_text_primary"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_theme_legacy_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="?attr/hqStatPillBg"
+                            android:paddingHorizontal="7dp"
+                            android:paddingVertical="2dp"
+                            android:text="ACTIVE"
+                            android:textColor="?attr/hqAccentColor"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Imperial Gold · Classic RPG"
+                        android:textColor="@color/hq_text_secondary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <!-- Modern Mochy Glass Theme Card -->
+                <LinearLayout
+                    android:id="@+id/card_theme_modern"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="?attr/hqCardBg"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="✨ Modern"
+                            android:textColor="@color/hq_text_primary"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_theme_modern_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="?attr/hqStatPillBg"
+                            android:paddingHorizontal="7dp"
+                            android:paddingVertical="2dp"
+                            android:text="SELECT"
+                            android:textColor="@color/hq_text_muted"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Obsidian Glass · Ambient"
+                        android:textColor="@color/hq_text_secondary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="12dp"
+                android:background="?attr/hqHairlineColor" />
+
+            <!-- Tone-Colored Hanzi & Pinyin Toggle -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🌈 Tone-Colored Hanzi &amp; Pinyin"
+                        android:textColor="@color/hq_text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Color tones 1-5 in Dictionary, Camera Lens &amp; hints"
+                        android:textColor="@color/hq_text_secondary"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switch_tone_colors"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_tone_color_preview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="?attr/hqStatPillBg"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp"
+                android:text="中国好世界 · zhōng guó hǎo shì jiè"
+                android:textColor="@color/hq_text_primary"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- AUDIO Section Header -->
@@ -51,14 +254,14 @@
             android:layout_marginBottom="8dp"
             android:letterSpacing="0.08"
             android:text="AUDIO"
-            android:textColor="@color/hq_gold"
+            android:textColor="?attr/hqAccentColor"
             android:textSize="11sp"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card"
+            android:background="?attr/hqCardBg"
             android:orientation="vertical"
             android:padding="14dp">
 
@@ -318,14 +521,14 @@
             android:layout_marginBottom="8dp"
             android:letterSpacing="0.08"
             android:text="BATTLE &amp; COMFORT"
-            android:textColor="@color/hq_gold"
+            android:textColor="?attr/hqAccentColor"
             android:textSize="11sp"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card"
+            android:background="?attr/hqCardBg"
             android:orientation="vertical"
             android:paddingHorizontal="14dp"
             android:paddingVertical="6dp">

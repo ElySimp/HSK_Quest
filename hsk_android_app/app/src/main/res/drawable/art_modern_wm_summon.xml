@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="132dp"
+    android:height="132dp"
+    android:viewportWidth="132"
+    android:viewportHeight="132">
+    <!-- Concentric summoning altar rings & star flare for Summon tile -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M96,92 m-36,0 a36,36 0 1,0 72,0 a36,36 0 1,0 -72,0"
+        android:strokeAlpha="0.18"
+        android:strokeColor="#C084FC"
+        android:strokeWidth="1.4" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M96,92 m-22,0 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0"
+        android:strokeAlpha="0.24"
+        android:strokeColor="#E9D5FF"
+        android:strokeWidth="1.2" />
+    <path
+        android:fillColor="#C084FC"
+        android:fillAlpha="0.22"
+        android:pathData="M96,74 L100,88 L114,92 L100,96 L96,110 L92,96 L78,92 L92,88 Z" />
+    <path
+        android:fillColor="#E9D5FF"
+        android:fillAlpha="0.18"
+        android:pathData="M64,52 L66,57 L71,59 L66,61 L64,66 L62,61 L57,59 L62,57 Z" />
+</vector>

@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.faldo.hsk_quest.data.local.BossListeningStory
+import com.faldo.hsk_quest.data.local.BossSpeakingPrompt
 import com.faldo.hsk_quest.data.local.DictionaryEntry
 import com.faldo.hsk_quest.data.local.EngineSettingsManager
 import com.faldo.hsk_quest.data.local.HskJsonLoader
@@ -19,6 +21,7 @@ import com.faldo.hsk_quest.data.model.HskTerm
 import com.faldo.hsk_quest.data.model.MonsterType
 import com.faldo.hsk_quest.data.model.PetItem
 import com.faldo.hsk_quest.data.model.QuestionAttemptDto
+import com.faldo.hsk_quest.data.model.SentenceEvalRequest
 import com.faldo.hsk_quest.data.model.VocabDeltaDto
 import com.faldo.hsk_quest.data.repository.BattleRepository
 import com.faldo.hsk_quest.data.repository.BattleSyncManager
@@ -108,6 +111,8 @@ class BattleViewModel(
     private var monsterIndex: Int = 1
     private var terms: List<HskTerm> = emptyList()
     private var levelClozeMap: Map<String, List<com.faldo.hsk_quest.data.local.ClozeJsonEntry>> = emptyMap()
+    private var bossSpeakingPrompts: List<BossSpeakingPrompt> = emptyList()
+    private var bossListeningStories: List<BossListeningStory> = emptyList()
     private var allDictionaryEntries: List<DictionaryEntry> = emptyList()
     private var activeUsername: String = "guest"
 
@@ -115,6 +120,9 @@ class BattleViewModel(
     private var masteryByHanzi: MutableMap<String, VocabMasteryEntity> = mutableMapOf()
     private val battleVocabDeltas: MutableMap<String, VocabDeltaDto> = mutableMapOf()
     private val battleQuestionLogs: MutableList<QuestionAttemptDto> = mutableListOf()
+    private val usedBossSpeakingIds: MutableSet<String> = mutableSetOf()
+    private val usedBossListeningIds: MutableSet<String> = mutableSetOf()
+    private val usedBossTranscripts: MutableSet<String> = mutableSetOf()
     private var allowSpeaking: Boolean = true
 
     private var statStr: Int = 0
@@ -205,6 +213,9 @@ class BattleViewModel(
         this.monsterIndex = monsterIndex
         battleVocabDeltas.clear()
         battleQuestionLogs.clear()
+        usedBossSpeakingIds.clear()
+        usedBossListeningIds.clear()
+        usedBossTranscripts.clear()
         _activePet.value = petRepository.cachedActivePet
         _activeQuestionEngine.value = resolveEffectiveQuestionEngine()
 
@@ -224,6 +235,13 @@ class BattleViewModel(
             // Load vocabulary and level-strict cloze sentences for the selected stage first
             terms = runCatching { hskJsonLoader.loadLevel(areaId) }.getOrDefault(emptyList())
             levelClozeMap = runCatching { hskJsonLoader.loadClozeMap(areaId) }.getOrDefault(emptyMap())
+            if (monsterType == MonsterType.BOSS) {
+                bossSpeakingPrompts = runCatching { hskJsonLoader.loadBossSpeakingPrompts(areaId) }.getOrDefault(emptyList())
+                bossListeningStories = runCatching { hskJsonLoader.loadBossListeningStories(areaId) }.getOrDefault(emptyList())
+            } else {
+                bossSpeakingPrompts = emptyList()
+                bossListeningStories = emptyList()
+            }
             launch {
                 allDictionaryEntries = runCatching {
                     hskJsonLoader.loadDictionaryEntries(null)
@@ -579,7 +597,121 @@ class BattleViewModel(
             resolvedToneEvaluator = it
         } ?: return false
         val q = _currentQuestion.value ?: return false
-        return q.type.isSpeaking && evaluator.isTermSupported(q.targetTerm.pinyin)
+        return q.type == com.faldo.hsk_quest.engine.QuestionType.SPEAKING_CHALLENGE &&
+            evaluator.isTermSupported(q.targetTerm.pinyin)
+    }
+
+    fun submitBossSentenceSpeech(
+        candidates: List<String>,
+        onEvaluated: (SpeechEvalResult) -> Unit = {},
+    ) {
+        val currentQ = _currentQuestion.value ?: return
+        val current = _battleState.value ?: return
+        if (current.isFinished) return
+        val prompt = currentQ.bossSpeakingPrompt ?: run {
+            val fallback = submitSpeechResult(candidates) ?: return
+            onEvaluated(fallback)
+            return
+        }
+
+        val cleaned = candidates.map { it.trim() }.filter { it.isNotEmpty() }
+        val sampleLine = "Sample: ${prompt.sampleSentence} (${prompt.samplePinyin})"
+        if (cleaned.isEmpty()) {
+            val emptyRes = SpeechEvalResult(
+                grade = SpeechGrade.NO_MATCH,
+                matchedText = "",
+                feedback = "❌ No Mandarin speech captured. Try saying a sentence with '${prompt.requiredWord}'.\n$sampleLine",
+            )
+            onEvaluated(emptyRes)
+            submitAnswer(-1, customFeedback = emptyRes.feedback)
+            return
+        }
+
+        val bestCandidate = cleaned.firstOrNull { it.contains(prompt.requiredWord) } ?: cleaned.first()
+        val normKey = QuestionGenerator.normalizeSentenceKey(bestCandidate)
+        if (normKey.isNotEmpty() && normKey in usedBossTranscripts) {
+            val dupRes = SpeechEvalResult(
+                grade = SpeechGrade.NO_MATCH,
+                matchedText = bestCandidate,
+                feedback = "❌ Sentence already used in this battle. Say a new one!\n$sampleLine",
+            )
+            onEvaluated(dupRes)
+            submitAnswer(-1, customFeedback = dupRes.feedback)
+            return
+        }
+
+        pauseTimerForSpeech()
+        viewModelScope.launch {
+            val serverVerdict = battleRepository.evaluateBossSentence(
+                SentenceEvalRequest(
+                    transcript = bestCandidate,
+                    hskLevel = areaId,
+                    topicTitle = prompt.topicTitle,
+                    promptInstruction = prompt.promptInstruction,
+                    requiredWord = prompt.requiredWord,
+                    topicKeywords = prompt.topicKeywords,
+                    sampleSentence = prompt.sampleSentence,
+                    minChars = prompt.minChars,
+                ),
+            )
+
+            val latestState = _battleState.value
+            if (latestState == null || latestState.isFinished || _currentQuestion.value !== currentQ) {
+                return@launch
+            }
+
+            val eval: SpeechEvalResult = if (serverVerdict != null) {
+                val grade = when (serverVerdict.grade) {
+                    "exact_match" -> SpeechGrade.EXACT_MATCH
+                    "lenient_match" -> SpeechGrade.TONE_LENIENT_MATCH
+                    else -> SpeechGrade.NO_MATCH
+                }
+                val icon = when (grade) {
+                    SpeechGrade.EXACT_MATCH -> "🎯"
+                    SpeechGrade.TONE_LENIENT_MATCH -> "🎤"
+                    SpeechGrade.NO_MATCH -> "❌"
+                }
+                val correctionLine = serverVerdict.correctedSentence
+                    ?.takeIf { it.isNotBlank() && it != bestCandidate }
+                    ?.let { "\nSuggested: $it" }
+                    .orEmpty()
+                SpeechEvalResult(
+                    grade = grade,
+                    matchedText = bestCandidate,
+                    feedback = "$icon Heard: '$bestCandidate' — ${serverVerdict.feedback}$correctionLine\n$sampleLine",
+                )
+            } else {
+                QuestionGenerator.evaluateBossSentenceOffline(
+                    candidates = cleaned,
+                    prompt = prompt,
+                    previouslySpokenNormalized = usedBossTranscripts,
+                )
+            }
+
+            if (eval.grade != SpeechGrade.NO_MATCH && normKey.isNotEmpty()) {
+                usedBossTranscripts += normKey
+            }
+
+            onEvaluated(eval)
+            when (eval.grade) {
+                SpeechGrade.EXACT_MATCH -> submitAnswer(
+                    selectedIndex = currentQ.correctIndex,
+                    customFeedback = eval.feedback,
+                    forceCritical = false,
+                    damageMultiplierOverride = 1.2,
+                )
+                SpeechGrade.TONE_LENIENT_MATCH -> submitAnswer(
+                    selectedIndex = currentQ.correctIndex,
+                    customFeedback = eval.feedback,
+                    forceCritical = false,
+                    damageMultiplierOverride = 0.7,
+                )
+                SpeechGrade.NO_MATCH -> submitAnswer(
+                    selectedIndex = -1,
+                    customFeedback = eval.feedback,
+                )
+            }
+        }
     }
 
     fun submitToneAudio(
@@ -1001,10 +1133,25 @@ class BattleViewModel(
             engineMode = _activeQuestionEngine.value.effectiveMode,
             catScheduler = resolvedCatScheduler,
             masteryByHanzi = masteryByHanzi,
+            bossSpeakingPrompts = bossSpeakingPrompts,
+            bossListeningStories = bossListeningStories,
+            usedBossSpeakingIds = usedBossSpeakingIds,
+            usedBossListeningIds = usedBossListeningIds,
+            allDictionaryTerms = allDictionaryEntries.map { it.term },
         ) ?: return
+        q.bossSpeakingPrompt?.let {
+            if (usedBossSpeakingIds.size >= bossSpeakingPrompts.size) usedBossSpeakingIds.clear()
+            usedBossSpeakingIds += it.id
+        }
+        q.bossListeningStory?.let {
+            if (usedBossListeningIds.size >= bossListeningStories.size) usedBossListeningIds.clear()
+            usedBossListeningIds += it.id
+        }
         _currentQuestion.value = q
 
         val baseLimitMs = when {
+            q.type.isBossSpeaking -> BattleEngine.BOSS_SPEAKING_LIMIT_MS
+            q.type.isBossListening -> BattleEngine.BOSS_LISTENING_LIMIT_MS
             q.type.isWriting -> BattleEngine.ELITE_WRITING_LIMIT_MS
             q.type.isCloze -> BattleEngine.ELITE_READING_LIMIT_MS
             q.type.isListening || q.type.isSpeaking -> BattleEngine.LISTENING_SPEAKING_LIMIT_MS

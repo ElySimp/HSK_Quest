@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="146dp"
+    android:viewportWidth="180"
+    android:viewportHeight="146">
+    <!-- Subtle geometric orbital rings & diagonal ink brush arcs -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M142,-14 A54,54 0 1,1 88,40"
+        android:strokeAlpha="0.16"
+        android:strokeColor="#60A5FA"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.5" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M156,12 A74,74 0 1,1 74,98"
+        android:strokeAlpha="0.09"
+        android:strokeColor="#93C5FD"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.2" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M116,18 L154,18 M126,34 L148,34 M135,10 L135,54 C135,64 128,70 118,72"
+        android:strokeAlpha="0.12"
+        android:strokeColor="#DBEAFE"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.0" />
+</vector>

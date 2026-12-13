@@ -69,7 +69,7 @@ class HomeViewModel(
     init {
         viewModelScope.launch {
             playerRepository.observeLocalPlayer().collect { localPlayer ->
-                if (localPlayer != null) {
+                if (localPlayer != null && pendingUseOps == 0 && !_isClaimingDaily.value) {
                     val wasCached = (_state.value as? UiState.Loaded)?.isCached ?: false
                     _state.value = UiState.Loaded(localPlayer, isCached = wasCached)
                 }

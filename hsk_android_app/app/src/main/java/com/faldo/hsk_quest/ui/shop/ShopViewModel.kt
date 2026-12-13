@@ -28,6 +28,13 @@ enum class ShopScreenMode {
     HUB, STORE_CATALOG, CHECKOUT
 }
 
+data class ShopScreenState(
+    val mode: ShopScreenMode = ShopScreenMode.HUB,
+    val filter: ShopFilter = ShopFilter.ALL,
+    val items: List<ShopUiItem> = emptyList(),
+    val catalogError: String? = null,
+)
+
 /**
  * ViewModel managing the Merchant Hub, specialty store catalogs, shopping cart,
  * checkout flow, inventory bag, and item consumption.
@@ -78,6 +85,9 @@ class ShopViewModel(
     private val _catalogError = MutableStateFlow<String?>(null)
     val catalogError: StateFlow<String?> = _catalogError.asStateFlow()
 
+    private val _screenState = MutableStateFlow(ShopScreenState())
+    val screenState: StateFlow<ShopScreenState> = _screenState.asStateFlow()
+
     private val _message = MutableSharedFlow<String>()
     val message: SharedFlow<String> = _message.asSharedFlow()
 
@@ -86,9 +96,6 @@ class ShopViewModel(
     private var enteredCheckoutFromStore: Boolean = false
 
     init {
-        if (_catalog.value.isNotEmpty() || _inventory.value.isNotEmpty()) {
-            updateUiItems()
-        }
         loadData()
     }
 
@@ -113,7 +120,9 @@ class ShopViewModel(
                         async { fetchInventory() },
                     )
                 }
-                updateUiItems()
+                if (_screenMode.value != ShopScreenMode.HUB) {
+                    updateUiItems()
+                }
             } finally {
                 isLoadInFlight = false
                 _isLoading.value = false
@@ -148,9 +157,14 @@ class ShopViewModel(
         result.onSuccess { items ->
             _catalogError.value = null
             _catalog.value = items
+            if (_screenMode.value == ShopScreenMode.STORE_CATALOG) {
+                updateUiItems()
+            } else {
+                publishScreenState(catalogError = null)
+            }
         }.onFailure { err ->
             if (_catalog.value.isEmpty()) {
-                _catalogError.value = err.message ?: "Unable to load store catalog."
+                publishScreenState(catalogError = err.message ?: "Unable to load store catalog.")
             }
         }
     }
@@ -164,16 +178,40 @@ class ShopViewModel(
         }
     }
 
+    private fun publishScreenState(
+        mode: ShopScreenMode = _screenMode.value,
+        filter: ShopFilter = _filter.value,
+        items: List<ShopUiItem> = _uiItems.value,
+        catalogError: String? = _catalogError.value,
+    ) {
+        _filter.value = filter
+        _uiItems.value = items
+        _catalogError.value = catalogError
+        _screenMode.value = mode
+        _screenState.value = ShopScreenState(
+            mode = mode,
+            filter = filter,
+            items = items,
+            catalogError = catalogError,
+        )
+    }
+
     fun openStore(newFilter: ShopFilter) {
-        _filter.value = newFilter
-        updateUiItems()
-        _screenMode.value = ShopScreenMode.STORE_CATALOG
+        val items = buildUiItemsFor(newFilter)
+        publishScreenState(
+            mode = ShopScreenMode.STORE_CATALOG,
+            filter = newFilter,
+            items = items,
+        )
     }
 
     fun returnToHub() {
         enteredCheckoutFromStore = false
-        _uiItems.value = emptyList()
-        _screenMode.value = ShopScreenMode.HUB
+        publishScreenState(
+            mode = ShopScreenMode.HUB,
+            filter = ShopFilter.ALL,
+            items = emptyList(),
+        )
     }
 
     fun navigateBack() {
@@ -181,8 +219,11 @@ class ShopViewModel(
             ShopScreenMode.CHECKOUT -> {
                 if (enteredCheckoutFromStore) {
                     enteredCheckoutFromStore = false
-                    updateUiItems()
-                    _screenMode.value = ShopScreenMode.STORE_CATALOG
+                    val items = buildUiItemsFor(_filter.value)
+                    publishScreenState(
+                        mode = ShopScreenMode.STORE_CATALOG,
+                        items = items,
+                    )
                 } else {
                     returnToHub()
                 }
@@ -200,13 +241,16 @@ class ShopViewModel(
             }
         } else {
             enteredCheckoutFromStore = (_screenMode.value == ShopScreenMode.STORE_CATALOG)
-            _screenMode.value = ShopScreenMode.CHECKOUT
+            publishScreenState(mode = ShopScreenMode.CHECKOUT)
         }
     }
 
     fun setFilter(newFilter: ShopFilter) {
-        _filter.value = newFilter
-        updateUiItems()
+        val items = buildUiItemsFor(newFilter)
+        publishScreenState(
+            filter = newFilter,
+            items = items,
+        )
     }
 
     fun updateCartQuantity(itemId: String, delta: Int) {
@@ -219,18 +263,19 @@ class ShopViewModel(
             mutableCart[itemId] = newQty
         }
         _cart.value = mutableCart.toMap()
-        updateUiItems()
-
         if (_cart.value.isEmpty() && _screenMode.value == ShopScreenMode.CHECKOUT) {
-            _screenMode.value = ShopScreenMode.HUB
+            returnToHub()
+        } else {
+            updateUiItems()
         }
     }
 
     fun clearCart() {
         _cart.value = emptyMap()
-        updateUiItems()
         if (_screenMode.value == ShopScreenMode.CHECKOUT) {
-            _screenMode.value = ShopScreenMode.HUB
+            returnToHub()
+        } else {
+            updateUiItems()
         }
     }
 
@@ -272,9 +317,8 @@ class ShopViewModel(
                     diamonds = batchResp.remainingDiamonds,
                 )
                 _cart.value = emptyMap()
-                updateUiItems()
                 _isCheckingOut.value = false
-                _screenMode.value = ShopScreenMode.HUB
+                returnToHub()
                 onComplete()
                 _message.emit("✨ Order complete! Purchased ${batchResp.totalItemsBought} item(s)!")
             }.onFailure { err ->
@@ -345,57 +389,54 @@ class ShopViewModel(
         shopRepository.updateInventoryCache(mutable)
     }
 
-    private fun updateUiItems() {
+    private fun buildUiItemsFor(targetFilter: ShopFilter): List<ShopUiItem> {
         val catalog = _catalog.value
         val inventory = _inventory.value
-        val currentFilter = _filter.value
         val cartMap = _cart.value
-
         val ownedMap = inventory.associate { it.itemId to it.quantity }
 
-        when (currentFilter) {
-            ShopFilter.ALL -> {
-                _uiItems.value = catalog.map { item ->
-                    ShopUiItem.CatalogEntry(
-                        item = item,
-                        ownedQuantity = ownedMap[item.id] ?: 0,
-                        cartQuantity = cartMap[item.id] ?: 0,
-                    )
-                }
+        return when (targetFilter) {
+            ShopFilter.ALL -> catalog.map { item ->
+                ShopUiItem.CatalogEntry(
+                    item = item,
+                    ownedQuantity = ownedMap[item.id] ?: 0,
+                    cartQuantity = cartMap[item.id] ?: 0,
+                )
             }
-            ShopFilter.ELIXIR -> {
-                _uiItems.value = catalog.filter { it.category == "elixir" }.map { item ->
-                    ShopUiItem.CatalogEntry(
-                        item = item,
-                        ownedQuantity = ownedMap[item.id] ?: 0,
-                        cartQuantity = cartMap[item.id] ?: 0,
-                    )
-                }
+            ShopFilter.ELIXIR -> catalog.filter { it.category == "elixir" }.map { item ->
+                ShopUiItem.CatalogEntry(
+                    item = item,
+                    ownedQuantity = ownedMap[item.id] ?: 0,
+                    cartQuantity = cartMap[item.id] ?: 0,
+                )
             }
-            ShopFilter.FOOD -> {
-                _uiItems.value = catalog.filter { it.category == "food" }.map { item ->
-                    ShopUiItem.CatalogEntry(
-                        item = item,
-                        ownedQuantity = ownedMap[item.id] ?: 0,
-                        cartQuantity = cartMap[item.id] ?: 0,
-                    )
-                }
+            ShopFilter.FOOD -> catalog.filter { it.category == "food" }.map { item ->
+                ShopUiItem.CatalogEntry(
+                    item = item,
+                    ownedQuantity = ownedMap[item.id] ?: 0,
+                    cartQuantity = cartMap[item.id] ?: 0,
+                )
             }
-            ShopFilter.PET_FOOD -> {
-                _uiItems.value = catalog.filter { it.category == "pet_food" }.map { item ->
-                    ShopUiItem.CatalogEntry(
-                        item = item,
-                        ownedQuantity = ownedMap[item.id] ?: 0,
-                        cartQuantity = cartMap[item.id] ?: 0,
-                    )
-                }
+            ShopFilter.PET_FOOD -> catalog.filter { it.category == "pet_food" }.map { item ->
+                ShopUiItem.CatalogEntry(
+                    item = item,
+                    ownedQuantity = ownedMap[item.id] ?: 0,
+                    cartQuantity = cartMap[item.id] ?: 0,
+                )
             }
-            ShopFilter.BAG -> {
-                _uiItems.value = inventory.map { inv ->
-                    ShopUiItem.BagEntry(item = inv)
-                }
+            ShopFilter.BAG -> inventory.map { inv ->
+                ShopUiItem.BagEntry(item = inv)
             }
         }
+    }
+
+    private fun updateUiItems() {
+        val nextItems = if (_screenMode.value == ShopScreenMode.HUB) {
+            emptyList()
+        } else {
+            buildUiItemsFor(_filter.value)
+        }
+        publishScreenState(items = nextItems)
     }
 
     fun buyItem(item: ShopItem, quantity: Int = 1) {

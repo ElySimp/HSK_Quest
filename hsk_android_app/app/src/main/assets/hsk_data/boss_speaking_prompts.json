@@ -1,0 +1,2425 @@
+{
+  "version": 1,
+  "totalEntries": 126,
+  "entries": [
+    {
+      "id": "bs_1_1_02",
+      "level": 1,
+      "sceneKey": "ic_scene_tea",
+      "topicTitle": "Drinking Tea",
+      "promptInstruction": "Talk about drinking tea using the target word.",
+      "requiredWord": "喝",
+      "requiredPinyin": "hē",
+      "requiredMeaning": "to drink",
+      "topicKeywords": [
+        "tea",
+        "water",
+        "cup"
+      ],
+      "minChars": 5,
+      "sampleSentence": "我想喝一杯茶。",
+      "samplePinyin": "Wǒ xiǎng hē yì bēi chá.",
+      "sampleEnglish": "I want to drink a cup of tea."
+    },
+    {
+      "id": "bs_1_1_03",
+      "level": 1,
+      "sceneKey": "ic_scene_rain",
+      "topicTitle": "Rainy Weather",
+      "promptInstruction": "Describe the rain using the target word.",
+      "requiredWord": "雨",
+      "requiredPinyin": "yǔ",
+      "requiredMeaning": "rain",
+      "topicKeywords": [
+        "weather",
+        "water",
+        "today"
+      ],
+      "minChars": 5,
+      "sampleSentence": "今天下雨了。",
+      "samplePinyin": "Jīntiān xià yǔ le.",
+      "sampleEnglish": "It is raining today."
+    },
+    {
+      "id": "bs_1_1_04",
+      "level": 1,
+      "sceneKey": "ic_scene_cat",
+      "topicTitle": "Cute Cat",
+      "promptInstruction": "Describe the cat using the target word.",
+      "requiredWord": "猫",
+      "requiredPinyin": "māo",
+      "requiredMeaning": "cat",
+      "topicKeywords": [
+        "animal",
+        "pet",
+        "home"
+      ],
+      "minChars": 5,
+      "sampleSentence": "那只猫很可爱。",
+      "samplePinyin": "Nà zhī māo hěn kě'ài.",
+      "sampleEnglish": "That cat is very cute."
+    },
+    {
+      "id": "bs_1_1_05",
+      "level": 1,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "Reading Books",
+      "promptInstruction": "Talk about the book using the target word.",
+      "requiredWord": "书",
+      "requiredPinyin": "shū",
+      "requiredMeaning": "book",
+      "topicKeywords": [
+        "read",
+        "study",
+        "school"
+      ],
+      "minChars": 5,
+      "sampleSentence": "我在看一本书。",
+      "samplePinyin": "Wǒ zài kàn yì běn shū.",
+      "sampleEnglish": "I am reading a book."
+    },
+    {
+      "id": "bs_1_1_06",
+      "level": 1,
+      "sceneKey": "ic_scene_train",
+      "topicTitle": "Taking a Train",
+      "promptInstruction": "Talk about travel using the target word.",
+      "requiredWord": "车",
+      "requiredPinyin": "chē",
+      "requiredMeaning": "car/vehicle",
+      "topicKeywords": [
+        "train",
+        "travel",
+        "go"
+      ],
+      "minChars": 5,
+      "sampleSentence": "他们坐车去学校。",
+      "samplePinyin": "Tāmen zuò chē qù xuéxiào.",
+      "sampleEnglish": "They take a vehicle to go to school."
+    },
+    {
+      "id": "bs_1_1_07",
+      "level": 1,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "Shopping",
+      "promptInstruction": "Talk about buying things using the target word.",
+      "requiredWord": "买",
+      "requiredPinyin": "mǎi",
+      "requiredMeaning": "to buy",
+      "topicKeywords": [
+        "shop",
+        "money",
+        "things"
+      ],
+      "minChars": 5,
+      "sampleSentence": "妈妈去商店买东西。",
+      "samplePinyin": "Māma qù shāngdiàn mǎi dōngxi.",
+      "sampleEnglish": "Mom goes to the store to buy things."
+    },
+    {
+      "id": "bs_1_1_08",
+      "level": 1,
+      "sceneKey": "ic_scene_hospital",
+      "topicTitle": "Visiting the Doctor",
+      "promptInstruction": "Talk about the hospital using the target word.",
+      "requiredWord": "医生",
+      "requiredPinyin": "yīshēng",
+      "requiredMeaning": "doctor",
+      "topicKeywords": [
+        "hospital",
+        "sick",
+        "work"
+      ],
+      "minChars": 5,
+      "sampleSentence": "他是这里的医生。",
+      "samplePinyin": "Tā shì zhèlǐ de yīshēng.",
+      "sampleEnglish": "He is a doctor here."
+    },
+    {
+      "id": "bs_1_1_09",
+      "level": 1,
+      "sceneKey": "ic_scene_phone",
+      "topicTitle": "Making a Call",
+      "promptInstruction": "Talk about the phone using the target word.",
+      "requiredWord": "电话",
+      "requiredPinyin": "diànhuà",
+      "requiredMeaning": "telephone",
+      "topicKeywords": [
+        "call",
+        "speak",
+        "number"
+      ],
+      "minChars": 5,
+      "sampleSentence": "爸爸在打电话。",
+      "samplePinyin": "Bàba zài dǎ diànhuà.",
+      "sampleEnglish": "Dad is making a phone call."
+    },
+    {
+      "id": "bs_1_1_10",
+      "level": 1,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "Going to School",
+      "promptInstruction": "Talk about the school using the target word.",
+      "requiredWord": "学校",
+      "requiredPinyin": "xuéxiào",
+      "requiredMeaning": "school",
+      "topicKeywords": [
+        "student",
+        "teacher",
+        "study"
+      ],
+      "minChars": 5,
+      "sampleSentence": "我的学校很大。",
+      "samplePinyin": "Wǒ de xuéxiào hěn dà.",
+      "sampleEnglish": "My school is very big."
+    },
+    {
+      "id": "bs_1_2_01",
+      "level": 1,
+      "sceneKey": "ic_scene_apple",
+      "topicTitle": "Eating Fruit",
+      "promptInstruction": "Describe eating a red apple.",
+      "requiredWord": "吃",
+      "requiredPinyin": "chī",
+      "requiredMeaning": "to eat",
+      "topicKeywords": [
+        "苹果",
+        "吃",
+        "水果"
+      ],
+      "minChars": 5,
+      "sampleSentence": "我想吃这个苹果。",
+      "samplePinyin": "Wǒ xiǎng chī zhège píngguǒ.",
+      "sampleEnglish": "I want to eat this apple."
+    },
+    {
+      "id": "bs_1_2_02",
+      "level": 1,
+      "sceneKey": "ic_scene_tea",
+      "topicTitle": "Drinking Tea",
+      "promptInstruction": "Describe drinking hot tea.",
+      "requiredWord": "喝",
+      "requiredPinyin": "hē",
+      "requiredMeaning": "to drink",
+      "topicKeywords": [
+        "茶",
+        "喝",
+        "水"
+      ],
+      "minChars": 5,
+      "sampleSentence": "他在喝热茶。",
+      "samplePinyin": "Tā zài hē rè chá.",
+      "sampleEnglish": "He is drinking hot tea."
+    },
+    {
+      "id": "bs_1_2_03",
+      "level": 1,
+      "sceneKey": "ic_scene_rain",
+      "topicTitle": "Weather Today",
+      "promptInstruction": "Describe that it is raining today.",
+      "requiredWord": "雨",
+      "requiredPinyin": "yǔ",
+      "requiredMeaning": "rain",
+      "topicKeywords": [
+        "下雨",
+        "雨",
+        "天气"
+      ],
+      "minChars": 5,
+      "sampleSentence": "今天有雨。",
+      "samplePinyin": "Jīntiān yǒu yǔ.",
+      "sampleEnglish": "There is rain today."
+    },
+    {
+      "id": "bs_1_2_04",
+      "level": 1,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "Reading Books",
+      "promptInstruction": "Describe reading a good book.",
+      "requiredWord": "书",
+      "requiredPinyin": "shū",
+      "requiredMeaning": "book",
+      "topicKeywords": [
+        "看书",
+        "书",
+        "学习"
+      ],
+      "minChars": 5,
+      "sampleSentence": "我喜欢看书。",
+      "samplePinyin": "Wǒ xǐhuan kàn shū.",
+      "sampleEnglish": "I like reading books."
+    },
+    {
+      "id": "bs_1_2_05",
+      "level": 1,
+      "sceneKey": "ic_scene_cat",
+      "topicTitle": "Cute Cat",
+      "promptInstruction": "Describe the cat at home.",
+      "requiredWord": "猫",
+      "requiredPinyin": "māo",
+      "requiredMeaning": "cat",
+      "topicKeywords": [
+        "猫",
+        "家",
+        "动物"
+      ],
+      "minChars": 5,
+      "sampleSentence": "家里有一只猫。",
+      "samplePinyin": "Jiālǐ yǒu yì zhī māo.",
+      "sampleEnglish": "There is a cat at home."
+    },
+    {
+      "id": "bs_1_2_06",
+      "level": 1,
+      "sceneKey": "ic_scene_train",
+      "topicTitle": "Taking a Train",
+      "promptInstruction": "Describe going somewhere by train.",
+      "requiredWord": "车",
+      "requiredPinyin": "chē",
+      "requiredMeaning": "car/vehicle",
+      "topicKeywords": [
+        "火车",
+        "车",
+        "坐"
+      ],
+      "minChars": 5,
+      "sampleSentence": "我们坐车去。",
+      "samplePinyin": "Wǒmen zuò chē qù.",
+      "sampleEnglish": "We go by car/train."
+    },
+    {
+      "id": "bs_1_2_07",
+      "level": 1,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "Shopping",
+      "promptInstruction": "Describe buying things at the store.",
+      "requiredWord": "买",
+      "requiredPinyin": "mǎi",
+      "requiredMeaning": "to buy",
+      "topicKeywords": [
+        "商店",
+        "买",
+        "东西"
+      ],
+      "minChars": 5,
+      "sampleSentence": "你去商店买什么？",
+      "samplePinyin": "Nǐ qù shāngdiàn mǎi shénme?",
+      "sampleEnglish": "What are you going to the store to buy?"
+    },
+    {
+      "id": "bs_1_2_08",
+      "level": 1,
+      "sceneKey": "ic_scene_clock",
+      "topicTitle": "Telling Time",
+      "promptInstruction": "Describe what time it is now.",
+      "requiredWord": "点",
+      "requiredPinyin": "diǎn",
+      "requiredMeaning": "o'clock",
+      "topicKeywords": [
+        "时间",
+        "点",
+        "现在"
+      ],
+      "minChars": 5,
+      "sampleSentence": "现在是三点。",
+      "samplePinyin": "Xiànzài shì sān diǎn.",
+      "sampleEnglish": "Now it is three o'clock."
+    },
+    {
+      "id": "bs_1_2_09",
+      "level": 1,
+      "sceneKey": "ic_scene_phone",
+      "topicTitle": "Making a Phone Call",
+      "promptInstruction": "Describe making a phone call.",
+      "requiredWord": "电话",
+      "requiredPinyin": "diànhuà",
+      "requiredMeaning": "telephone",
+      "topicKeywords": [
+        "打电话",
+        "电话",
+        "听见"
+      ],
+      "minChars": 5,
+      "sampleSentence": "他在打电话。",
+      "samplePinyin": "Tā zài dǎ diànhuà.",
+      "sampleEnglish": "He is making a phone call."
+    },
+    {
+      "id": "bs_1_2_10",
+      "level": 1,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "Going to School",
+      "promptInstruction": "Describe studying at school.",
+      "requiredWord": "学校",
+      "requiredPinyin": "xuéxiào",
+      "requiredMeaning": "school",
+      "topicKeywords": [
+        "学校",
+        "学生",
+        "学习"
+      ],
+      "minChars": 5,
+      "sampleSentence": "这是一个学校。",
+      "samplePinyin": "Zhè shì yí gè xuéxiào.",
+      "sampleEnglish": "This is a school."
+    },
+    {
+      "id": "bs_1_3_01",
+      "level": 1,
+      "sceneKey": "ic_scene_apple",
+      "topicTitle": "Buying an Apple",
+      "promptInstruction": "Say that you want to buy this apple.",
+      "requiredWord": "买",
+      "requiredPinyin": "mǎi",
+      "requiredMeaning": "to buy",
+      "topicKeywords": [
+        "苹果",
+        "钱",
+        "元"
+      ],
+      "minChars": 5,
+      "sampleSentence": "我想买一个苹果。",
+      "samplePinyin": "Wǒ xiǎng mǎi yí gè píngguǒ.",
+      "sampleEnglish": "I want to buy an apple."
+    },
+    {
+      "id": "bs_1_3_02",
+      "level": 1,
+      "sceneKey": "ic_scene_tea",
+      "topicTitle": "Drinking Tea",
+      "promptInstruction": "Say that you like drinking Chinese tea.",
+      "requiredWord": "喜欢",
+      "requiredPinyin": "xǐhuan",
+      "requiredMeaning": "to like",
+      "topicKeywords": [
+        "茶",
+        "中国",
+        "喝"
+      ],
+      "minChars": 7,
+      "sampleSentence": "我非常喜欢喝中国茶。",
+      "samplePinyin": "Wǒ fēicháng xǐhuan hē Zhōngguó chá.",
+      "sampleEnglish": "I like drinking Chinese tea very much."
+    },
+    {
+      "id": "bs_1_3_03",
+      "level": 1,
+      "sceneKey": "ic_scene_rain",
+      "topicTitle": "Rainy Weather",
+      "promptInstruction": "Describe that it is raining heavily today.",
+      "requiredWord": "下雨",
+      "requiredPinyin": "xiàyǔ",
+      "requiredMeaning": "to rain",
+      "topicKeywords": [
+        "今天",
+        "天气",
+        "雨"
+      ],
+      "minChars": 6,
+      "sampleSentence": "今天的天气正在下雨。",
+      "samplePinyin": "Jīntiān de tiānqì zhèngzài xiàyǔ.",
+      "sampleEnglish": "The weather today is rainy."
+    },
+    {
+      "id": "bs_1_3_04",
+      "level": 1,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "Reading a Book",
+      "promptInstruction": "Say that you are reading a book at home.",
+      "requiredWord": "看",
+      "requiredPinyin": "kàn",
+      "requiredMeaning": "to read / to look",
+      "topicKeywords": [
+        "书",
+        "家",
+        "学习"
+      ],
+      "minChars": 7,
+      "sampleSentence": "我在家看一本好书。",
+      "samplePinyin": "Wǒ zài jiā kàn yì běn hǎo shū.",
+      "sampleEnglish": "I am reading a good book at home."
+    },
+    {
+      "id": "bs_1_3_05",
+      "level": 1,
+      "sceneKey": "ic_scene_cat",
+      "topicTitle": "Cute Cat",
+      "promptInstruction": "Say that you have a cute cat.",
+      "requiredWord": "有",
+      "requiredPinyin": "yǒu",
+      "requiredMeaning": "to have",
+      "topicKeywords": [
+        "猫",
+        "家",
+        "动物"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我家有一只小猫。",
+      "samplePinyin": "Wǒ jiā yǒu yì zhī xiǎo māo.",
+      "sampleEnglish": "My family has a small cat."
+    },
+    {
+      "id": "bs_2_1_01",
+      "level": 2,
+      "sceneKey": "ic_scene_apple",
+      "topicTitle": "Choosing the Best Fruit",
+      "promptInstruction": "Describe the apple and use the word to express the superlative degree.",
+      "requiredWord": "最",
+      "requiredPinyin": "zuì",
+      "requiredMeaning": "most",
+      "topicKeywords": [
+        "水果",
+        "苹果",
+        "红"
+      ],
+      "minChars": 4,
+      "sampleSentence": "这个红苹果最好吃。",
+      "samplePinyin": "zhè ge hóng píng guǒ zuì hǎo chī.",
+      "sampleEnglish": "This red apple is the most delicious."
+    },
+    {
+      "id": "bs_2_1_02",
+      "level": 2,
+      "sceneKey": "ic_scene_tea",
+      "topicTitle": "Enjoying Hot Tea",
+      "promptInstruction": "Describe how you drink tea or how the tea tastes using this word for degree.",
+      "requiredWord": "这么",
+      "requiredPinyin": "zhème",
+      "requiredMeaning": "so, this",
+      "topicKeywords": [
+        "茶",
+        "热",
+        "好喝"
+      ],
+      "minChars": 4,
+      "sampleSentence": "这杯茶这么好喝。",
+      "samplePinyin": "zhè bēi chá zhème hǎo hē.",
+      "sampleEnglish": "This cup of tea is so delicious."
+    },
+    {
+      "id": "bs_2_1_03",
+      "level": 2,
+      "sceneKey": "ic_scene_rain",
+      "topicTitle": "Rainy Day Preparation",
+      "promptInstruction": "Explain why you are staying inside because of the weather.",
+      "requiredWord": "因为",
+      "requiredPinyin": "yīnwei",
+      "requiredMeaning": "because",
+      "topicKeywords": [
+        "雨",
+        "天气",
+        "在家"
+      ],
+      "minChars": 6,
+      "sampleSentence": "因为下雨，所以我在家。",
+      "samplePinyin": "yīnwei xià yǔ, suǒyǐ wǒ zài jiā.",
+      "sampleEnglish": "Because it is raining, I am at home."
+    },
+    {
+      "id": "bs_2_1_04",
+      "level": 2,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "Reading a Good Book",
+      "promptInstruction": "Mention that you have already finished reading this story.",
+      "requiredWord": "已经",
+      "requiredPinyin": "yǐjīng",
+      "requiredMeaning": "already",
+      "topicKeywords": [
+        "书",
+        "看",
+        "完"
+      ],
+      "minChars": 6,
+      "sampleSentence": ".我已经看完这本书了。",
+      "samplePinyin": "wǒ yǐjīng kàn wán zhè běn shū le.",
+      "sampleEnglish": "I have already finished reading this book."
+    },
+    {
+      "id": "bs_2_1_05",
+      "level": 2,
+      "sceneKey": "ic_scene_cat",
+      "topicTitle": "Playful Pet Cat",
+      "promptInstruction": "Describe what the cat is doing right now.",
+      "requiredWord": "正",
+      "requiredPinyin": "zhèng",
+      "requiredMeaning": "just (doing something), right (in the middle of)",
+      "topicKeywords": [
+        "猫",
+        "玩",
+        "高兴"
+      ],
+      "minChars": 4,
+      "sampleSentence": "小猫正在吃鱼。",
+      "samplePinyin": "xiǎo māo zhèngzài chī yú.",
+      "sampleEnglish": "The kitten is eating fish right now."
+    },
+    {
+      "id": "bs_2_1_06",
+      "level": 2,
+      "sceneKey": "ic_scene_train",
+      "topicTitle": "Train Journey",
+      "promptInstruction": "Talk about preparing for a trip or leaving by train.",
+      "requiredWord": "准备",
+      "requiredPinyin": "zhǔnbèi",
+      "requiredMeaning": "prepare, plan",
+      "topicKeywords": [
+        "火车站",
+        "坐车",
+        "行李"
+      ],
+      "minChars": 5,
+      "sampleSentence": "我准备去坐火车。",
+      "samplePinyin": "wǒ zhǔnbèi qù zuò huǒchē.",
+      "sampleEnglish": "I am preparing to go take the train."
+    },
+    {
+      "id": "bs_2_1_07",
+      "level": 2,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "Shopping at the Store",
+      "promptInstruction": "Ask someone to help you buy something at the shop.",
+      "requiredWord": "帮",
+      "requiredPinyin": "bāng",
+      "requiredMeaning": "help",
+      "topicKeywords": [
+        "商店",
+        "买东西",
+        "店员"
+      ],
+      "minChars": 5,
+      "sampleSentence": "请帮我买个包。",
+      "samplePinyin": "qǐng bāng wǒ mǎi gè bāo.",
+      "sampleEnglish": "Please help me buy a bag."
+    },
+    {
+      "id": "bs_2_1_08",
+      "level": 2,
+      "sceneKey": "ic_scene_clock",
+      "topicTitle": "Checking the Time",
+      "promptInstruction": "State that it is time to start doing something.",
+      "requiredWord": "开始",
+      "requiredPinyin": "kāishǐ",
+      "requiredMeaning": "start, begin",
+      "topicKeywords": [
+        "时间",
+        "钟表",
+        "工作"
+      ],
+      "minChars": 5,
+      "sampleSentence": "我们现在开始吧。",
+      "samplePinyin": "wǒmen xiànzài kāishǐ ba.",
+      "sampleEnglish": "Let us start now."
+    },
+    {
+      "id": "bs_2_1_09",
+      "level": 2,
+      "sceneKey": "ic_scene_hospital",
+      "topicTitle": "Visiting the Doctor",
+      "promptInstruction": "Tell about taking medicine when you are feeling unwell.",
+      "requiredWord": "药",
+      "requiredPinyin": "yào",
+      "requiredMeaning": "medicine",
+      "topicKeywords": [
+        "医院",
+        "医生",
+        "身体"
+      ],
+      "minChars": 5,
+      "sampleSentence": "医生让我吃药。",
+      "samplePinyin": "yīshēng ràng wǒ chī yào.",
+      "sampleEnglish": "The doctor told me to take medicine."
+    },
+    {
+      "id": "bs_2_1_10",
+      "level": 2,
+      "sceneKey": "ic_scene_park",
+      "topicTitle": "A Walk in the Park",
+      "promptInstruction": "Express that you want to go out and exercise with friends.",
+      "requiredWord": "一起",
+      "requiredPinyin": "yìqǐ",
+      "requiredMeaning": "together",
+      "topicKeywords": [
+        "公园",
+        "跑步",
+        "运动"
+      ],
+      "minChars": 5,
+      "sampleSentence": "我们一起去跑步。",
+      "samplePinyin": "wǒmen yìqǐ qù pǎobù.",
+      "sampleEnglish": "Let us go running together."
+    },
+    {
+      "id": "bs_2_2_01",
+      "level": 2,
+      "sceneKey": "ic_scene_apple",
+      "topicTitle": "Enjoying Fresh Fruit",
+      "promptInstruction": "Describe eating a sweet apple using the word 好.",
+      "requiredWord": "好",
+      "requiredPinyin": "hǎo",
+      "requiredMeaning": "good / well",
+      "topicKeywords": [
+        "苹果",
+        "吃",
+        "甜"
+      ],
+      "minChars": 4,
+      "sampleSentence": "这个苹果很好吃。",
+      "samplePinyin": "Zhège píngguǒ hěn hǎochī.",
+      "sampleEnglish": "This apple is very delicious."
+    },
+    {
+      "id": "bs_2_2_02",
+      "level": 2,
+      "sceneKey": "ic_scene_tea",
+      "topicTitle": "Waiting for Hot Tea",
+      "promptInstruction": "Describe waiting for the tea to be ready using the word 等.",
+      "requiredWord": "等",
+      "requiredPinyin": "děng",
+      "requiredMeaning": "to wait",
+      "topicKeywords": [
+        "茶",
+        "热",
+        "时间"
+      ],
+      "minChars": 4,
+      "sampleSentence": "请等一下热茶。",
+      "samplePinyin": "Qǐng děng yíxià rè chá.",
+      "sampleEnglish": "Please wait a moment for the hot tea."
+    },
+    {
+      "id": "bs_2_2_03",
+      "level": 2,
+      "sceneKey": "ic_scene_rain",
+      "topicTitle": "Rainy Day Travel",
+      "promptInstruction": "Describe already being on the road in the rain using 已经.",
+      "requiredWord": "已经",
+      "requiredPinyin": "yǐjīng",
+      "requiredMeaning": "already",
+      "topicKeywords": [
+        "雨",
+        "路",
+        "出门"
+      ],
+      "minChars": 5,
+      "sampleSentence": "外面已经下雨了。",
+      "samplePinyin": "Wàimiàn yǐjīng xià yǔ le.",
+      "sampleEnglish": "It is already raining outside."
+    },
+    {
+      "id": "bs_2_2_04",
+      "level": 2,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "Reading a Good Book",
+      "promptInstruction": "Describe how you read books by yourself using 自己.",
+      "requiredWord": "自己",
+      "requiredPinyin": "zìjǐ",
+      "requiredMeaning": "oneself",
+      "topicKeywords": [
+        "书",
+        "看",
+        "喜欢"
+      ],
+      "minChars": 5,
+      "sampleSentence": "我自己看这本书。",
+      "samplePinyin": "Wǒ zìjǐ kàn zhè běn shū.",
+      "sampleEnglish": "I read this book by myself."
+    },
+    {
+      "id": "bs_2_2_05",
+      "level": 2,
+      "sceneKey": "ic_scene_cat",
+      "topicTitle": "Playful Cat",
+      "promptInstruction": "Describe a cat running fast using the word 快.",
+      "requiredWord": "快",
+      "requiredPinyin": "kuài",
+      "requiredMeaning": "fast / quick",
+      "topicKeywords": [
+        "猫",
+        "跑",
+        "可爱"
+      ],
+      "minChars": 4,
+      "sampleSentence": "这只小猫跑得快。",
+      "samplePinyin": "Zhè zhī xiǎo māo pǎo de kuài.",
+      "sampleEnglish": "This kitten runs fast."
+    },
+    {
+      "id": "bs_2_2_07",
+      "level": 2,
+      "sceneKey": "ic_scene_food",
+      "topicTitle": "Delicious Restaurant Food",
+      "promptInstruction": "Describe food that is not bad using 不错.",
+      "requiredWord": "不错",
+      "requiredPinyin": "búcuò",
+      "requiredMeaning": "not bad / pretty good",
+      "topicKeywords": [
+        "饭菜",
+        "好吃",
+        "餐厅"
+      ],
+      "minChars": 4,
+      "sampleSentence": "这里的菜不错。",
+      "samplePinyin": "Zhèlǐ de cài búcuò.",
+      "sampleEnglish": "The food here is pretty good."
+    },
+    {
+      "id": "bs_2_2_08",
+      "level": 2,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "Shopping at the Store",
+      "promptInstruction": "Describe wanting to buy something using 希望.",
+      "requiredWord": "希望",
+      "requiredPinyin": "xīwàng",
+      "requiredMeaning": "to hope / wish",
+      "topicKeywords": [
+        "买",
+        "商店",
+        "东西"
+      ],
+      "minChars": 4,
+      "sampleSentence": "我希望买个包。",
+      "samplePinyin": "Wǒ xīwàng mǎi gè bāo.",
+      "sampleEnglish": "I hope to buy a bag."
+    },
+    {
+      "id": "bs_2_2_09",
+      "level": 2,
+      "sceneKey": "ic_scene_clock",
+      "topicTitle": "Checking the Time",
+      "promptInstruction": "Describe starting an activity at a certain time using 开始.",
+      "requiredWord": "开始",
+      "requiredPinyin": "kāishǐ",
+      "requiredMeaning": "to start / begin",
+      "topicKeywords": [
+        "时间",
+        "钟表",
+        "工作"
+      ],
+      "minChars": 5,
+      "sampleSentence": "我们现在开始吧。",
+      "samplePinyin": "Wǒmen xiànzài kāishǐ ba.",
+      "sampleEnglish": "Let's start now."
+    },
+    {
+      "id": "bs_2_2_10",
+      "level": 2,
+      "sceneKey": "ic_scene_hospital",
+      "topicTitle": "Visiting the Doctor",
+      "promptInstruction": "Describe taking medicine when feeling unwell using 药.",
+      "requiredWord": "药",
+      "requiredPinyin": "yào",
+      "requiredMeaning": "medicine",
+      "topicKeywords": [
+        "医院",
+        "身体",
+        "医生"
+      ],
+      "minChars": 4,
+      "sampleSentence": "医生让我吃药。",
+      "samplePinyin": "Yīshēng ràng wǒ chī yào.",
+      "sampleEnglish": "The doctor told me to take medicine."
+    },
+    {
+      "id": "bs_2_3_01",
+      "level": 2,
+      "sceneKey": "ic_scene_apple",
+      "topicTitle": "Choosing the Best Apple",
+      "promptInstruction": "Describe how this is the best apple you have ever seen.",
+      "requiredWord": "最",
+      "requiredPinyin": "zuì",
+      "requiredMeaning": "most",
+      "topicKeywords": [
+        "apple",
+        "fruit",
+        "sweet",
+        "good"
+      ],
+      "minChars": 6,
+      "sampleSentence": "这是我见过最好的苹果。",
+      "samplePinyin": "Zhè shì wǒ jiàn guò zuì hǎo de píngguǒ.",
+      "sampleEnglish": "This is the best apple I have ever seen."
+    },
+    {
+      "id": "bs_2_3_02",
+      "level": 2,
+      "sceneKey": "ic_scene_sport",
+      "topicTitle": "Running Together",
+      "promptInstruction": "Explain that you are running together with a friend today.",
+      "requiredWord": "一起",
+      "requiredPinyin": "yìqǐ",
+      "requiredMeaning": "together",
+      "topicKeywords": [
+        "sport",
+        "run",
+        "friend",
+        "exercise"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我和朋友一起去跑步。",
+      "samplePinyin": "Wǒ hé péngyou yìqǐ qù pǎobù.",
+      "sampleEnglish": "I go running together with my friend."
+    },
+    {
+      "id": "bs_2_3_03",
+      "level": 2,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "",
+      "promptInstruction": "State that you already bought everything you need at the shop.",
+      "requiredWord": "已经",
+      "requiredPinyin": "yǐjīng",
+      "requiredMeaning": "already",
+      "topicKeywords": [
+        "shop",
+        "buy",
+        "things",
+        "finish"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我已经买好东西了。",
+      "samplePinyin": "Wǒ yǐjīng mǎi hǎo dōngxi le.",
+      "sampleEnglish": "I have already bought the things."
+    },
+    {
+      "id": "bs_2_3_04",
+      "level": 2,
+      "sceneKey": "ic_scene_hospital",
+      "topicTitle": "Taking Medicine",
+      "promptInstruction": "Tell the doctor why you need to take this medicine.",
+      "requiredWord": "药",
+      "requiredPinyin": "yào",
+      "requiredMeaning": "medicine",
+      "topicKeywords": [
+        "hospital",
+        "doctor",
+        "sick",
+        "health"
+      ],
+      "minChars": 6,
+      "sampleSentence": "医生让我吃这个药。",
+      "samplePinyin": "Yīshēng ràng wǒ chī zhè ge yào.",
+      "sampleEnglish": "The doctor asked me to take this medicine."
+    },
+    {
+      "id": "bs_2_3_05",
+      "level": 2,
+      "sceneKey": "ic_scene_home",
+      "topicTitle": "Returning Home",
+      "promptInstruction": "Say that you are very happy to finally come back home.",
+      "requiredWord": "回来",
+      "requiredPinyin": "huílái",
+      "requiredMeaning": "to come back",
+      "topicKeywords": [
+        "home",
+        "happy",
+        "return",
+        "door"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我今天很高兴能回来。",
+      "samplePinyin": "Wǒ jīntiān hěn gāoxìng néng huílái.",
+      "sampleEnglish": "I am very happy to be able to come back today."
+    },
+    {
+      "id": "bs_3_1_01",
+      "level": 3,
+      "sceneKey": "ic_scene_apple",
+      "topicTitle": "Healthy Eating",
+      "promptInstruction": "Describe the importance of eating fruit using the required word.",
+      "requiredWord": "重要",
+      "requiredPinyin": "zhòngyào",
+      "requiredMeaning": "important",
+      "topicKeywords": [
+        "水果",
+        "健康",
+        "身体"
+      ],
+      "minChars": 6,
+      "sampleSentence": "吃水果对我们的身体非常重要。",
+      "samplePinyin": "Chī shuǐguǒ duì wǒmen de shēntǐ fēicháng zhòngyào.",
+      "sampleEnglish": "Eating fruit is very important for our health."
+    },
+    {
+      "id": "bs_3_1_03",
+      "level": 3,
+      "sceneKey": "ic_scene_rain",
+      "topicTitle": "Rainy Day Preparation",
+      "promptInstruction": "Explain what gear is needed when it rains.",
+      "requiredWord": "需要",
+      "requiredPinyin": "xūyào",
+      "requiredMeaning": "to need",
+      "topicKeywords": [
+        "雨伞",
+        "下雨",
+        "出门"
+      ],
+      "minChars": 6,
+      "sampleSentence": "下雨天出门需要带一把雨伞。",
+      "samplePinyin": "Xià yǔ tiān chūmén xūyào dài yì bǎ yǔsǎn.",
+      "sampleEnglish": "Going out on a rainy day requires taking an umbrella."
+    },
+    {
+      "id": "bs_3_1_04",
+      "level": 3,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "Reading Habits",
+      "promptInstruction": "Talk about discovering new knowledge through reading books.",
+      "requiredWord": "发现",
+      "requiredPinyin": "fāxiàn",
+      "requiredMeaning": "to discover",
+      "topicKeywords": [
+        "书",
+        "知识",
+        "有趣"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我在书里发现了很多有趣的故事。",
+      "samplePinyin": "Wǒ zài shū lǐ fāxiànle hěn duō yǒuqù de gùshi.",
+      "sampleEnglish": "I discovered many interesting stories in the book."
+    },
+    {
+      "id": "bs_3_1_06",
+      "level": 3,
+      "sceneKey": "ic_scene_train",
+      "topicTitle": "Train Travel",
+      "promptInstruction": "Discuss choosing a travel method like a train.",
+      "requiredWord": "选择",
+      "requiredPinyin": "xuǎnzé",
+      "requiredMeaning": "to choose",
+      "topicKeywords": [
+        "火车",
+        "旅行",
+        "快"
+      ],
+      "minChars": 6,
+      "sampleSentence": "坐火车旅行是一个很好的选择。",
+      "samplePinyin": "Zuò huǒchē lǚxíng shì yí gè hěn hǎo de xuǎnzé.",
+      "sampleEnglish": "Taking a train trip is a very good choice."
+    },
+    {
+      "id": "bs_3_1_07",
+      "level": 3,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "Shopping Experience",
+      "promptInstruction": "Explain how different stores compare in prices.",
+      "requiredWord": "比较",
+      "requiredPinyin": "bǐjiào",
+      "requiredMeaning": "fairly / to compare",
+      "topicKeywords": [
+        "商店",
+        "东西",
+        "价格"
+      ],
+      "minChars": 6,
+      "sampleSentence": "这家商店的东西比较便宜。",
+      "samplePinyin": "Zhè jiā shāngdiàn de dōngxi bǐjiào piányi.",
+      "sampleEnglish": "The things in this store are relatively cheap."
+    },
+    {
+      "id": "bs_3_1_08",
+      "level": 3,
+      "sceneKey": "ic_scene_clock",
+      "topicTitle": "Time Management",
+      "promptInstruction": "State why finishing work on time is necessary.",
+      "requiredWord": "完成",
+      "requiredPinyin": "wánchéng",
+      "requiredMeaning": "to complete",
+      "topicKeywords": [
+        "时间",
+        "工作",
+        "任务"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我必须在今天完成所有的工作。",
+      "samplePinyin": "Wǒ bìxū zài jīntiān wánchéng suǒyǒu de gōngzuò.",
+      "sampleEnglish": "I must finish all the work today."
+    },
+    {
+      "id": "bs_3_1_09",
+      "level": 3,
+      "sceneKey": "ic_scene_hospital",
+      "topicTitle": "Hospital Visit",
+      "promptInstruction": "Talk about getting better after seeing a doctor.",
+      "requiredWord": "得到",
+      "requiredPinyin": "dédào",
+      "requiredMeaning": "to get / receive",
+      "topicKeywords": [
+        "医院",
+        "医生",
+        "帮助"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我在医院得到了医生的热心帮助。",
+      "samplePinyin": "Wǒ zài yīyuàn dédàole yīshēng de rèxīn bāngzhù.",
+      "sampleEnglish": "I received enthusiastic help from the doctor at the hospital."
+    },
+    {
+      "id": "bs_3_1_10",
+      "level": 3,
+      "sceneKey": "ic_scene_sport",
+      "topicTitle": "Sports and Health",
+      "promptInstruction": "Discuss how sports can improve your daily life.",
+      "requiredWord": "生活",
+      "requiredPinyin": "shēnghuó",
+      "requiredMeaning": "life",
+      "topicKeywords": [
+        "运动",
+        "健康",
+        "快乐"
+      ],
+      "minChars": 6,
+      "sampleSentence": "多做运动可以让生活更加健康。",
+      "samplePinyin": "Duō zuò yùndòng kěyǐ ràng shēnghuó gèngjiā jiànkāng.",
+      "sampleEnglish": "Doing more sports can make life healthier."
+    },
+    {
+      "id": "bs_3_2_03",
+      "level": 3,
+      "sceneKey": "ic_scene_work",
+      "topicTitle": "工作任务",
+      "promptInstruction": "说明你需要如何解决这个问题。",
+      "requiredWord": "需要",
+      "requiredPinyin": "xūyào",
+      "requiredMeaning": "to need",
+      "topicKeywords": [
+        "工作",
+        "问题",
+        "解决"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我们现在需要更多的时间来完成工作。",
+      "samplePinyin": "wǒmen xiànzài xūyào gèng duō de shíjiān lái wánchéng gōngzuò.",
+      "sampleEnglish": "We need more time now to finish the work."
+    },
+    {
+      "id": "bs_3_2_06",
+      "level": 3,
+      "sceneKey": "ic_scene_sport",
+      "topicTitle": "体育比赛",
+      "promptInstruction": "描述你参加比赛的感受。",
+      "requiredWord": "比赛",
+      "requiredPinyin": "bǐsài",
+      "requiredMeaning": "competition",
+      "topicKeywords": [
+        "运动",
+        "参加",
+        "努力"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我们为了这次比赛准备了很久。",
+      "samplePinyin": "wǒmen wèile zhè cì bǐsài zhǔnbèile hěn jiǔ.",
+      "sampleEnglish": "We prepared for this competition for a long time."
+    },
+    {
+      "id": "bs_3_2_07",
+      "level": 3,
+      "sceneKey": "ic_scene_home",
+      "topicTitle": "家庭关系",
+      "promptInstruction": "谈谈家里的重要决定。",
+      "requiredWord": "决定",
+      "requiredPinyin": "juédìng",
+      "requiredMeaning": "decision",
+      "topicKeywords": [
+        "家庭",
+        "商量",
+        "未来"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我和家人一起做了一个重要的决定。",
+      "samplePinyin": "wǒ hé jiārén yīqǐ zuòle yīgè zhòngyào de juédìng.",
+      "sampleEnglish": "My family and I made an important decision together."
+    },
+    {
+      "id": "bs_3_2_09",
+      "level": 3,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "购物体验",
+      "promptInstruction": "说明你在买东西时的选择。",
+      "requiredWord": "选择",
+      "requiredPinyin": "xuǎnzé",
+      "requiredMeaning": "to choose",
+      "topicKeywords": [
+        "买",
+        "东西",
+        "商店"
+      ],
+      "minChars": 6,
+      "sampleSentence": "这家商店有很多不同的选择。",
+      "samplePinyin": "zhè jiā shāngdiàn yǒu hěnduō bùtóng de xuǎnzé.",
+      "sampleEnglish": "This store has many different choices."
+    },
+    {
+      "id": "bs_3_2_10",
+      "level": 3,
+      "sceneKey": "ic_scene_phone",
+      "topicTitle": "现代科技",
+      "promptInstruction": "谈谈手机对生活的影响。",
+      "requiredWord": "影响",
+      "requiredPinyin": "yǐngxiǎng",
+      "requiredMeaning": "influence",
+      "topicKeywords": [
+        "手机",
+        "科技",
+        "生活"
+      ],
+      "minChars": 6,
+      "sampleSentence": "手机对我们的日常生活有很大的影响。",
+      "samplePinyin": "shǒujī duì wǒmen de rìcháng shēnghuó yǒu hěn dà de yǐngxiǎng.",
+      "sampleEnglish": "Mobile phones have a huge impact on our daily lives."
+    },
+    {
+      "id": "bs_3_3_01",
+      "level": 3,
+      "sceneKey": "ic_scene_apple",
+      "topicTitle": "吃水果",
+      "promptInstruction": "Describe why apples are good for health using the required word.",
+      "requiredWord": "重要",
+      "requiredPinyin": "zhòng yào",
+      "requiredMeaning": "important",
+      "topicKeywords": [
+        "苹果",
+        "健康",
+        "水果"
+      ],
+      "minChars": 6,
+      "sampleSentence": "每天吃苹果对健康非常重要。",
+      "samplePinyin": "měi tiān chī píng guǒ duì jiàn kāng fēi cháng zhòng yào.",
+      "sampleEnglish": "Eating apples everyday is very important for health."
+    },
+    {
+      "id": "bs_3_3_02",
+      "level": 3,
+      "sceneKey": "ic_scene_tea",
+      "topicTitle": "喝茶聊天",
+      "promptInstruction": "Talk about your favorite type of tea using the required word.",
+      "requiredWord": "了解",
+      "requiredPinyin": "liǎo jiě",
+      "requiredMeaning": "to understand",
+      "topicKeywords": [
+        "茶",
+        "文化",
+        "喜欢"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我想多了解中国的茶文化。",
+      "samplePinyin": "wǒ xiǎng duō liǎo jiě zhōng guó de chá wén huà.",
+      "sampleEnglish": "I want to understand more about Chinese tea culture."
+    },
+    {
+      "id": "bs_3_3_03",
+      "level": 3,
+      "sceneKey": "ic_scene_rain",
+      "topicTitle": "下雨天",
+      "promptInstruction": "Describe plans for a rainy day using the required word.",
+      "requiredWord": "如果",
+      "requiredPinyin": "rú guǒ",
+      "requiredMeaning": "if",
+      "topicKeywords": [
+        "下雨",
+        "在家",
+        "天气"
+      ],
+      "minChars": 6,
+      "sampleSentence": "如果下雨我就在家看书。",
+      "samplePinyin": "rú guǒ xià yǔ wǒ jiù zài jiā kàn shū.",
+      "sampleEnglish": "If it rains, I will stay at home and read books."
+    },
+    {
+      "id": "bs_3_3_05",
+      "level": 3,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "读书学习",
+      "promptInstruction": "Explain why reading is beneficial using the required word.",
+      "requiredWord": "提高",
+      "requiredPinyin": "tí gāo",
+      "requiredMeaning": "to improve",
+      "topicKeywords": [
+        "书",
+        "学习",
+        "知识"
+      ],
+      "minChars": 6,
+      "sampleSentence": "多读书可以提高我们的知识。",
+      "samplePinyin": "duō dú shū kě yǐ tí gāo wǒ men de zhī shi.",
+      "sampleEnglish": "Reading more can improve our knowledge."
+    },
+    {
+      "id": "bs_3_3_06",
+      "level": 3,
+      "sceneKey": "ic_scene_cat",
+      "topicTitle": "可爱的小猫",
+      "promptInstruction": "Describe how you take care of your pet cat using the required word.",
+      "requiredWord": "需要",
+      "requiredPinyin": "xū yào",
+      "requiredMeaning": "to need",
+      "topicKeywords": [
+        "猫",
+        "照顾",
+        "宠物"
+      ],
+      "minChars": 6,
+      "sampleSentence": "养猫需要每天给它吃东西。",
+      "samplePinyin": "yǎng māo xū yào měi tiān gěi tā chī dōng xi.",
+      "sampleEnglish": "Raising a cat requires feeding it every day."
+    },
+    {
+      "id": "bs_3_3_08",
+      "level": 3,
+      "sceneKey": "ic_scene_food",
+      "topicTitle": "美味的食物",
+      "promptInstruction": "Express your opinion about different foods using the required word.",
+      "requiredWord": "认为",
+      "requiredPinyin": "rèn wéi",
+      "requiredMeaning": "to think / to believe",
+      "topicKeywords": [
+        "菜",
+        "好吃",
+        "味道"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我认为中国菜最好吃。",
+      "samplePinyin": "wǒ rèn wéi zhōng guó cài zuì hǎo chī.",
+      "sampleEnglish": "I think Chinese food is the most delicious."
+    },
+    {
+      "id": "bs_3_3_09",
+      "level": 3,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "购物中心",
+      "promptInstruction": "Describe shopping for clothes using the required word.",
+      "requiredWord": "选择",
+      "requiredPinyin": "xuǎn zé",
+      "requiredMeaning": "to choose",
+      "topicKeywords": [
+        "买",
+        "衣服",
+        "商店"
+      ],
+      "minChars": 6,
+      "sampleSentence": "商店里的衣服有很多选择。",
+      "samplePinyin": "shāng diàn lǐ de yī fu yǒu hěn duō xuǎn zé.",
+      "sampleEnglish": "There are many choices of clothes in the store."
+    },
+    {
+      "id": "bs_3_3_10",
+      "level": 3,
+      "sceneKey": "ic_scene_clock",
+      "topicTitle": "时间管理",
+      "promptInstruction": "Talk about the importance of being punctual using the required word.",
+      "requiredWord": "应该",
+      "requiredPinyin": "yīng gāi",
+      "requiredMeaning": "should",
+      "topicKeywords": [
+        "时间",
+        "迟到",
+        "工作"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我们做事情不应该迟到。",
+      "samplePinyin": "wǒ men zuò shì qíng bù yīng gāi chí dào.",
+      "sampleEnglish": "We should not be late for things."
+    },
+    {
+      "id": "bs_3_4_03",
+      "level": 3,
+      "sceneKey": "ic_scene_travel",
+      "topicTitle": "Travel Choices",
+      "promptInstruction": "Discuss how to choose a travel destination according to your preferences, using the required word.",
+      "requiredWord": "选择",
+      "requiredPinyin": "xuǎnzé",
+      "requiredMeaning": "to choose / choice",
+      "topicKeywords": [
+        "旅行",
+        "地方",
+        "风景"
+      ],
+      "minChars": 6,
+      "sampleSentence": "你应该根据自己的兴趣来选择旅游的地方。",
+      "samplePinyin": "nǐ yīnggāi gēnjù zìjǐ de xìngqù lái xuǎnzé lǚyóu de dìfang.",
+      "sampleEnglish": "You should choose the travel destination according to your own interests."
+    },
+    {
+      "id": "bs_3_5_1",
+      "level": 3,
+      "sceneKey": "ic_scene_apple",
+      "topicTitle": "Healthy Fruit Choices",
+      "promptInstruction": "Explain why you should eat more fruit every day using the required word.",
+      "requiredWord": "如果",
+      "requiredPinyin": "rúguǒ",
+      "requiredMeaning": "if",
+      "topicKeywords": [
+        "水果",
+        "健康",
+        "身体"
+      ],
+      "minChars": 6,
+      "sampleSentence": "如果你每天吃一个苹果，身体会更健康。",
+      "samplePinyin": "rú guǒ nǐ měi tiān chī yí gè píng guǒ, shēn tǐ huì gèng jiàn kāng.",
+      "sampleEnglish": "If you eat an apple every day, your body will be healthier."
+    },
+    {
+      "id": "bs_3_6_01",
+      "level": 3,
+      "sceneKey": "ic_scene_apple",
+      "topicTitle": "健康的饮食",
+      "promptInstruction": "请用“重要”描述苹果对健康的作用。",
+      "requiredWord": "重要",
+      "requiredPinyin": "zhòngyào",
+      "requiredMeaning": "important",
+      "topicKeywords": [
+        "苹果",
+        "健康",
+        "身体"
+      ],
+      "minChars": 6,
+      "sampleSentence": "每天吃一个苹果对健康非常重要。",
+      "samplePinyin": "měitiān chī yí gè píngguǒ duì jiànkāng fēicháng zhòngyào.",
+      "sampleEnglish": "Eating an apple every day is very important for health."
+    },
+    {
+      "id": "bs_4_1_01",
+      "level": 4,
+      "sceneKey": "ic_scene_apple",
+      "topicTitle": "Apple Market Price",
+      "promptInstruction": "Describe the market price of apples using the required word.",
+      "requiredWord": "价格",
+      "requiredPinyin": "jiàgé",
+      "requiredMeaning": "price",
+      "topicKeywords": [
+        "市场",
+        "水果",
+        "钱"
+      ],
+      "minChars": 6,
+      "sampleSentence": "这家店的苹果价格非常便宜。",
+      "samplePinyin": "zhè jiā diàn de píngguǒ jiàgé fēicháng piányí.",
+      "sampleEnglish": "The price of apples at this shop is very cheap."
+    },
+    {
+      "id": "bs_4_1_02",
+      "level": 4,
+      "sceneKey": "ic_scene_tea",
+      "topicTitle": "Tea Culture Research",
+      "promptInstruction": "Discuss tea research using the required word.",
+      "requiredWord": "研究",
+      "requiredPinyin": "yánjiū",
+      "requiredMeaning": "research",
+      "topicKeywords": [
+        "茶",
+        "文化",
+        "历史"
+      ],
+      "minChars": 6,
+      "sampleSentence": "他们正在研究中国茶文化。",
+      "samplePinyin": "tāmen zhèngzài yánjiū zhōngguó chá wénhuà.",
+      "sampleEnglish": "They are researching Chinese tea culture."
+    },
+    {
+      "id": "bs_4_1_03",
+      "level": 4,
+      "sceneKey": "ic_scene_rain",
+      "topicTitle": "Rain and Traffic",
+      "promptInstruction": "Explain how rain affects traffic using the required word.",
+      "requiredWord": "由于",
+      "requiredPinyin": "yóuyú",
+      "requiredMeaning": "due to",
+      "topicKeywords": [
+        "天气",
+        "上班",
+        "迟到"
+      ],
+      "minChars": 6,
+      "sampleSentence": "由于下雨，路上的车非常多。",
+      "samplePinyin": "yóuyú xià yǔ, lùshang de chē fēicháng duō.",
+      "sampleEnglish": "Due to the rain, there are many cars on the road."
+    },
+    {
+      "id": "bs_4_1_04",
+      "level": 4,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "Reading Skills",
+      "promptInstruction": "Talk about improving reading ability using the required word.",
+      "requiredWord": "能力",
+      "requiredPinyin": "nénglì",
+      "requiredMeaning": "ability",
+      "topicKeywords": [
+        "读书",
+        "学习",
+        "提高"
+      ],
+      "minChars": 6,
+      "sampleSentence": "多读书可以提高我们的阅读能力。",
+      "samplePinyin": "duō dú shū kěyǐ tígāo wǒmen de yuèdú nénglì.",
+      "sampleEnglish": "Reading more can improve our reading ability."
+    },
+    {
+      "id": "bs_4_1_05",
+      "level": 4,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "Market Economy",
+      "promptInstruction": "Describe the current shopping market using the required word.",
+      "requiredWord": "市场",
+      "requiredPinyin": "shìchǎng",
+      "requiredMeaning": "market",
+      "topicKeywords": [
+        "买东西",
+        "经济",
+        "发展"
+      ],
+      "minChars": 6,
+      "sampleSentence": "这家商场在市场上很有名。",
+      "samplePinyin": "zhè jiā shāngchǎng zài shìchǎng shàng hěn yǒumíng.",
+      "sampleEnglish": "This shopping mall is very famous in the market."
+    },
+    {
+      "id": "bs_4_1_06",
+      "level": 4,
+      "sceneKey": "ic_scene_work",
+      "topicTitle": "Work Management",
+      "promptInstruction": "Describe office management duties using the required word.",
+      "requiredWord": "管理",
+      "requiredPinyin": "guǎnlǐ",
+      "requiredMeaning": "management",
+      "topicKeywords": [
+        "公司",
+        "老板",
+        "工作"
+      ],
+      "minChars": 6,
+      "sampleSentence": "他负责公司的日常管理工作。",
+      "samplePinyin": "tā fùzé gōngsī de rìcháng guǎnlǐ gōngzuò.",
+      "sampleEnglish": "He is responsible for the company's daily management work."
+    },
+    {
+      "id": "bs_4_1_08",
+      "level": 4,
+      "sceneKey": "ic_scene_sport",
+      "topicTitle": "Sports Activities",
+      "promptInstruction": "Talk about participating in sports activities using the required word.",
+      "requiredWord": "活动",
+      "requiredPinyin": "huódòng",
+      "requiredMeaning": "activity",
+      "topicKeywords": [
+        "运动",
+        "健康",
+        "周末"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我们周末去参加体育活动吧。",
+      "samplePinyin": "wǒmen zhōumò qù cānjiā tǐyù huódòng ba.",
+      "sampleEnglish": "Let's go participate in sports activities this weekend."
+    },
+    {
+      "id": "bs_4_1_09",
+      "level": 4,
+      "sceneKey": "ic_scene_travel",
+      "topicTitle": "International Travel",
+      "promptInstruction": "Discuss international travel plans using the required word.",
+      "requiredWord": "国际",
+      "requiredPinyin": "guójì",
+      "requiredMeaning": "international",
+      "topicKeywords": [
+        "旅游",
+        "飞机",
+        "护照"
+      ],
+      "minChars": 6,
+      "sampleSentence": "这座城市有一个国际机场。",
+      "samplePinyin": "zhè zuò chéngshì yǒu yí gè guójì jīchǎng.",
+      "sampleEnglish": "This city has an international airport."
+    },
+    {
+      "id": "bs_4_2_02",
+      "level": 4,
+      "sceneKey": "ic_scene_tea",
+      "topicTitle": "Tea Culture Research",
+      "promptInstruction": "Explain the research on tea culture and social impact using the word 研究.",
+      "requiredWord": "研究",
+      "requiredPinyin": "yánjiū",
+      "requiredMeaning": "to study, research",
+      "topicKeywords": [
+        "茶",
+        "文化",
+        "社会",
+        "研究"
+      ],
+      "minChars": 6,
+      "sampleSentence": "专家们正在对中国茶文化进行深入研究。",
+      "samplePinyin": "Zhuānjiāmen zhèngzài duì zhōngguó chá wénhuà jìnxíng shēnrù yánjiū.",
+      "sampleEnglish": "Experts are conducting in-depth research on Chinese tea culture."
+    },
+    {
+      "id": "bs_4_2_03",
+      "level": 4,
+      "sceneKey": "ic_scene_rain",
+      "topicTitle": "Rainy Weather Situation",
+      "promptInstruction": "Describe the current weather situation and travel arrangements using the word 情况.",
+      "requiredWord": "情况",
+      "requiredPinyin": "qíngkuàng",
+      "requiredMeaning": "situation, condition",
+      "topicKeywords": [
+        "雨",
+        "天气",
+        "交通",
+        "情况"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我们需要了解今天下午的雨天交通情况。",
+      "samplePinyin": "Wǒmen xūyào liǎojiě jīntiān xiàwǔ de yǔtiān jiāotōng qíngkuàng.",
+      "sampleEnglish": "We need to understand this afternoon's rainy day traffic situation."
+    },
+    {
+      "id": "bs_4_2_04",
+      "level": 4,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "Library Management",
+      "promptInstruction": "Discuss library book management and student support using the word 管理.",
+      "requiredWord": "管理",
+      "requiredPinyin": "guǎnlǐ",
+      "requiredMeaning": "to manage, management",
+      "topicKeywords": [
+        "书",
+        "图书馆",
+        "学生",
+        "管理"
+      ],
+      "minChars": 6,
+      "sampleSentence": "学校图书馆的使用规则需要进一步管理。",
+      "samplePinyin": "Xuéxiào túshūguǎn de shǐyòng guīzé xūyào jìn yí bù guǎnlǐ.",
+      "sampleEnglish": "The usage rules of the school library need further management."
+    },
+    {
+      "id": "bs_4_2_05",
+      "level": 4,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "Shop Economic Activity",
+      "promptInstruction": "Describe the economic activities and market sales in the shop using the word 市场.",
+      "requiredWord": "市场",
+      "requiredPinyin": "shìchǎng",
+      "requiredMeaning": "market",
+      "topicKeywords": [
+        "商店",
+        "经济",
+        "价格",
+        "市场"
+      ],
+      "minChars": 6,
+      "sampleSentence": "这家商店在目前的市场竞争中表现很好。",
+      "samplePinyin": "Zhè jiā shāngdiàn zài mùqián de shìchǎng jìngzhēng zhōng biǎoxiàn hěn hǎo.",
+      "sampleEnglish": "This shop performs very well in the current market competition."
+    },
+    {
+      "id": "bs_4_2_07",
+      "level": 4,
+      "sceneKey": "ic_scene_travel",
+      "topicTitle": "International Travel",
+      "promptInstruction": "Discuss international travel connections and tourism development using the word 国际.",
+      "requiredWord": "国际",
+      "requiredPinyin": "guójì",
+      "requiredMeaning": "international",
+      "topicKeywords": [
+        "旅游",
+        "飞机",
+        "经济",
+        "国际"
+      ],
+      "minChars": 6,
+      "sampleSentence": "这次旅行让我们可以参加国际文化交流。",
+      "samplePinyin": "Zhè cì lǚxíng ràng wǒmen kěyǐ cānjiā guójì wénhuà jiāoliú.",
+      "sampleEnglish": "This trip allows us to participate in international cultural exchanges."
+    },
+    {
+      "id": "bs_4_2_08",
+      "level": 4,
+      "sceneKey": "ic_scene_work",
+      "topicTitle": "Work Technology Application",
+      "promptInstruction": "Explain the application of new technology in the workplace using the word 技术.",
+      "requiredWord": "技术",
+      "requiredPinyin": "jìshù",
+      "requiredMeaning": "technology, technique",
+      "topicKeywords": [
+        "工作",
+        "公司",
+        "发展",
+        "技术"
+      ],
+      "minChars": 6,
+      "sampleSentence": "公司使用这种新技术的部门取得了成功。",
+      "samplePinyin": "Gōngsī shǐyòng zhè zhǒng xīn jìshù de bùmén qǔdé le chénggōng.",
+      "sampleEnglish": "The department using this new technology in the company achieved success."
+    },
+    {
+      "id": "bs_4_2_09",
+      "level": 4,
+      "sceneKey": "ic_scene_sport",
+      "topicTitle": "Sports Activity Ability",
+      "promptInstruction": "Talk about sports training and the improvement of physical ability using the word 能力.",
+      "requiredWord": "能力",
+      "requiredPinyin": "nénglì",
+      "requiredMeaning": "ability, capability",
+      "topicKeywords": [
+        "运动",
+        "比赛",
+        "身体",
+        "能力"
+      ],
+      "minChars": 6,
+      "sampleSentence": "坚持体育锻炼能有效提高我们的运动能力。",
+      "samplePinyin": "Jiānchí tǐyù duànliàn néng yǒuxiào tígāo wǒmen de yùndòng nénglì.",
+      "sampleEnglish": "Persisting in physical exercise can effectively improve our athletic ability."
+    },
+    {
+      "id": "bs_4_2_10",
+      "level": 4,
+      "sceneKey": "ic_scene_movie",
+      "topicTitle": "Movie Industry Results",
+      "promptInstruction": "Discuss movie production results and audience reaction using the word 结果.",
+      "requiredWord": "结果",
+      "requiredPinyin": "jiéguǒ",
+      "requiredMeaning": "result, outcome",
+      "topicKeywords": [
+        "电影",
+        "观众",
+        "艺术",
+        "结果"
+      ],
+      "minChars": 6,
+      "sampleSentence": "这部新电影的票房结果达到了预期目标。",
+      "samplePinyin": "Zhè bù xīn diànyǐng de piàofáng jiéguǒ dádào le yùqí mùbiāo.",
+      "sampleEnglish": "The box office result of this new movie reached the expected goal."
+    },
+    {
+      "id": "bs_4_3_01",
+      "level": 4,
+      "sceneKey": "ic_scene_apple",
+      "topicTitle": "Market Economy",
+      "promptInstruction": "Describe the apple market situation using the required word.",
+      "requiredWord": "市场",
+      "requiredPinyin": "shìchǎng",
+      "requiredMeaning": "market",
+      "topicKeywords": [
+        "水果",
+        "经济",
+        "价格"
+      ],
+      "minChars": 6,
+      "sampleSentence": "这家水果市场的苹果价格最近在增加。",
+      "samplePinyin": "zhè jiā shuǐguǒ shìchǎng de píngguǒ jiàgé zuìjìn zài zēngjiā.",
+      "sampleEnglish": "The apple prices in this fruit market have been increasing recently."
+    },
+    {
+      "id": "bs_4_3_02",
+      "level": 4,
+      "sceneKey": "ic_scene_tea",
+      "topicTitle": "Cultural Activity",
+      "promptInstruction": "Discuss the tea ceremony activity using the required word.",
+      "requiredWord": "活动",
+      "requiredPinyin": "huódòng",
+      "requiredMeaning": "activity",
+      "topicKeywords": [
+        "茶艺",
+        "文化",
+        "交流"
+      ],
+      "minChars": 6,
+      "sampleSentence": "我们在茶馆举行了一场中国茶艺活动。",
+      "samplePinyin": "wǒ men zài chá guǎn jǔ xíng le yī chǎng zhōng guó chá yì huó dòng.",
+      "sampleEnglish": "We held a Chinese tea art activity at the teahouse."
+    },
+    {
+      "id": "bs_4_3_03",
+      "level": 4,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "Education Research",
+      "promptInstruction": "Explain the textbook research project using the required word.",
+      "requiredWord": "研究",
+      "requiredPinyin": "yánjiū",
+      "requiredMeaning": "research",
+      "topicKeywords": [
+        "教育",
+        "书籍",
+        "知识"
+      ],
+      "minChars": 6,
+      "sampleSentence": "教育专家正在研究这本书里的内容。",
+      "samplePinyin": "jiào yù zhuān jiā zhèng zài yán jiū zhè běn shū lǐ de nèi róng.",
+      "sampleEnglish": "Education experts are currently researching the content in this book."
+    },
+    {
+      "id": "bs_4_3_04",
+      "level": 4,
+      "sceneKey": "ic_scene_hospital",
+      "topicTitle": "Medical Situation",
+      "promptInstruction": "Report the patient's medical condition using the required word.",
+      "requiredWord": "情况",
+      "requiredPinyin": "qíngkuàng",
+      "requiredMeaning": "situation",
+      "topicKeywords": [
+        "医院",
+        "医生",
+        "病人"
+      ],
+      "minChars": 6,
+      "sampleSentence": "医生详细向记者说明了病人的情况。",
+      "samplePinyin": "yī shēng xiáng xì xiàng jì zhě shuō míng le bìng rén de qíng kuàng.",
+      "sampleEnglish": "The doctor explained the patient's condition in detail to the reporter."
+    },
+    {
+      "id": "bs_4_3_07",
+      "level": 4,
+      "sceneKey": "ic_scene_travel",
+      "topicTitle": "International Travel",
+      "promptInstruction": "Describe international tourism development using the required word.",
+      "requiredWord": "国际",
+      "requiredPinyin": "guójì",
+      "requiredMeaning": "international",
+      "topicKeywords": [
+        "旅游",
+        "飞机",
+        "发展"
+      ],
+      "minChars": 6,
+      "sampleSentence": "这座城市今年吸引了大量国际游客。",
+      "samplePinyin": "zhè zuò chéng shì jīn nián xī yǐn le dà liàng guó jì yóu kè.",
+      "sampleEnglish": "This city attracted a large number of international tourists this year."
+    },
+    {
+      "id": "bs_4_3_08",
+      "level": 4,
+      "sceneKey": "ic_scene_sport",
+      "topicTitle": "Sports Training",
+      "promptInstruction": "Discuss sports ability improvement using the required word.",
+      "requiredWord": "能力",
+      "requiredPinyin": "nénglì",
+      "requiredMeaning": "ability",
+      "topicKeywords": [
+        "运动",
+        "健康",
+        "训练"
+      ],
+      "minChars": 6,
+      "sampleSentence": "坚持跑步可以有效提高我们的身体能力。",
+      "samplePinyin": "jiān chí pǎo bù kě yǐ yǒu xiào tí gāo wǒ men de shēn tǐ néng lì.",
+      "sampleEnglish": "Persisting in running can effectively improve our physical ability."
+    },
+    {
+      "id": "bs_4_4_01",
+      "level": 4,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "Market Price Analysis",
+      "promptInstruction": "Describe the current market situation and price changes using the required word.",
+      "requiredWord": "市场",
+      "requiredPinyin": "shìchǎng",
+      "requiredMeaning": "market",
+      "topicKeywords": [
+        "价格",
+        "经济",
+        "增长",
+        "发展"
+      ],
+      "minChars": 6,
+      "sampleSentence": "目前这个产品的市场价格正在不断增长。",
+      "samplePinyin": "Mùqián zhège chǎnpǐn de shìchǎng jiàgé zhèngzài búduàn zēngzhǎng.",
+      "sampleEnglish": "At present, the market price of this product is constantly growing."
+    },
+    {
+      "id": "bs_4_4_02",
+      "level": 4,
+      "sceneKey": "ic_scene_work",
+      "topicTitle": "Management and Technology",
+      "promptInstruction": "Explain how technology is being used in modern management through the required word.",
+      "requiredWord": "管理",
+      "requiredPinyin": "guǎnlǐ",
+      "requiredMeaning": "management",
+      "topicKeywords": [
+        "技术",
+        "部门",
+        "人员",
+        "能力"
+      ],
+      "minChars": 6,
+      "sampleSentence": "通过使用新技术可以提高公司的管理水平。",
+      "samplePinyin": "Tōngguò shǐyòng xīn jìshù kěyǐ tígāo gōngsī de guǎnlǐ shuǐpíng.",
+      "sampleEnglish": "Through the use of new technology, the management level of the company can be improved."
+    },
+    {
+      "id": "bs_5_1_01",
+      "level": 5,
+      "sceneKey": "ic_scene_apple",
+      "topicTitle": "Healthy Lifestyle",
+      "promptInstruction": "Describe why apples are considered beneficial for health.",
+      "requiredWord": "产品",
+      "requiredPinyin": "chǎnpǐn",
+      "requiredMeaning": "product",
+      "topicKeywords": [
+        "水果",
+        "健康",
+        "营养"
+      ],
+      "minChars": 7,
+      "sampleSentence": "这种有机苹果是一种非常健康的天然产品。",
+      "samplePinyin": "zhè zhǒng yǒujī píngguǒ shì yī zhǒng fēicháng jiànkāng de tiānrán chǎnpǐn.",
+      "sampleEnglish": "This kind of organic apple is a very healthy natural product."
+    },
+    {
+      "id": "bs_5_1_02",
+      "level": 5,
+      "sceneKey": "ic_scene_tea",
+      "topicTitle": "Tea Culture",
+      "promptInstruction": "Explain how traditional tea culture is passed down.",
+      "requiredWord": "发展",
+      "requiredPinyin": "fāzhǎn",
+      "requiredMeaning": "development",
+      "topicKeywords": [
+        "茶文化",
+        "传统",
+        "历史"
+      ],
+      "minChars": 7,
+      "sampleSentence": "中国茶文化经历了数千年的发展。",
+      "samplePinyin": "zhōngguó chá wénhuà jīnglì le shù qiān nián de fāzhǎn.",
+      "sampleEnglish": "Chinese tea culture has experienced thousands of years of development."
+    },
+    {
+      "id": "bs_5_1_03",
+      "level": 5,
+      "sceneKey": "ic_scene_rain",
+      "topicTitle": "Rainy Day Mood",
+      "promptInstruction": "Discuss your thoughts and feelings on a rainy day.",
+      "requiredWord": "根据",
+      "requiredPinyin": "gēnjù",
+      "requiredMeaning": "according to",
+      "topicKeywords": [
+        "天气",
+        "心情",
+        "计划"
+      ],
+      "minChars": 7,
+      "sampleSentence": "根据天气预报今天下午会下一场大雨。",
+      "samplePinyin": "gēnjù tiānqì yùbào jīntiān xiàwǔ huì xià yī chǎng dàyǔ.",
+      "sampleEnglish": "According to the weather forecast, it will rain heavily this afternoon."
+    },
+    {
+      "id": "bs_5_1_04",
+      "level": 5,
+      "sceneKey": "ic_scene_sun",
+      "topicTitle": "Sunny Outdoors",
+      "promptInstruction": "Describe activities you can do in the bright sunshine.",
+      "requiredWord": "活动",
+      "requiredPinyin": "huódòng",
+      "requiredMeaning": "activity",
+      "topicKeywords": [
+        "阳光",
+        "户外",
+        "运动"
+      ],
+      "minChars": 7,
+      "sampleSentence": "阳光正好我们去公园参加户外活动吧。",
+      "samplePinyin": "yángguāng zhènghǎo wǒmen qù gōngyuán cānjiā hùwài huódòng ba.",
+      "sampleEnglish": "The sunshine is just right, let us go to the park to participate in outdoor activities."
+    },
+    {
+      "id": "bs_5_1_05",
+      "level": 5,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "Reading Habits",
+      "promptInstruction": "Explain the importance of reading good books regularly.",
+      "requiredWord": "网络",
+      "requiredPinyin": "wǎngluò",
+      "requiredMeaning": "network",
+      "topicKeywords": [
+        "阅读",
+        "知识",
+        "电子书"
+      ],
+      "minChars": 7,
+      "sampleSentence": "现在很多人喜欢通过网络阅读电子书籍。",
+      "samplePinyin": "xiànzài hěn duō rén xǐhuān tōngguò wǎngluò yuèdú diànzǐ shūjí.",
+      "sampleEnglish": "Now many people like to read e-books through the internet."
+    },
+    {
+      "id": "bs_5_1_06",
+      "level": 5,
+      "sceneKey": "ic_scene_cat",
+      "topicTitle": "Pet Care",
+      "promptInstruction": "Share how to take good care of a pet cat at home.",
+      "requiredWord": "保护",
+      "requiredPinyin": "bǎohù",
+      "requiredMeaning": "protect",
+      "topicKeywords": [
+        "宠物",
+        "猫咪",
+        "照顾"
+      ],
+      "minChars": 7,
+      "sampleSentence": "我们应该从小事做起保护动物的权益。",
+      "samplePinyin": "wǒmen yīnggāi cóng xiǎoshì zuò qǐ bǎohù dòngwù de quányì.",
+      "sampleEnglish": "We should start from small things to protect the rights of animals."
+    },
+    {
+      "id": "bs_5_1_07",
+      "level": 5,
+      "sceneKey": "ic_scene_train",
+      "topicTitle": "Train Travel",
+      "promptInstruction": "Describe the convenience of high-speed train travel.",
+      "requiredWord": "交通",
+      "requiredPinyin": "jiāotōng",
+      "requiredMeaning": "traffic",
+      "topicKeywords": [
+        "火车",
+        "旅行",
+        "速度"
+      ],
+      "minChars": 7,
+      "sampleSentence": "高铁让城市之间的交通变得更加方便。",
+      "samplePinyin": "gāotiě ràng chéngshì zhī jiān de jiāotōng biàn de gèngjiā fāngbiàn.",
+      "sampleEnglish": "High-speed rail makes transportation between cities much more convenient."
+    },
+    {
+      "id": "bs_5_1_08",
+      "level": 5,
+      "sceneKey": "ic_scene_food",
+      "topicTitle": "Healthy Diet",
+      "promptInstruction": "Discuss the role of a balanced diet in daily life.",
+      "requiredWord": "营养",
+      "requiredPinyin": "yíngyǎng",
+      "requiredMeaning": "nutrition",
+      "topicKeywords": [
+        "饮食",
+        "健康",
+        "食物"
+      ],
+      "minChars": 7,
+      "sampleSentence": "每天摄入充足的营养对身体非常重要。",
+      "samplePinyin": "měitiān shè rù chōngzú de yíngyǎng duì shēntǐ fēicháng zhòngyào.",
+      "sampleEnglish": "Getting adequate nutrition every day is very important for the body."
+    },
+    {
+      "id": "bs_5_1_09",
+      "level": 5,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "Shopping Experience",
+      "promptInstruction": "Describe a recent shopping experience in a large mall.",
+      "requiredWord": "服务",
+      "requiredPinyin": "fúwù",
+      "requiredMeaning": "service",
+      "topicKeywords": [
+        "商场",
+        "买东西",
+        "顾客"
+      ],
+      "minChars": 7,
+      "sampleSentence": "这家商场的员工提供非常热情的服务。",
+      "samplePinyin": "zhè jiā shāngchǎng de yuángōng tígōng fēicháng rèqíng de fúwù.",
+      "sampleEnglish": "The staff of this shopping mall provide very enthusiastic service."
+    },
+    {
+      "id": "bs_5_1_10",
+      "level": 5,
+      "sceneKey": "ic_scene_clock",
+      "topicTitle": "Time Management",
+      "promptInstruction": "Explain why effective time management is crucial.",
+      "requiredWord": "重要",
+      "requiredPinyin": "zhòngyào",
+      "requiredMeaning": "important",
+      "topicKeywords": [
+        "时间",
+        "效率",
+        "计划"
+      ],
+      "minChars": 7,
+      "sampleSentence": "合理安排每一分钟的时间是非常重要的。",
+      "samplePinyin": "hélǐ ānpái měi yī fēnzhōng de shíjiān shì fēicháng zhòngyào de.",
+      "sampleEnglish": "Reasonably arranging every minute of time is very important."
+    },
+    {
+      "id": "bs_6_1_01",
+      "level": 6,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "企业上市融资",
+      "promptInstruction": "请用“上市”描述公司的最新商业计划。",
+      "requiredWord": "上市",
+      "requiredPinyin": "shàngshì",
+      "requiredMeaning": "go public",
+      "topicKeywords": [
+        "公司",
+        "股份",
+        "融资",
+        "市场"
+      ],
+      "minChars": 8,
+      "sampleSentence": "这家高科技公司计划于明年正式上市。",
+      "samplePinyin": "zhè jiā gāo kējì gōngsī jìhuà yú míngnián zhèngshì shàngshì.",
+      "sampleEnglish": "This high-tech company plans to officially go public next year."
+    },
+    {
+      "id": "bs_6_1_02",
+      "level": 6,
+      "sceneKey": "ic_scene_work",
+      "topicTitle": "经济投资决策",
+      "promptInstruction": "请用“投资”谈谈你对未来项目的看法。",
+      "requiredWord": "投资",
+      "requiredPinyin": "tóuzī",
+      "requiredMeaning": "invest",
+      "topicKeywords": [
+        "项目",
+        "资金",
+        "回报",
+        "风险"
+      ],
+      "minChars": 8,
+      "sampleSentence": "他们在该项目中投入了大量资金进行投资。",
+      "samplePinyin": "tāmen zài gāi xiàngmù zhōng tóurù le dàliàng zījīn jìnxíng tóuzī.",
+      "sampleEnglish": "They invested a large amount of capital in this project."
+    },
+    {
+      "id": "bs_6_1_03",
+      "level": 6,
+      "sceneKey": "ic_scene_home",
+      "topicTitle": "金融资产管理",
+      "promptInstruction": "请用“资产”说明如何进行财富管理。",
+      "requiredWord": "资产",
+      "requiredPinyin": "zīchǎn",
+      "requiredMeaning": "assets",
+      "topicKeywords": [
+        "财富",
+        "管理",
+        "增值",
+        "配置"
+      ],
+      "minChars": 8,
+      "sampleSentence": "合理配置个人资产可以有效降低财务风险。",
+      "samplePinyin": "hélǐ pèizhì gèrén zīchǎn kěyǐ yǒuxiào jiàngdī cáiwù fēngxiǎn.",
+      "sampleEnglish": "Rational allocation of personal assets can effectively reduce financial risks."
+    },
+    {
+      "id": "bs_6_1_04",
+      "level": 6,
+      "sceneKey": "ic_scene_hospital",
+      "topicTitle": "医疗救治情况",
+      "promptInstruction": "请用“患者”描述医院当前的救治工作。",
+      "requiredWord": "患者",
+      "requiredPinyin": "huànzhě",
+      "requiredMeaning": "patient",
+      "topicKeywords": [
+        "医院",
+        "医生",
+        "治疗",
+        "康复"
+      ],
+      "minChars": 8,
+      "sampleSentence": "医护人员正在全力以赴救治每一位患者。",
+      "samplePinyin": "yīhù rényuán zhèngzài quánlì yǐfù jiùzhì měi yī wèi huànzhě.",
+      "sampleEnglish": "Medical staff are going all out to treat every patient."
+    },
+    {
+      "id": "bs_6_1_05",
+      "level": 6,
+      "sceneKey": "ic_scene_park",
+      "topicTitle": "城市发展规划",
+      "promptInstruction": "请用“规划”谈谈城市未来的绿化建设。",
+      "requiredWord": "规划",
+      "requiredPinyin": "guīhuà",
+      "requiredMeaning": "planning",
+      "topicKeywords": [
+        "城市",
+        "发展",
+        "建设",
+        "环境"
+      ],
+      "minChars": 8,
+      "sampleSentence": "市政府发布了最新的城市生态公园规划。",
+      "samplePinyin": "shì zhèngfǔ fābù le zuìxīn de chéngshì shēngtài gōngyuán guīhuà.",
+      "sampleEnglish": "The municipal government released the latest urban ecological park planning."
+    },
+    {
+      "id": "bs_6_1_06",
+      "level": 6,
+      "sceneKey": "ic_scene_phone",
+      "topicTitle": "官方消息透露",
+      "promptInstruction": "请用“透露”说明发言人对媒体说的话。",
+      "requiredWord": "透露",
+      "requiredPinyin": "tòulù",
+      "requiredMeaning": "reveal / disclose",
+      "topicKeywords": [
+        "消息",
+        "发言人",
+        "媒体",
+        "细节"
+      ],
+      "minChars": 8,
+      "sampleSentence": "知情人士向记者透露了本次合作的细节。",
+      "samplePinyin": "zhīqíng rénshì xiàng jìzhě tòulù le běncì hézuò de xìjié.",
+      "sampleEnglish": "An insider revealed the details of this cooperation to reporters."
+    },
+    {
+      "id": "bs_6_1_07",
+      "level": 6,
+      "sceneKey": "ic_scene_clock",
+      "topicTitle": "金融市场贷款",
+      "promptInstruction": "请用“贷款”谈谈企业融资的渠道。",
+      "requiredWord": "贷款",
+      "requiredPinyin": "dàikuǎn",
+      "requiredMeaning": "loan",
+      "topicKeywords": [
+        "银行",
+        "利息",
+        "企业",
+        "资金"
+      ],
+      "minChars": 8,
+      "sampleSentence": "这家中小企业顺利获得了银行的贷款支持。",
+      "samplePinyin": "zhè jiā zhǒngxiǎo qǐyè shùnlì huòdé le yínháng de dàikuǎn zhīchí.",
+      "sampleEnglish": "This small and medium-sized enterprise successfully obtained bank loan support."
+    },
+    {
+      "id": "bs_6_1_08",
+      "level": 6,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "政策规范实施",
+      "promptInstruction": "请用“规范”谈谈行业标准的建立。",
+      "requiredWord": "规范",
+      "requiredPinyin": "guīfàn",
+      "requiredMeaning": "standard / regulate",
+      "topicKeywords": [
+        "标准",
+        "行业",
+        "管理",
+        "秩序"
+      ],
+      "minChars": 8,
+      "sampleSentence": "新出台的政策有效规范了市场竞争秩序。",
+      "samplePinyin": "xīn chūtái de zhèngcè yǒuxiào guīfàn le shìchǎng jìngzhēng zhìxù.",
+      "sampleEnglish": "The newly introduced policy effectively regulated the market competition order."
+    },
+    {
+      "id": "bs_6_1_09",
+      "level": 6,
+      "sceneKey": "ic_scene_travel",
+      "topicTitle": "基金项目发行",
+      "promptInstruction": "请用“发行”说明金融产品的推出。",
+      "requiredWord": "发行",
+      "requiredPinyin": "fāxíng",
+      "requiredMeaning": "issue / publish",
+      "topicKeywords": [
+        "债券",
+        "金融",
+        "机构",
+        "产品"
+      ],
+      "minChars": 8,
+      "sampleSentence": "该金融机构决定在下个月发行新型基金。",
+      "samplePinyin": "gāi jīnróng jīgòu juédìng zài xià gè yuè fāxíng xīnxíng jījīn.",
+      "sampleEnglish": "The financial institution decided to issue a new type of fund next month."
+    },
+    {
+      "id": "bs_6_1_10",
+      "level": 6,
+      "sceneKey": "ic_scene_train",
+      "topicTitle": "宏观经济政策",
+      "promptInstruction": "请用“政策”表达对经济发展的期待。",
+      "requiredWord": "政策",
+      "requiredPinyin": "zhèngcè",
+      "requiredMeaning": "policy",
+      "topicKeywords": [
+        "国家",
+        "经济",
+        "发展",
+        "支持"
+      ],
+      "minChars": 8,
+      "sampleSentence": "一系列利好政策推动了实体经济的复苏。",
+      "samplePinyin": "yī xìliè lìhǎo zhèngcè tuīdòng le shítǐ jīngjì de fùsū.",
+      "sampleEnglish": "A series of favorable policies promoted the recovery of the real economy."
+    },
+    {
+      "id": "bs_7_1_01",
+      "level": 7,
+      "sceneKey": "ic_scene_apple",
+      "topicTitle": "水果品质管理",
+      "promptInstruction": "Describe the product quality using the required word.",
+      "requiredWord": "品",
+      "requiredPinyin": "pǐn",
+      "requiredMeaning": "product",
+      "topicKeywords": [
+        "水果",
+        "质量",
+        "管理"
+      ],
+      "minChars": 7,
+      "sampleSentence": "这家公司的苹果品质一直保持得很好。",
+      "samplePinyin": "zhè jiā gōng sī de píng guǒ pǐn zhì yì zhí bǎo chí de hěn hǎo 。",
+      "sampleEnglish": "The apple quality of this company has always been maintained very well."
+    },
+    {
+      "id": "bs_7_1_02",
+      "level": 7,
+      "sceneKey": "ic_scene_work",
+      "topicTitle": "战略发展规划",
+      "promptInstruction": "Explain the business strategy using the required word.",
+      "requiredWord": "战略",
+      "requiredPinyin": "zhànlüè",
+      "requiredMeaning": "strategy",
+      "topicKeywords": [
+        "公司",
+        "发展",
+        "规划"
+      ],
+      "minChars": 7,
+      "sampleSentence": "我们需要制定一个新的长期发展战略。",
+      "samplePinyin": "wǒ men xū yào zhì dìng yí gè xīn de cháng qī fā zhǎn zhàn lüè 。",
+      "sampleEnglish": "We need to formulate a new long-term development strategy."
+    },
+    {
+      "id": "bs_7_1_03",
+      "level": 7,
+      "sceneKey": "ic_scene_shop",
+      "topicTitle": "房地产市场分析",
+      "promptInstruction": "Discuss the real estate market using the required word.",
+      "requiredWord": "房地产",
+      "requiredPinyin": "fángdìchǎn",
+      "requiredMeaning": "real estate",
+      "topicKeywords": [
+        "市场",
+        "投资",
+        "经济"
+      ],
+      "minChars": 7,
+      "sampleSentence": "近期房地产市场的价格波动比较明显。",
+      "samplePinyin": "jìn qī fáng dì chǎn shì chǎng de jià gé bō dòng bǐ jiào míng xiǎn 。",
+      "sampleEnglish": "The price fluctuation in the real estate market has been quite obvious recently."
+    },
+    {
+      "id": "bs_7_1_04",
+      "level": 7,
+      "sceneKey": "ic_scene_hospital",
+      "topicTitle": "临床医学研究",
+      "promptInstruction": "Talk about medical trials using the required word.",
+      "requiredWord": "临床",
+      "requiredPinyin": "línchuáng",
+      "requiredMeaning": "clinical",
+      "topicKeywords": [
+        "医院",
+        "医生",
+        "研究"
+      ],
+      "minChars": 7,
+      "sampleSentence": "这种新药目前正在进行第三阶段临床试验。",
+      "samplePinyin": "zhè zhǒng xīn yào mù qián zhèng zài jìn xíng dì sān jiē duàn lín chuáng shì yàn 。",
+      "sampleEnglish": "This new drug is currently undergoing the third phase of clinical trials."
+    },
+    {
+      "id": "bs_7_1_05",
+      "level": 7,
+      "sceneKey": "ic_scene_travel",
+      "topicTitle": "经济指数变化",
+      "promptInstruction": "Report on the economic index using the required word.",
+      "requiredWord": "指数",
+      "requiredPinyin": "zhǐshù",
+      "requiredMeaning": "index",
+      "topicKeywords": [
+        "经济",
+        "数据",
+        "变化"
+      ],
+      "minChars": 7,
+      "sampleSentence": "今天的消费价格指数比上个月有所上升。",
+      "samplePinyin": "jīn tiān de xiāo fèi jià gé zhǐ shù bǐ shàng gè yuè yǒu suǒ shàng shēng 。",
+      "sampleEnglish": "Today's consumer price index has risen compared with last month."
+    },
+    {
+      "id": "bs_7_1_06",
+      "level": 7,
+      "sceneKey": "ic_scene_clock",
+      "topicTitle": "行政机关工作",
+      "promptInstruction": "Describe administrative work using the required word.",
+      "requiredWord": "行政",
+      "requiredPinyin": "xíngzhèng",
+      "requiredMeaning": "administrative",
+      "topicKeywords": [
+        "政府",
+        "机关",
+        "管理"
+      ],
+      "minChars": 7,
+      "sampleSentence": "行政机关应当不断提高工作效率和服务质量。",
+      "samplePinyin": "xíng zhèng jī guān yīng dāng bù duàn tí gāo gōng zuò xiào lǜ hé fú wù zhì liàng 。",
+      "sampleEnglish": "Administrative organs should constantly improve work efficiency and service quality."
+    },
+    {
+      "id": "bs_7_1_07",
+      "level": 7,
+      "sceneKey": "ic_scene_sport",
+      "topicTitle": "体育联赛报道",
+      "promptInstruction": "Talk about sports leagues using the required word.",
+      "requiredWord": "联赛",
+      "requiredPinyin": "liánsài",
+      "requiredMeaning": "league tournament",
+      "topicKeywords": [
+        "体育",
+        "比赛",
+        "球队"
+      ],
+      "minChars": 7,
+      "sampleSentence": "今年足球联赛的冠军争夺异常激烈。",
+      "samplePinyin": "jīn nián zú qiú lián sài de guàn jūn zhēng duó yì cháng jī liè 。",
+      "sampleEnglish": "This year's football league championship race is exceptionally fierce."
+    },
+    {
+      "id": "bs_7_1_08",
+      "level": 7,
+      "sceneKey": "ic_scene_book",
+      "topicTitle": "审计工作落实",
+      "promptInstruction": "Discuss audit implementation using the required word.",
+      "requiredWord": "审计",
+      "requiredPinyin": "shěnjì",
+      "requiredMeaning": "audit",
+      "topicKeywords": [
+        "财务",
+        "监督",
+        "工作"
+      ],
+      "minChars": 7,
+      "sampleSentence": "公司每年都会邀请专业机构进行财务审计。",
+      "samplePinyin": "gōng sī měi nián dōu huì yāo qǐng zhuān yè jī gòu jìn xíng cái wù shěn jì 。",
+      "sampleEnglish": "The company invites professional institutions to conduct financial audits every year."
+    },
+    {
+      "id": "bs_7_1_09",
+      "level": 7,
+      "sceneKey": "ic_scene_phone",
+      "topicTitle": "案件监管通报",
+      "promptInstruction": "Report on case supervision using the required word.",
+      "requiredWord": "监管",
+      "requiredPinyin": "jiānguǎn",
+      "requiredMeaning": "supervision and regulation",
+      "topicKeywords": [
+        "法律",
+        "案件",
+        "调查"
+      ],
+      "minChars": 7,
+      "sampleSentence": "相关部门正在对该行业进行严格的日常监管。",
+      "samplePinyin": "xiāng guān bù mén zhèng zài duì gāi háng yè jìn xíng yán gé de rì cháng jiān guǎn 。",
+      "sampleEnglish": "Relevant departments are conducting strict daily supervision of the industry."
+    },
+    {
+      "id": "bs_7_1_10",
+      "level": 7,
+      "sceneKey": "ic_scene_tea",
+      "topicTitle": "股东大会决议",
+      "promptInstruction": "Discuss shareholder meetings using the required word.",
+      "requiredWord": "股东",
+      "requiredPinyin": "gǔdōng",
+      "requiredMeaning": "shareholder",
+      "topicKeywords": [
+        "公司",
+        "股份",
+        "会议"
+      ],
+      "minChars": 7,
+      "sampleSentence": "全体股东一致通过了关于公司发展的重大决议。",
+      "samplePinyin": "quán tǐ gǔ dōng yí zhì tōng guò le guān yú gōng sī fā zhǎn de zhòng dà jué yì 。",
+      "sampleEnglish": "All shareholders unanimously passed the major resolution regarding the company's development."
+    }
+  ]
+}

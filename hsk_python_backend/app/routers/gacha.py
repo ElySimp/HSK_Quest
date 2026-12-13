@@ -53,15 +53,25 @@ LEGENDARY_POOL = [
 ]
 
 
+# Tiered duplicate bonuses: (coins, diamonds) alongside +15 affection
+DUPLICATE_REWARDS: dict[str, tuple[int, int]] = {
+    "common": (30, 0),
+    "rare": (90, 0),
+    "epic": (200, 0),
+    "legendary": (0, 400),
+    "secret": (0, 1500),
+}
+
+
 def _roll_single_pet() -> dict:
-    # Active summoning pool sums to 99.9% (1.0% Legendary, 4.9% Epic, 16.5% Rare, 77.5% Common)
-    # while the remaining 0.1% Secret tier awaits future Secret beasts.
-    roll = random.uniform(0.0, 0.999)
-    if roll < 0.010:
+    # Active summoning pool sums to 99.99% (0.5% Legendary, 5.0% Epic, 16.5% Rare, 77.99% Common)
+    # while 0.01% Secret tier is reserved for future Secret beasts.
+    roll = random.uniform(0.0, 0.9999)
+    if roll < 0.005:
         return random.choice(LEGENDARY_POOL)
-    elif roll < 0.059:
+    elif roll < 0.055:
         return random.choice(EPIC_POOL)
-    elif roll < 0.224:
+    elif roll < 0.220:
         return random.choice(RARE_POOL)
     else:
         return random.choice(COMMON_POOL)
@@ -107,16 +117,21 @@ async def pull_single_gacha(
     existing_pet = existing_pet_res.scalar_one_or_none()
 
     if existing_pet:
-        # Duplicate handling: boost affection and award bonus coins
+        # Tiered duplicate reward: boost affection (+15) and award coins or diamonds
         existing_pet.affection = min(100.0, existing_pet.affection + 15.0)
-        stats.coins += 40
+        dup_coins, dup_diamonds = DUPLICATE_REWARDS.get(existing_pet.rarity.lower(), (30, 0))
+        stats.coins += dup_coins
+        stats.diamonds += dup_diamonds
+        reward_str = f"+{dup_diamonds} Gems" if dup_diamonds > 0 else f"+{dup_coins} Coins"
 
         return GachaPullResponse(
             success=True,
             pet=build_pet_response(existing_pet),
             remaining_diamonds=stats.diamonds,
             is_new_companion=False,
-            message=f"Duplicate {existing_pet.name}! Affection +15, +40 Bonus Coins awarded!",
+            message=f"Duplicate {existing_pet.name}! Affection +15, {reward_str} awarded!",
+            duplicate_coins_awarded=dup_coins,
+            duplicate_diamonds_awarded=dup_diamonds,
         )
 
     # Check if user currently has an active pet
@@ -180,9 +195,11 @@ async def pull_ten_gacha(
     has_active_pet = any(p.is_active for p in owned_pets_map.values())
 
     result_pets = []
-    rarity_ranks = {"common": 1, "rare": 2, "epic": 3, "legendary": 4}
+    rarity_ranks = {"common": 1, "rare": 2, "epic": 3, "legendary": 4, "secret": 5}
     highest_rank = 1
     duplicate_count = 0
+    total_dup_coins = 0
+    total_dup_diamonds = 0
     added_new_pet = False
 
     for i in range(10):
@@ -193,10 +210,14 @@ async def pull_ten_gacha(
 
         pet_type = template["pet_type"]
         if pet_type in owned_pets_map:
-            # Duplicate
+            # Tiered duplicate reward
             p = owned_pets_map[pet_type]
             p.affection = min(100.0, p.affection + 15.0)
-            stats.coins += 40
+            dup_coins, dup_diamonds = DUPLICATE_REWARDS.get(p.rarity.lower(), (30, 0))
+            stats.coins += dup_coins
+            stats.diamonds += dup_diamonds
+            total_dup_coins += dup_coins
+            total_dup_diamonds += dup_diamonds
             duplicate_count += 1
             result_pets.append(p)
         else:
@@ -221,12 +242,18 @@ async def pull_ten_gacha(
     if added_new_pet:
         await db.flush()
 
-    inv_rarities = {1: "common", 2: "rare", 3: "epic", 4: "legendary"}
+    inv_rarities = {1: "common", 2: "rare", 3: "epic", 4: "legendary", 5: "secret"}
     highest_rarity_str = inv_rarities[highest_rank]
 
     msg = f"10x Summon complete! Highest rarity pulled: {highest_rarity_str.upper()}."
     if duplicate_count > 0:
-        msg += f" ({duplicate_count} duplicate pulls converted to Affection & Bonus Coins!)"
+        parts = []
+        if total_dup_coins > 0:
+            parts.append(f"+{total_dup_coins} Coins")
+        if total_dup_diamonds > 0:
+            parts.append(f"+{total_dup_diamonds} Gems")
+        bonus_desc = " & ".join(parts) if parts else "bonus rewards"
+        msg += f" ({duplicate_count} duplicate(s) -> +15 Affection each & {bonus_desc}!)"
 
     return GachaMultiPullResponse(
         success=True,
@@ -234,4 +261,6 @@ async def pull_ten_gacha(
         remaining_diamonds=stats.diamonds,
         highest_rarity=highest_rarity_str,
         message=msg,
+        duplicate_coins_awarded=total_dup_coins,
+        duplicate_diamonds_awarded=total_dup_diamonds,
     )

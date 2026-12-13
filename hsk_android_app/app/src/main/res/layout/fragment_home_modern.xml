@@ -1,0 +1,1338 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/home_modern_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent">
+
+    <ScrollView
+        android:id="@+id/scroll_home_modern"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:paddingBottom="0dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/layout_home_modern_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp">
+
+            <!-- 1. Editorial Greeting Header + Quiet Utility Orbs -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_modern_greeting_eyebrow"
+                        style="@style/HqText.Subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:textColor="@color/modern_text_secondary"
+                        android:textSize="13sp"
+                        tools:text="Good evening" />
+
+                    <TextView
+                        android:id="@+id/tv_modern_username"
+                        style="@style/HqText.Title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="@color/modern_text_primary"
+                        android:textSize="26sp"
+                        tools:text="Scholar" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:id="@+id/btn_home_bell"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_modern_circle_btn"
+                    android:clickable="true"
+                    android:contentDescription="@string/title_notifications"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_nav_notifications"
+                        app:tint="@color/modern_text_primary" />
+
+                    <View
+                        android:id="@+id/view_home_bell_dot"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="7dp"
+                        android:layout_marginEnd="7dp"
+                        android:background="@drawable/bg_modern_badge_dot"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btn_home_settings"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_modern_circle_btn"
+                    android:clickable="true"
+                    android:contentDescription="@string/title_settings"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_nav_settings"
+                        app:tint="@color/modern_text_primary" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btn_home_profile"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_modern_circle_btn"
+                    android:clickable="true"
+                    android:contentDescription="@string/nav_character"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/iv_home_profile_fallback"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_nav_profile"
+                        app:tint="@color/modern_text_primary" />
+
+                    <ImageView
+                        android:id="@+id/iv_home_profile_avatar"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/nav_character"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_modern_offline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_modern_pill"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="5dp"
+                android:text="Offline Mode · Progress syncs automatically"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="11.5sp"
+                android:visibility="gone" />
+
+            <!-- 2. Album-Art Style Companion & Adventure Focal Stage -->
+            <LinearLayout
+                android:id="@+id/card_modern_hero_stage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_modern_hero_stage"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <!-- Quiet Top Metadata Row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_modern_level_league"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_modern_pill"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:includeFontPadding="false"
+                        android:paddingHorizontal="11dp"
+                        android:paddingVertical="5dp"
+                        android:textColor="@color/modern_accent_ivory"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        tools:text="Lv. 5 · Bronze" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
+
+                    <LinearLayout
+                        android:id="@+id/pill_modern_gems"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:id="@+id/iv_modern_gem"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="@string/nav_gacha"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_modern_gem_faceted" />
+
+                        <TextView
+                            android:id="@+id/tv_modern_gems"
+                            style="@style/HqText.PixelStat"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:textColor="@color/modern_sky"
+                            android:textSize="13sp"
+                            tools:text="250" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/pill_modern_coins"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:id="@+id/iv_modern_coin"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="@string/nav_shop"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_modern_coin_minted" />
+
+                        <TextView
+                            android:id="@+id/tv_modern_coins"
+                            style="@style/HqText.PixelStat"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:textColor="@color/modern_accent_ivory"
+                            android:textSize="13sp"
+                            tools:text="840" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Center Artwork Focal Stage -->
+                <FrameLayout
+                    android:id="@+id/stage_modern_companion"
+                    android:layout_width="match_parent"
+                    android:layout_height="142dp"
+                    android:layout_marginTop="10dp"
+                    android:clickable="true"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:focusable="true">
+
+                    <View
+                        android:id="@+id/view_modern_sprite_halo"
+                        android:layout_width="136dp"
+                        android:layout_height="136dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_modern_sprite_halo" />
+
+                    <ImageView
+                        android:id="@+id/iv_modern_pet_sprite"
+                        android:layout_width="104dp"
+                        android:layout_height="104dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/nav_pet"
+                        android:scaleType="fitCenter" />
+
+                    <LinearLayout
+                        android:id="@+id/layout_modern_no_pet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <FrameLayout
+                            android:layout_width="58dp"
+                            android:layout_height="58dp"
+                            android:background="@drawable/bg_modern_circle_btn">
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_modern_sparkle"
+                                app:tint="@color/modern_accent_ivory" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tv_modern_no_pet_label"
+                            style="@style/HqText.Subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="Tap to summon a companion"
+                            android:textColor="@color/modern_text_secondary"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <!-- Bottom Editorial Info + Iconic Play CTA -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_modern_hero_title"
+                            style="@style/HqText.Title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/modern_text_primary"
+                            android:textSize="21sp"
+                            tools:text="Bamboo Panda" />
+
+                        <TextView
+                            android:id="@+id/tv_modern_hero_subtitle"
+                            style="@style/HqText.Subtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/modern_jade"
+                            android:textSize="12.5sp"
+                            tools:text="92% Bond · +15% Crit Aura" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.progressindicator.LinearProgressIndicator
+                                android:id="@+id/progress_modern_xp"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:max="100"
+                                android:progress="42"
+                                app:indicatorColor="@color/modern_accent_ivory"
+                                app:trackColor="@color/modern_progress_track"
+                                app:trackCornerRadius="3dp"
+                                app:trackThickness="4dp" />
+
+                            <TextView
+                                android:id="@+id/tv_modern_xp_caption"
+                                style="@style/HqText.Subtitle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="10dp"
+                                android:includeFontPadding="false"
+                                android:textColor="@color/modern_text_muted"
+                                android:textSize="11sp"
+                                tools:text="140 / 320 XP" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <FrameLayout
+                        android:id="@+id/btn_modern_continue"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/bg_modern_circle_accent"
+                        android:clickable="true"
+                        android:contentDescription="@string/home_start_adventure"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:layout_marginStart="2dp"
+                            android:src="@drawable/ic_modern_play"
+                            app:tint="@color/modern_accent_on" />
+                    </FrameLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 3. Clear Hero Vitality & Quick-Heal Card -->
+            <LinearLayout
+                android:id="@+id/card_modern_vitality"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/art_modern_card_vitality"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="13dp">
+
+                <FrameLayout
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_modern_circle_btn">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="Hero Vitality"
+                        android:src="@drawable/ic_modern_heart_glow" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/HqText.Title"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Hero Vitality"
+                            android:textColor="@color/modern_text_primary"
+                            android:textSize="13.5sp" />
+
+                        <TextView
+                            android:id="@+id/tv_modern_hp_value"
+                            style="@style/HqText.PixelStat"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/modern_jade"
+                            android:textSize="12.5sp"
+                            tools:text="85 / 100" />
+                    </LinearLayout>
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/progress_modern_hp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:max="100"
+                        android:progress="85"
+                        app:indicatorColor="@color/modern_jade"
+                        app:trackColor="@color/modern_progress_track"
+                        app:trackCornerRadius="3dp"
+                        app:trackThickness="5dp" />
+
+                    <TextView
+                        android:id="@+id/tv_modern_hp_status"
+                        style="@style/HqText.Subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/modern_text_secondary"
+                        android:textSize="11sp"
+                        tools:text="Eat food or potions in Satchel to restore HP" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_modern_heal"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minWidth="74dp"
+                    android:minHeight="36dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="Heal"
+                    android:textAllCaps="false"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="12sp"
+                    app:cornerRadius="18dp"
+                    app:icon="@drawable/ic_modern_heal_plus"
+                    app:iconGravity="textStart"
+                    app:iconPadding="5dp"
+                    app:iconSize="14dp"
+                    app:iconTint="@color/modern_jade" />
+            </LinearLayout>
+
+            <!-- 4. First-Time Studio Onboarding Guide (Auto-dismissed cleanly) -->
+            <LinearLayout
+                android:id="@+id/card_modern_guide"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_modern_card_raised"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:src="@drawable/ic_modern_info"
+                        app:tint="@color/modern_sky" />
+
+                    <TextView
+                        style="@style/HqText.Title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="Quick Studio Guide"
+                        android:textColor="@color/modern_text_primary"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_modern_guide_dismiss"
+                        style="@style/HqButton.Primary.Compact"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:minWidth="68dp"
+                        android:minHeight="32dp"
+                        android:paddingHorizontal="14dp"
+                        android:text="Got it"
+                        android:textAllCaps="false"
+                        android:textSize="11.5sp"
+                        app:cornerRadius="16dp" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:drawablePadding="8dp"
+                    android:drawableStart="@drawable/ic_modern_heal_plus"
+                    android:gravity="center_vertical"
+                    android:text="Watch your Hero Vitality bar above &amp; tap Heal before tough fights."
+                    android:textColor="@color/modern_text_secondary"
+                    android:textSize="11.5sp" />
+
+                <TextView
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:drawablePadding="8dp"
+                    android:drawableStart="@drawable/ic_modern_apps"
+                    android:gravity="center_vertical"
+                    android:text="Tap the grid orb at bottom-right to open Quests, Summon, Market &amp; League."
+                    android:textColor="@color/modern_text_secondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <!-- 5. Conditional Daily Check-in Ribbon (hidden cleanly after claim) -->
+            <LinearLayout
+                android:id="@+id/card_modern_daily"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_modern_bounty_ribbon"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <FrameLayout
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_modern_circle_btn">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_modern_sparkle"
+                        app:tint="@color/modern_accent_ivory" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_modern_daily_title"
+                        style="@style/HqText.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/modern_text_primary"
+                        android:textSize="14sp"
+                        tools:text="Daily Check-in · Day 3" />
+
+                    <TextView
+                        android:id="@+id/tv_modern_daily_reward"
+                        style="@style/HqText.Subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/modern_accent_ivory"
+                        android:textSize="12sp"
+                        tools:text="+50 Coins ready" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_modern_claim_daily"
+                    style="@style/HqButton.Primary.Compact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minWidth="74dp"
+                    android:minHeight="36dp"
+                    android:paddingHorizontal="16dp"
+                    android:text="Claim"
+                    android:textAllCaps="false"
+                    android:textSize="12.5sp"
+                    app:cornerRadius="18dp" />
+            </LinearLayout>
+
+            <!-- 4. Editorial Shelf 1: STUDY STUDIO (2 tall asymmetric/featured cards) -->
+            <TextView
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:letterSpacing="0.11"
+                android:text="STUDY STUDIO"
+                android:textColor="@color/modern_text_muted"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/card_modern_dictionary"
+                    android:layout_width="0dp"
+                    android:layout_height="148dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/art_modern_card_dict"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <com.faldo.hsk_quest.ui.theme.PixelSceneBackdropView
+                        android:id="@+id/pixel_scene_dictionary"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        app:pixelScene="dictionary" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_modern_pixel_scrim"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <FrameLayout
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:background="@drawable/bg_modern_circle_btn">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_nav_dictionary"
+                                app:tint="@color/modern_sky" />
+                        </FrameLayout>
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            style="@style/HqText.Title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:shadowColor="#99000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="4"
+                            android:text="Dictionary"
+                            android:textColor="@color/modern_text_primary"
+                            android:textSize="16.5sp" />
+
+                        <TextView
+                            style="@style/HqText.Subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:shadowColor="#99000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="3"
+                            android:text="Search &amp; write Hanzi"
+                            android:textColor="#D5DAE6"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/card_modern_lens"
+                    android:layout_width="0dp"
+                    android:layout_height="148dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/art_modern_card_lens"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <com.faldo.hsk_quest.ui.theme.PixelSceneBackdropView
+                        android:id="@+id/pixel_scene_lens"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        app:pixelScene="lens" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_modern_pixel_scrim"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <FrameLayout
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:background="@drawable/bg_modern_circle_btn">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_modern_camera"
+                                app:tint="@color/modern_jade" />
+                        </FrameLayout>
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            style="@style/HqText.Title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:shadowColor="#99000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="4"
+                            android:text="Camera Lens"
+                            android:textColor="@color/modern_text_primary"
+                            android:textSize="16.5sp" />
+
+                        <TextView
+                            style="@style/HqText.Subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:shadowColor="#99000000"
+                            android:shadowDy="1"
+                            android:shadowRadius="3"
+                            android:text="Live scan &amp; Pinyin"
+                            android:textColor="#D5DAE6"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+                </FrameLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/card_modern_translator"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_modern_card_featured"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <FrameLayout
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_modern_circle_btn">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="AI Translator"
+                        android:src="@drawable/ic_modern_translate"
+                        app:tint="@color/modern_sky" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/HqText.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="AI Voice &amp; Text Translator"
+                        android:textColor="@color/modern_text_primary"
+                        android:textSize="14.5sp" />
+
+                    <TextView
+                        style="@style/HqText.Subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Auto-detect turn-taking voice &amp; Pinyin"
+                        android:textColor="@color/modern_text_secondary"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:rotation="180"
+                    android:src="@drawable/ic_modern_back"
+                    app:tint="@color/modern_text_muted" />
+            </LinearLayout>
+
+            <!-- 5. Editorial Shelf 2: EXPLORE (Soulful Animated Pixel Diorama Tiles) -->
+            <TextView
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:letterSpacing="0.11"
+                android:text="EXPLORE"
+                android:textColor="@color/modern_text_muted"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:id="@+id/tile_modern_sanctuary"
+                        android:layout_width="138dp"
+                        android:layout_height="138dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/art_modern_tile_sanctuary"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <com.faldo.hsk_quest.ui.theme.PixelSceneBackdropView
+                            android:id="@+id/pixel_scene_sanctuary"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            app:pixelScene="sanctuary" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_modern_pixel_scrim"
+                            android:orientation="vertical"
+                            android:padding="14dp">
+
+                            <FrameLayout
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_modern_circle_btn">
+
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_nav_sanctuary"
+                                    app:tint="@color/modern_jade" />
+                            </FrameLayout>
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="0dp"
+                                android:layout_weight="1" />
+
+                            <TextView
+                                style="@style/HqText.Title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="4"
+                                android:text="Sanctuary"
+                                android:textColor="@color/modern_text_primary"
+                                android:textSize="14.5sp" />
+
+                            <TextView
+                                android:id="@+id/tv_tile_sanctuary_sub"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="Companion"
+                                android:textColor="#D5DAE6"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/tile_modern_quests"
+                        android:layout_width="138dp"
+                        android:layout_height="138dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/art_modern_tile_quests"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <com.faldo.hsk_quest.ui.theme.PixelSceneBackdropView
+                            android:id="@+id/pixel_scene_quests"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            app:pixelScene="quests" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_modern_pixel_scrim"
+                            android:orientation="vertical"
+                            android:padding="14dp">
+
+                            <FrameLayout
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_modern_circle_btn">
+
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_nav_quest"
+                                    app:tint="@color/modern_sky" />
+                            </FrameLayout>
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="0dp"
+                                android:layout_weight="1" />
+
+                            <TextView
+                                style="@style/HqText.Title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="4"
+                                android:text="Quests"
+                                android:textColor="@color/modern_text_primary"
+                                android:textSize="14.5sp" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="Daily gems"
+                                android:textColor="#D5DAE6"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/tile_modern_gacha"
+                        android:layout_width="138dp"
+                        android:layout_height="138dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/art_modern_tile_summon"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <com.faldo.hsk_quest.ui.theme.PixelSceneBackdropView
+                            android:id="@+id/pixel_scene_gacha"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            app:pixelScene="gacha" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_modern_pixel_scrim"
+                            android:orientation="vertical"
+                            android:padding="14dp">
+
+                            <FrameLayout
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_modern_circle_btn">
+
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_nav_gacha"
+                                    app:tint="@color/modern_violet" />
+                            </FrameLayout>
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="0dp"
+                                android:layout_weight="1" />
+
+                            <TextView
+                                style="@style/HqText.Title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="4"
+                                android:text="Summon"
+                                android:textColor="@color/modern_text_primary"
+                                android:textSize="14.5sp" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="Spirit altar"
+                                android:textColor="#D5DAE6"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/tile_modern_shop"
+                        android:layout_width="138dp"
+                        android:layout_height="138dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/art_modern_tile_market"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <com.faldo.hsk_quest.ui.theme.PixelSceneBackdropView
+                            android:id="@+id/pixel_scene_shop"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            app:pixelScene="shop" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_modern_pixel_scrim"
+                            android:orientation="vertical"
+                            android:padding="14dp">
+
+                            <FrameLayout
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_modern_circle_btn">
+
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_nav_shop"
+                                    app:tint="@color/modern_accent_ivory" />
+                            </FrameLayout>
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="0dp"
+                                android:layout_weight="1" />
+
+                            <TextView
+                                style="@style/HqText.Title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="4"
+                                android:text="Market"
+                                android:textColor="@color/modern_text_primary"
+                                android:textSize="14.5sp" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="Provisions"
+                                android:textColor="#D5DAE6"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/tile_modern_bag"
+                        android:layout_width="138dp"
+                        android:layout_height="138dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/art_modern_tile_satchel"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <com.faldo.hsk_quest.ui.theme.PixelSceneBackdropView
+                            android:id="@+id/pixel_scene_satchel"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            app:pixelScene="satchel" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_modern_pixel_scrim"
+                            android:orientation="vertical"
+                            android:padding="14dp">
+
+                            <FrameLayout
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_modern_circle_btn">
+
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_modern_bag"
+                                    app:tint="@color/modern_jade" />
+                            </FrameLayout>
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="0dp"
+                                android:layout_weight="1" />
+
+                            <TextView
+                                style="@style/HqText.Title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="4"
+                                android:text="Satchel"
+                                android:textColor="@color/modern_text_primary"
+                                android:textSize="14.5sp" />
+
+                            <TextView
+                                android:id="@+id/tv_tile_bag_sub"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="Empty bag"
+                                android:textColor="#D5DAE6"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/tile_modern_league"
+                        android:layout_width="138dp"
+                        android:layout_height="138dp"
+                        android:background="@drawable/art_modern_tile_league"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <com.faldo.hsk_quest.ui.theme.PixelSceneBackdropView
+                            android:id="@+id/pixel_scene_league"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            app:pixelScene="league" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_modern_pixel_scrim"
+                            android:orientation="vertical"
+                            android:padding="14dp">
+
+                            <FrameLayout
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_modern_circle_btn">
+
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_nav_leaderboard"
+                                    app:tint="@color/modern_accent_ivory" />
+                            </FrameLayout>
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="0dp"
+                                android:layout_weight="1" />
+
+                            <TextView
+                                style="@style/HqText.Title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="4"
+                                android:text="League"
+                                android:textColor="@color/modern_text_primary"
+                                android:textSize="14.5sp" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:shadowColor="#99000000"
+                                android:shadowDy="1"
+                                android:shadowRadius="3"
+                                android:text="Weekly rank"
+                                android:textColor="#D5DAE6"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </FrameLayout>
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <TextView
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="18dp"
+                android:alpha="0.65"
+                android:text="MaoCAT Studio · made with &lt;3"
+                android:textColor="@color/modern_text_muted"
+                android:textSize="11.5sp" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <ProgressBar
+        android:id="@+id/progress_home_modern_loading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:indeterminateTint="@color/modern_accent_ivory"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/layout_home_modern_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="28dp"
+        android:background="@drawable/bg_modern_card_raised"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_home_modern_error_msg"
+            style="@style/HqText.Subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/modern_crimson"
+            android:textSize="13.5sp"
+            tools:text="Failed to load adventure profile." />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_home_modern_retry"
+            style="@style/HqButton.Primary.Compact"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_marginTop="14dp"
+            android:minHeight="42dp"
+            android:paddingHorizontal="24dp"
+            android:text="Retry"
+            android:textAllCaps="false"
+            android:textSize="13sp"
+            app:cornerRadius="21dp" />
+    </LinearLayout>
+
+</FrameLayout>

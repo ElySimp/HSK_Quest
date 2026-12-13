@@ -49,6 +49,12 @@ data class ResolvedQuestionEngine(
         else -> effectiveMode.displayTitle
     }
 
+    fun formatShortBattleBadge(): String = when {
+        isFallbackToRuleBased -> "Eng B → A"
+        effectiveMode == QuestionEngineMode.ML_CAT -> "Engine B · ML"
+        else -> "Engine A · Rules"
+    }
+
     companion object {
         fun resolve(
             configuredMode: QuestionEngineMode,

@@ -243,7 +243,9 @@ class TfliteCatQuestionScheduler internal constructor(
 
         val chosenType = when (chosenMod) {
             MODALITY_CLOZE -> QuestionType.CLOZE_SENTENCE
-            MODALITY_LISTENING -> {
+            MODALITY_LISTENING -> if (monsterType == MonsterType.BOSS) {
+                QuestionType.BOSS_LISTENING_COMPREHENSION
+            } else {
                 val nextListening = if (state.lastListeningTypeName == QuestionType.LISTENING_TO_HANZI.name) {
                     QuestionType.LISTENING_TO_ENGLISH
                 } else {
@@ -252,7 +254,11 @@ class TfliteCatQuestionScheduler internal constructor(
                 state.lastListeningTypeName = nextListening.name
                 nextListening
             }
-            MODALITY_SPEAKING -> QuestionType.SPEAKING_CHALLENGE
+            MODALITY_SPEAKING -> if (monsterType == MonsterType.BOSS) {
+                QuestionType.BOSS_SPEAKING_SENTENCE
+            } else {
+                QuestionType.SPEAKING_CHALLENGE
+            }
             MODALITY_WRITING -> QuestionType.WRITING_CHALLENGE
             else -> QuestionType.ENGLISH_TO_HANZI
         }
@@ -654,8 +660,10 @@ class TfliteCatQuestionScheduler internal constructor(
             QuestionType.HANZI_TO_ENGLISH -> MODALITY_READING
             QuestionType.CLOZE_SENTENCE -> MODALITY_CLOZE
             QuestionType.LISTENING_TO_ENGLISH,
-            QuestionType.LISTENING_TO_HANZI -> MODALITY_LISTENING
-            QuestionType.SPEAKING_CHALLENGE -> MODALITY_SPEAKING
+            QuestionType.LISTENING_TO_HANZI,
+            QuestionType.BOSS_LISTENING_COMPREHENSION -> MODALITY_LISTENING
+            QuestionType.SPEAKING_CHALLENGE,
+            QuestionType.BOSS_SPEAKING_SENTENCE -> MODALITY_SPEAKING
             QuestionType.WRITING_CHALLENGE -> MODALITY_WRITING
         }
 

@@ -11,6 +11,7 @@ import com.faldo.hsk_quest.data.model.GachaRatesResponse
 import com.faldo.hsk_quest.data.repository.GachaRepository
 import com.faldo.hsk_quest.data.repository.PetRepository
 import com.faldo.hsk_quest.data.repository.PlayerRepository
+import com.faldo.hsk_quest.util.NetworkMonitor
 import com.faldo.hsk_quest.util.Resource
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,15 +36,14 @@ class GachaViewModel(
     private val gachaRepository: GachaRepository,
     private val playerRepository: PlayerRepository,
     private val petRepository: PetRepository,
+    private val networkMonitor: NetworkMonitor? = null,
 ) : ViewModel() {
 
+    // Showcase spotlight displays Legendary & Secret companions only
     val featuredSpirits: List<FeaturedSpiritPreview> = listOf(
         FeaturedSpiritPreview("azure_dragon", "Azure Dragon", "青龙", "pet_azure_dragon"),
         FeaturedSpiritPreview("qilin", "Sacred Qilin", "麒麟", "pet_qilin"),
         FeaturedSpiritPreview("vermilion_phoenix", "Vermilion Bird", "朱雀", "pet_vermilion_phoenix"),
-        FeaturedSpiritPreview("fire_crane", "Immortal Fire Crane", "火鹤", "pet_fire_crane"),
-        FeaturedSpiritPreview("moon_kitsune", "Nine-Tail Sky Fox", "九尾天狐", "pet_moon_kitsune"),
-        FeaturedSpiritPreview("fu_dog", "Guardian Fu Dog", "福狮", "pet_fu_dog"),
     )
 
     private val _diamonds = MutableStateFlow(playerRepository.cachedMemoryPlayer?.stats?.diamonds ?: 0)
@@ -51,12 +51,12 @@ class GachaViewModel(
 
     private val _rates = MutableStateFlow(
         gachaRepository.cachedRates ?: GachaRatesResponse(
-            commonRate = 0.775f,
+            commonRate = 0.7799f,
             rareRate = 0.165f,
-            epicRate = 0.049f,
-            legendaryRate = 0.01f,
-            secretRate = 0.001f,
-            activeTotalRate = 0.999f,
+            epicRate = 0.05f,
+            legendaryRate = 0.005f,
+            secretRate = 0.0001f,
+            activeTotalRate = 0.9999f,
             costSingle = 100,
             costTen = 900,
         )
@@ -132,10 +132,16 @@ class GachaViewModel(
 
     fun pullSingle() {
         if (_isLoading.value) return
+        if (networkMonitor != null && !networkMonitor.isOnline()) {
+            viewModelScope.launch {
+                _feedbackMessage.emit("Connect to the internet to summon spirits.")
+            }
+            return
+        }
         val cost = _rates.value.costSingle.coerceAtLeast(1)
         if (_diamonds.value < cost) {
             viewModelScope.launch {
-                _feedbackMessage.emit("Not enough diamonds! $cost 💎 required.")
+                _feedbackMessage.emit("Not enough diamonds! $cost Gems required.")
             }
             return
         }
@@ -170,10 +176,16 @@ class GachaViewModel(
 
     fun pullTen() {
         if (_isLoading.value) return
+        if (networkMonitor != null && !networkMonitor.isOnline()) {
+            viewModelScope.launch {
+                _feedbackMessage.emit("Connect to the internet to summon spirits.")
+            }
+            return
+        }
         val cost = _rates.value.costTen.coerceAtLeast(1)
         if (_diamonds.value < cost) {
             viewModelScope.launch {
-                _feedbackMessage.emit("Not enough diamonds! $cost 💎 required.")
+                _feedbackMessage.emit("Not enough diamonds! $cost Gems required.")
             }
             return
         }
@@ -209,8 +221,9 @@ class GachaViewModel(
             gachaRepository: GachaRepository,
             playerRepository: PlayerRepository,
             petRepository: PetRepository,
+            networkMonitor: NetworkMonitor? = null,
         ): ViewModelProvider.Factory = viewModelFactory {
-            initializer { GachaViewModel(gachaRepository, playerRepository, petRepository) }
+            initializer { GachaViewModel(gachaRepository, playerRepository, petRepository, networkMonitor) }
         }
     }
 }

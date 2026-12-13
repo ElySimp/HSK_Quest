@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/multi_reveal_dialog_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_modern_dialog"
+    android:orientation="vertical"
+    android:padding="18dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_multi_icon"
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:visibility="gone" />
+
+        <FrameLayout
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="@drawable/bg_modern_circle_btn">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_modern_star"
+                app:tint="@color/modern_accent_ivory" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tv_multi_title"
+            style="@style/HqText.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="10x Celestial Convergence"
+            android:textColor="@color/modern_accent_ivory"
+            android:textSize="17.5sp" />
+
+        <TextView
+            android:id="@+id/tv_multi_status_pill"
+            style="@style/HqText.Subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:background="@drawable/bg_modern_pill"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="4dp"
+            android:textColor="@color/modern_accent_ivory"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="1 LEGENDARY · 2 EPIC · 7 COMMON" />
+
+        <TextView
+            android:id="@+id/tv_multi_subtext"
+            style="@style/HqText.Subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textColor="@color/modern_text_secondary"
+            android:textSize="11.5sp"
+            tools:text="10 mythical companions channeled into your Sanctuary." />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scroll_units_container"
+        android:layout_width="match_parent"
+        android:layout_height="284dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_modern_card"
+        android:overScrollMode="never"
+        android:padding="6dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/container_units_grid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_multi_confirm"
+        style="@style/HqButton.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="12dp"
+        android:minHeight="48dp"
+        android:text="Collect All to Sanctuary"
+        android:textAllCaps="false"
+        android:textSize="13.5sp"
+        android:textStyle="bold"
+        app:cornerRadius="24dp" />
+
+</LinearLayout>

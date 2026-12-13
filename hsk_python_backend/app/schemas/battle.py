@@ -61,3 +61,26 @@ class BattleResultResponse(BaseModel):
     pet_affection: float | None = None
     already_processed: bool = False
     message: str = ""
+
+
+class SentenceEvalRequest(BaseModel):
+    """Submitted by Android client for Boss full-sentence Mandarin speaking grading."""
+    transcript: str = Field(..., min_length=1, max_length=300)
+    hsk_level: int = Field(default=1, ge=1, le=9)
+    topic_title: str = Field(..., max_length=120)
+    prompt_instruction: str = Field(default="", max_length=240)
+    required_word: str = Field(..., min_length=1, max_length=32)
+    topic_keywords: list[str] = Field(default_factory=list)
+    sample_sentence: str = Field(default="", max_length=160)
+    min_chars: int = Field(default=4, ge=2, le=20)
+
+
+class SentenceEvalResponse(BaseModel):
+    """Grading verdict for a Boss spoken Mandarin sentence."""
+    grade: str = Field(..., pattern=r"^(exact_match|lenient_match|no_match)$")
+    uses_required_word: bool
+    matches_topic: bool
+    is_valid_grammar: bool
+    feedback: str
+    corrected_sentence: str | None = None
+    evaluator: str = "fallback"

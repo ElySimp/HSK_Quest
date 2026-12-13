@@ -61,15 +61,18 @@ object RetrofitClient {
                 val originalRequest = chain.request()
                 val customUrl = engineSettingsManager?.getCustomBaseUrl()?.trim().orEmpty()
                 val targetBase = if (customUrl.isNotEmpty()) customUrl.toHttpUrlOrNull() else null
-                val requestBuilder = originalRequest.newBuilder()
-                    .header("ngrok-skip-browser-warning", "true")
-                if (targetBase != null) {
-                    val rewrittenUrl = originalRequest.url.newBuilder()
+                val effectiveUrl = if (targetBase != null) {
+                    originalRequest.url.newBuilder()
                         .scheme(targetBase.scheme)
                         .host(targetBase.host)
                         .port(targetBase.port)
                         .build()
-                    requestBuilder.url(rewrittenUrl)
+                } else {
+                    originalRequest.url
+                }
+                val requestBuilder = originalRequest.newBuilder().url(effectiveUrl)
+                if (effectiveUrl.host.contains("ngrok", ignoreCase = true)) {
+                    requestBuilder.header("ngrok-skip-browser-warning", "true")
                 }
                 chain.proceed(requestBuilder.build())
             }

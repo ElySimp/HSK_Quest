@@ -48,6 +48,11 @@
                 android:icon="@drawable/ic_nav_dictionary"
                 android:title="@string/nav_practice" />
             <item
+                android:id="@+id/translatorFragment"
+                android:checkable="true"
+                android:icon="@drawable/ic_modern_translate"
+                android:title="AI Translator" />
+            <item
                 android:id="@+id/leaderboardFragment"
                 android:checkable="true"
                 android:icon="@drawable/ic_nav_leaderboard"

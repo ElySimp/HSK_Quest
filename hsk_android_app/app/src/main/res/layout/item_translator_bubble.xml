@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingVertical="5dp">
+
+    <LinearLayout
+        android:id="@+id/card_bubble"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="4dp"
+        android:background="@drawable/bg_modern_card"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_bubble_direction"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/modern_sky"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="中文 → ID" />
+
+            <TextView
+                android:id="@+id/btn_bubble_speak"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_modern_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="🔊 Listen"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_bubble_copy"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_modern_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="Copy"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_bubble_source"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/modern_text_secondary"
+            android:textSize="13sp"
+            tools:text="你好，请问洗手间在哪里？" />
+
+        <TextView
+            android:id="@+id/tv_bubble_source_pinyin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/modern_text_muted"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="Nǐ hǎo, qǐngwèn xǐshǒujiān zài nǎlǐ?"
+            tools:visibility="visible" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="8dp"
+            android:background="@color/modern_hairline" />
+
+        <TextView
+            android:id="@+id/tv_bubble_translated"
+            style="@style/HqText.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/modern_text_primary"
+            android:textSize="16.5sp"
+            tools:text="Halo, permisi, toiletnya di sebelah mana?" />
+
+        <TextView
+            android:id="@+id/tv_bubble_translated_pinyin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:textColor="@color/modern_jade"
+            android:textSize="13sp"
+            android:visibility="gone"
+            tools:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>

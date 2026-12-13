@@ -20,11 +20,16 @@ import com.faldo.hsk_quest.data.model.InventoryItem
 import com.faldo.hsk_quest.data.model.PetItem
 import com.faldo.hsk_quest.data.model.Player
 import com.faldo.hsk_quest.databinding.FragmentHomeBinding
+import com.faldo.hsk_quest.databinding.FragmentHomeModernBinding
 import com.faldo.hsk_quest.databinding.SheetHomeInventoryBinding
 import com.faldo.hsk_quest.engine.PetBuffCatalog
 import com.faldo.hsk_quest.engine.XpCalculator
 import com.faldo.hsk_quest.ui.shop.ShopAdapter
 import com.faldo.hsk_quest.ui.shop.ShopUiItem
+import com.faldo.hsk_quest.ui.theme.ModernMotion.animateModernEntrance
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernSheetChrome
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.util.Sfx
 import com.faldo.hsk_quest.util.SpriteAnimator
 import com.faldo.hsk_quest.util.appContainer
@@ -37,6 +42,8 @@ class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
+    private var _modernBinding: FragmentHomeModernBinding? = null
+    private var modernController: ModernHomeController? = null
 
     private val viewModel: HomeViewModel by viewModels {
         HomeViewModel.factory(
@@ -55,21 +62,53 @@ class HomeFragment : Fragment() {
     private var activeInventorySheet: BottomSheetDialog? = null
     private var activeInventoryBinding: SheetHomeInventoryBinding? = null
     private var activeInventoryAdapter: ShopAdapter? = null
+    private var selectedBagTab: String = "meals"
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentHomeBinding.inflate(inflater, container, false)
-        return binding.root
+        return if (requireContext().isModernTheme()) {
+            val mb = FragmentHomeModernBinding.inflate(inflater, container, false)
+            _modernBinding = mb
+            mb.root
+        } else {
+            _binding = FragmentHomeBinding.inflate(inflater, container, false)
+            binding.root
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val mb = _modernBinding
+        if (mb != null) {
+            modernController = ModernHomeController(
+                fragment = this,
+                binding = mb,
+                viewModel = viewModel,
+                onOpenInventory = ::showInventoryBottomSheet,
+                onPlayerUpdated = ::updateInventorySheetUi,
+            ).also { it.setup() }
+            return
+        }
+
         setupCurrencyIcons()
         (activity as? MainActivity)?.attachScrollListener(binding.scrollHome)
+        val settings = appContainer.engineSettingsManager
+        listOf(
+            binding.pillGems,
+            binding.pillCoins,
+            binding.pillHp,
+            binding.cardHeroCommand,
+            binding.btnStartAdventure,
+            binding.cardCompanionPet,
+            binding.cardMerchantShop,
+            binding.cardInventoryBag,
+            binding.cardHskDictionary,
+            binding.cardLegacyTranslator,
+        ).forEach { it.attachSpringPress(settings) }
 
         val nav = findNavController()
         binding.pillGems.setOnClickListener {
@@ -98,6 +137,10 @@ class HomeFragment : Fragment() {
 
         binding.cardHskDictionary.setOnClickListener {
             nav.navigate(R.id.action_home_to_practice)
+        }
+
+        binding.cardLegacyTranslator.setOnClickListener {
+            nav.navigate(R.id.action_home_to_translator)
         }
 
         binding.cardMerchantShop.setOnClickListener {
@@ -176,6 +219,10 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        modernController?.let {
+            it.onResume()
+            return
+        }
         viewModel.refresh()
         petAnimator?.start()
         coinAnimator?.start()
@@ -184,6 +231,10 @@ class HomeFragment : Fragment() {
 
     override fun onPause() {
         super.onPause()
+        modernController?.let {
+            it.onPause()
+            return
+        }
         petAnimator?.stop()
         coinAnimator?.stop()
         gemAnimator?.stop()
@@ -205,13 +256,17 @@ class HomeFragment : Fragment() {
                 binding.layoutHomeContent.visibility = View.VISIBLE
                 if (wasInvisible || !hasPlayedEntranceAnim) {
                     hasPlayedEntranceAnim = true
-                    binding.layoutHomeContent.alpha = 0f
-                    binding.layoutHomeContent.translationY = 16f
-                    binding.layoutHomeContent.animate()
-                        .alpha(1f)
-                        .translationY(0f)
-                        .setDuration(240L)
-                        .start()
+                    if (requireContext().isModernTheme()) {
+                        binding.layoutHomeContent.animateModernEntrance(appContainer.engineSettingsManager)
+                    } else {
+                        binding.layoutHomeContent.alpha = 0f
+                        binding.layoutHomeContent.translationY = 16f
+                        binding.layoutHomeContent.animate()
+                            .alpha(1f)
+                            .translationY(0f)
+                            .setDuration(240L)
+                            .start()
+                    }
                 }
                 bindPlayer(state.player, state.isCached)
             }
@@ -322,6 +377,8 @@ class HomeFragment : Fragment() {
             pet.petType,
             pet.spriteKey,
         )
+        val moodSampleFrame = SpriteAnimator.extractFrame(requireContext(), drawableRes, 3, 4, 0, 0)
+        appContainer.ambientMoodStore.updateFromPet(pet.petType, moodSampleFrame)
 
         petAnimator?.stop()
 
@@ -406,8 +463,34 @@ class HomeFragment : Fragment() {
         activeInventorySheet?.dismiss()
 
         val ctx = requireContext()
+        val isModern = ctx.isModernTheme()
         val sheet = BottomSheetDialog(ctx)
-        val sheetBinding = SheetHomeInventoryBinding.inflate(layoutInflater)
+        sheet.applyModernSheetChrome()
+        val sheetRoot = layoutInflater.inflate(
+            if (isModern) R.layout.sheet_home_inventory_modern else R.layout.sheet_home_inventory,
+            null,
+            false,
+        )
+        val sheetBinding = SheetHomeInventoryBinding.bind(sheetRoot)
+        sheetBinding.btnSheetOpenShop.attachSpringPress(appContainer.engineSettingsManager)
+        sheetBinding.btnSheetClose.attachSpringPress(appContainer.engineSettingsManager)
+        sheetBinding.btnBagTabMeals.attachSpringPress(appContainer.engineSettingsManager)
+        sheetBinding.btnBagTabTreats.attachSpringPress(appContainer.engineSettingsManager)
+        selectedBagTab = "meals"
+        sheetBinding.btnBagTabMeals.setOnClickListener {
+            if (selectedBagTab != "meals") {
+                selectedBagTab = "meals"
+                updateInventorySheetUi()
+                sheetBinding.rvHomeInventory.scrollToPosition(0)
+            }
+        }
+        sheetBinding.btnBagTabTreats.setOnClickListener {
+            if (selectedBagTab != "treats") {
+                selectedBagTab = "treats"
+                updateInventorySheetUi()
+                sheetBinding.rvHomeInventory.scrollToPosition(0)
+            }
+        }
         val bagAdapter = ShopAdapter(
             onBuyClicked = {},
             onUseClicked = { item ->
@@ -427,6 +510,7 @@ class HomeFragment : Fragment() {
         )
 
         sheetBinding.rvHomeInventory.layoutManager = LinearLayoutManager(ctx)
+        sheetBinding.rvHomeInventory.itemAnimator = null
         sheetBinding.rvHomeInventory.adapter = bagAdapter
 
         sheetBinding.btnSheetOpenShop.setOnClickListener {
@@ -459,14 +543,41 @@ class HomeFragment : Fragment() {
     private fun updateInventorySheetUi() {
         val sheetBinding = activeInventoryBinding ?: return
         val bagAdapter = activeInventoryAdapter ?: return
+        val ctx = context ?: return
+        val isModern = ctx.isModernTheme()
 
         val stats = (viewModel.state.value as? HomeViewModel.UiState.Loaded)?.player?.stats
         if (stats != null) {
-            sheetBinding.tvSheetBagHp.text = "❤️ ${stats.hp}/${stats.maxHp} HP"
+            sheetBinding.tvSheetBagHp.text = if (isModern) {
+                "HP ${stats.hp}/${stats.maxHp}"
+            } else {
+                "❤️ ${stats.hp}/${stats.maxHp} HP"
+            }
         }
 
+        val isMealsTab = selectedBagTab == "meals"
+        val activeBg = ContextCompat.getColor(ctx, if (isModern) R.color.modern_accent_ivory else R.color.hq_gold)
+        val activeTxt = ContextCompat.getColor(ctx, if (isModern) R.color.modern_accent_on else R.color.hq_bg_deep)
+        val idleBg = ContextCompat.getColor(ctx, if (isModern) R.color.modern_surface_pill else R.color.hq_surface)
+        val idleTxt = ContextCompat.getColor(ctx, if (isModern) R.color.modern_text_secondary else R.color.hq_text_secondary)
+
+        sheetBinding.btnBagTabMeals.backgroundTintList = android.content.res.ColorStateList.valueOf(
+            if (isMealsTab) activeBg else idleBg
+        )
+        sheetBinding.btnBagTabMeals.setTextColor(if (isMealsTab) activeTxt else idleTxt)
+        sheetBinding.btnBagTabTreats.backgroundTintList = android.content.res.ColorStateList.valueOf(
+            if (!isMealsTab) activeBg else idleBg
+        )
+        sheetBinding.btnBagTabTreats.setTextColor(if (!isMealsTab) activeTxt else idleTxt)
+
         val bagEntries = viewModel.inventoryItems.value
-            .filter { it.quantity > 0 }
+            .filter { item ->
+                if (item.quantity <= 0) return@filter false
+                val isPotion = item.hpRestorePct > 0 || item.itemType == "elixir" || item.itemType == "potion"
+                if (isPotion) return@filter false
+                val isTreat = item.itemType == "pet_food" || (item.hpRestore <= 0 && item.affectionBoost > 0)
+                if (isMealsTab) !isTreat else isTreat
+            }
             .map { ShopUiItem.BagEntry(it) }
 
         bagAdapter.submitList(bagEntries)
@@ -486,6 +597,9 @@ class HomeFragment : Fragment() {
         activeInventorySheet = null
         activeInventoryBinding = null
         activeInventoryAdapter = null
+        modernController?.onDestroyView()
+        modernController = null
+        _modernBinding = null
         petAnimator?.stop()
         petAnimator = null
         coinAnimator?.stop()

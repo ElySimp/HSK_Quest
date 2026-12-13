@@ -11,9 +11,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.faldo.hsk_quest.MainActivity
 import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.data.model.WeeklyLeaderboardResponse
 import com.faldo.hsk_quest.databinding.FragmentLeaderboardBinding
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.readableError
 import com.faldo.hsk_quest.util.showHqToast
@@ -39,7 +43,13 @@ class LeaderboardFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentLeaderboardBinding.inflate(inflater, container, false)
+        val layoutRes = if (requireContext().isModernTheme()) {
+            R.layout.fragment_leaderboard_modern
+        } else {
+            R.layout.fragment_leaderboard
+        }
+        val root = inflater.inflate(layoutRes, container, false)
+        _binding = FragmentLeaderboardBinding.bind(root)
         return binding.root
     }
 
@@ -49,6 +59,22 @@ class LeaderboardFragment : Fragment() {
         adapter = LeaderboardAdapter()
         binding.rvLeaderboard.layoutManager = LinearLayoutManager(requireContext())
         binding.rvLeaderboard.adapter = adapter
+        (activity as? MainActivity)?.attachScrollListener(binding.rvLeaderboard)
+        binding.rvLeaderboard.applyModernFloatingDockPadding()
+
+        val settings = appContainer.engineSettingsManager
+        if (requireContext().isModernTheme()) {
+            binding.btnRefreshLeaderboard.cornerRadius = (resources.displayMetrics.density * 17).toInt()
+            binding.btnRetryLeaderboard.cornerRadius = (resources.displayMetrics.density * 20).toInt()
+        }
+        listOf(
+            binding.btnRefreshLeaderboard,
+            binding.btnRetryLeaderboard,
+            binding.chipLeagueBronze,
+            binding.chipLeagueSilver,
+            binding.chipLeagueGold,
+            binding.chipLeagueRadiant,
+        ).forEach { it.attachSpringPress(settings) }
 
         binding.btnRefreshLeaderboard.setOnClickListener {
             viewModel.loadLeaderboard(viewModel.selectedLeague.value)
@@ -144,16 +170,29 @@ class LeaderboardFragment : Fragment() {
         binding.tvMyLeagueTitle.compoundDrawablePadding =
             (8 * resources.displayMetrics.density).toInt()
 
+        val isModern = requireContext().isModernTheme()
         val myRank = data.me?.rank
         val myDamage = data.me?.weeklyDamage ?: 0
         binding.tvMyRankValue.text = if (myRank != null && myRank > 0) "#$myRank" else "—"
-        binding.tvMyWeeklyDamage.text = "⚔️ ${numFmt.format(myDamage)} DMG"
+        binding.tvMyWeeklyDamage.text = if (isModern) {
+            "${numFmt.format(myDamage)} DMG"
+        } else {
+            "⚔️ ${numFmt.format(myDamage)} DMG"
+        }
 
         val rewardText = when {
             data.projectedRewardDiamonds > 0 && !data.projectedRewardTitle.isNullOrBlank() ->
-                "Projected: 💎 ${data.projectedRewardDiamonds} · \"${data.projectedRewardTitle}\""
+                if (isModern) {
+                    "Projected: ${data.projectedRewardDiamonds} Gems · \"${data.projectedRewardTitle}\""
+                } else {
+                    "Projected: 💎 ${data.projectedRewardDiamonds} · \"${data.projectedRewardTitle}\""
+                }
             data.projectedRewardDiamonds > 0 ->
-                "Projected: 💎 ${data.projectedRewardDiamonds} Gems"
+                if (isModern) {
+                    "Projected: ${data.projectedRewardDiamonds} Gems"
+                } else {
+                    "Projected: 💎 ${data.projectedRewardDiamonds} Gems"
+                }
             else ->
                 "Win a battle to qualify for weekly rewards!"
         }
@@ -180,7 +219,11 @@ class LeaderboardFragment : Fragment() {
         val days = seconds / 86_400
         val hours = (seconds % 86_400) / 3_600
         val mins = (seconds % 3_600) / 60
-        binding.tvResetCountdown.text = "⏳ Resets in ${days}d ${hours}h ${mins}m"
+        binding.tvResetCountdown.text = if (requireContext().isModernTheme()) {
+            "Resets in ${days}d ${hours}h ${mins}m"
+        } else {
+            "⏳ Resets in ${days}d ${hours}h ${mins}m"
+        }
     }
 
     private fun formatLeagueVisuals(league: String): Triple<String, String, Int> =

@@ -14,6 +14,9 @@ class LeaderboardEntry(BaseModel):
     highest_area_cleared: int
     weekly_damage: int
     is_me: bool = False
+    avatar_url: str | None = None
+    active_pet_type: str | None = None
+    active_pet_sprite_key: str | None = None
 
     model_config = {"from_attributes": True}
 

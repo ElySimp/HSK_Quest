@@ -11,11 +11,16 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.faldo.hsk_quest.MainActivity
 import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.data.local.entity.AppNotificationEntity
 import com.faldo.hsk_quest.data.repository.BattleSyncManager
 import com.faldo.hsk_quest.databinding.FragmentNotificationsBinding
 import com.faldo.hsk_quest.databinding.ItemNotificationCardBinding
+import com.faldo.hsk_quest.ui.theme.ModernDialogHelper
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.showHqToast
 import kotlinx.coroutines.launch
@@ -39,7 +44,13 @@ class NotificationsFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentNotificationsBinding.inflate(inflater, container, false)
+        val layoutRes = if (requireContext().isModernTheme()) {
+            R.layout.fragment_notifications_modern
+        } else {
+            R.layout.fragment_notifications
+        }
+        val view = inflater.inflate(layoutRes, container, false)
+        _binding = FragmentNotificationsBinding.bind(view)
         return binding.root
     }
 
@@ -48,6 +59,15 @@ class NotificationsFragment : Fragment() {
 
         binding.rvNotifications.layoutManager = LinearLayoutManager(requireContext())
         binding.rvNotifications.adapter = adapter
+        binding.rvNotifications.applyModernFloatingDockPadding()
+        (activity as? MainActivity)?.attachScrollListener(binding.rvNotifications)
+        binding.btnSyncPendingNow.attachSpringPress(appContainer.engineSettingsManager)
+        binding.btnClearNotifications.attachSpringPress(appContainer.engineSettingsManager)
+        binding.rvNotifications.applyModernFloatingDockPadding()
+
+        val settings = appContainer.engineSettingsManager
+        binding.btnSyncPendingNow.attachSpringPress(settings)
+        binding.btnClearNotifications.attachSpringPress(settings)
 
         binding.btnSyncPendingNow.setOnClickListener {
             if (!appContainer.networkMonitor.isOnline()) {
@@ -66,18 +86,23 @@ class NotificationsFragment : Fragment() {
         }
 
         binding.btnClearNotifications.setOnClickListener {
-            com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Clear Notifications?")
-                .setMessage("This will permanently remove all sync alerts and battle verification logs.")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Clear All") { _, _ ->
+            ModernDialogHelper.createConfirmDialog(
+                context = requireContext(),
+                title = "Clear Notifications?",
+                message = "This will permanently remove all sync alerts and battle verification logs.",
+                positiveText = "Clear All",
+                negativeText = "Cancel",
+                iconRes = R.drawable.ic_modern_bell_crest,
+                iconTintRes = R.color.modern_crimson,
+                isDestructive = true,
+                onPositive = {
                     viewLifecycleOwner.lifecycleScope.launch {
                         val username = appContainer.tokenManager.getUsername() ?: "guest"
                         appContainer.appNotificationDao.clearForUser(username)
                         showHqToast("Notifications cleared")
                     }
-                }
-                .show()
+                },
+            ).show()
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -139,12 +164,13 @@ class NotificationsFragment : Fragment() {
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-            val binding = ItemNotificationCardBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false,
-            )
-            return Holder(binding)
+            val layoutRes = if (parent.context.isModernTheme()) {
+                R.layout.item_notification_modern
+            } else {
+                R.layout.item_notification_card
+            }
+            val view = LayoutInflater.from(parent.context).inflate(layoutRes, parent, false)
+            return Holder(ItemNotificationCardBinding.bind(view))
         }
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
@@ -156,16 +182,35 @@ class NotificationsFragment : Fragment() {
         class Holder(private val b: ItemNotificationCardBinding) : RecyclerView.ViewHolder(b.root) {
             fun bind(item: AppNotificationEntity, fmt: SimpleDateFormat) {
                 val ctx = b.root.context
-                val jade = ContextCompat.getColor(ctx, R.color.hq_jade)
-                val gold = ContextCompat.getColor(ctx, R.color.hq_gold)
-                val crimson = ContextCompat.getColor(ctx, R.color.hq_crimson)
-                val secondary = ContextCompat.getColor(ctx, R.color.hq_text_secondary)
+                val isModern = ctx.isModernTheme()
+                val jade = ContextCompat.getColor(
+                    ctx,
+                    if (isModern) R.color.modern_jade else R.color.hq_jade,
+                )
+                val gold = ContextCompat.getColor(
+                    ctx,
+                    if (isModern) R.color.modern_accent_ivory else R.color.hq_gold,
+                )
+                val crimson = ContextCompat.getColor(
+                    ctx,
+                    if (isModern) R.color.modern_crimson else R.color.hq_crimson,
+                )
+                val secondary = ContextCompat.getColor(
+                    ctx,
+                    if (isModern) R.color.modern_sky else R.color.hq_text_secondary,
+                )
 
                 val (pillText, accentColor) = when (item.type) {
-                    BattleSyncManager.TYPE_SESSION_INVALIDATED -> "⚠️ INVALIDATED" to crimson
-                    BattleSyncManager.TYPE_SYNC_OK -> "✅ VERIFIED" to jade
-                    BattleSyncManager.TYPE_SYNC_PENDING -> "🕒 QUEUED" to gold
-                    else -> "ℹ️ NOTICE" to secondary
+                    BattleSyncManager.TYPE_SESSION_INVALIDATED -> {
+                        (if (isModern) "INVALIDATED" else "⚠️ INVALIDATED") to crimson
+                    }
+                    BattleSyncManager.TYPE_SYNC_OK -> {
+                        (if (isModern) "VERIFIED" else "✅ VERIFIED") to jade
+                    }
+                    BattleSyncManager.TYPE_SYNC_PENDING -> {
+                        (if (isModern) "QUEUED" else "🕒 QUEUED") to gold
+                    }
+                    else -> (if (isModern) "NOTICE" else "ℹ️ NOTICE") to secondary
                 }
                 b.tvNotifTypePill.text = pillText
                 b.tvNotifTypePill.setTextColor(accentColor)

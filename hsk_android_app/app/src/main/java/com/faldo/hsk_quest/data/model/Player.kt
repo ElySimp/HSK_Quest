@@ -31,6 +31,7 @@ data class Player(
     val username: String,
     @SerializedName("hsk_target") val hskTarget: Int,
     @SerializedName("is_test_account") val isTestAccount: Boolean = false,
+    @SerializedName("avatar_url") val avatarUrl: String? = null,
     val stats: PlayerStats,
 )
 

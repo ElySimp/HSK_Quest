@@ -48,7 +48,11 @@ class QuestionDeckManager private constructor(
         monsterType: MonsterType,
         allowSpeaking: Boolean,
     ): QuestionType = synchronized(lock) {
-        val normalizedRank = if (monsterType == MonsterType.NORMAL) "NORMAL" else "ELITE_BOSS"
+        val normalizedRank = when (monsterType) {
+            MonsterType.NORMAL -> "NORMAL"
+            MonsterType.ELITE -> "ELITE"
+            MonsterType.BOSS -> "BOSS"
+        }
         val key = "${normalizedRank}_$allowSpeaking"
         val state = modalityBags.getOrPut(key) { ModalityBagState() }
 
@@ -73,39 +77,66 @@ class QuestionDeckManager private constructor(
         monsterType: MonsterType,
         allowSpeaking: Boolean,
     ): List<QuestionType> {
-        if (monsterType == MonsterType.NORMAL) {
-            return listOf(
+        return when (monsterType) {
+            MonsterType.NORMAL -> listOf(
                 QuestionType.ENGLISH_TO_HANZI,
                 QuestionType.HANZI_TO_PINYIN,
                 QuestionType.HANZI_TO_ENGLISH,
             )
-        }
-        return if (allowSpeaking) {
-            listOf(
-                QuestionType.CLOZE_SENTENCE,
-                QuestionType.CLOZE_SENTENCE,
-                QuestionType.CLOZE_SENTENCE,
-                QuestionType.WRITING_CHALLENGE,
-                QuestionType.WRITING_CHALLENGE,
-                QuestionType.LISTENING_TO_HANZI,
-                QuestionType.LISTENING_TO_HANZI,
-                QuestionType.LISTENING_TO_ENGLISH,
-                QuestionType.SPEAKING_CHALLENGE,
-                QuestionType.SPEAKING_CHALLENGE,
-            )
-        } else {
-            listOf(
-                QuestionType.CLOZE_SENTENCE,
-                QuestionType.CLOZE_SENTENCE,
-                QuestionType.CLOZE_SENTENCE,
-                QuestionType.CLOZE_SENTENCE,
-                QuestionType.WRITING_CHALLENGE,
-                QuestionType.WRITING_CHALLENGE,
-                QuestionType.LISTENING_TO_HANZI,
-                QuestionType.LISTENING_TO_HANZI,
-                QuestionType.LISTENING_TO_ENGLISH,
-                QuestionType.LISTENING_TO_ENGLISH,
-            )
+            MonsterType.ELITE -> if (allowSpeaking) {
+                listOf(
+                    QuestionType.CLOZE_SENTENCE,
+                    QuestionType.CLOZE_SENTENCE,
+                    QuestionType.CLOZE_SENTENCE,
+                    QuestionType.WRITING_CHALLENGE,
+                    QuestionType.WRITING_CHALLENGE,
+                    QuestionType.LISTENING_TO_HANZI,
+                    QuestionType.LISTENING_TO_HANZI,
+                    QuestionType.LISTENING_TO_ENGLISH,
+                    QuestionType.SPEAKING_CHALLENGE,
+                    QuestionType.SPEAKING_CHALLENGE,
+                )
+            } else {
+                listOf(
+                    QuestionType.CLOZE_SENTENCE,
+                    QuestionType.CLOZE_SENTENCE,
+                    QuestionType.CLOZE_SENTENCE,
+                    QuestionType.CLOZE_SENTENCE,
+                    QuestionType.WRITING_CHALLENGE,
+                    QuestionType.WRITING_CHALLENGE,
+                    QuestionType.LISTENING_TO_HANZI,
+                    QuestionType.LISTENING_TO_HANZI,
+                    QuestionType.LISTENING_TO_ENGLISH,
+                    QuestionType.LISTENING_TO_ENGLISH,
+                )
+            }
+            MonsterType.BOSS -> if (allowSpeaking) {
+                listOf(
+                    QuestionType.CLOZE_SENTENCE,
+                    QuestionType.CLOZE_SENTENCE,
+                    QuestionType.WRITING_CHALLENGE,
+                    QuestionType.WRITING_CHALLENGE,
+                    QuestionType.BOSS_LISTENING_COMPREHENSION,
+                    QuestionType.BOSS_LISTENING_COMPREHENSION,
+                    QuestionType.BOSS_LISTENING_COMPREHENSION,
+                    QuestionType.BOSS_SPEAKING_SENTENCE,
+                    QuestionType.BOSS_SPEAKING_SENTENCE,
+                    QuestionType.BOSS_SPEAKING_SENTENCE,
+                )
+            } else {
+                listOf(
+                    QuestionType.CLOZE_SENTENCE,
+                    QuestionType.CLOZE_SENTENCE,
+                    QuestionType.CLOZE_SENTENCE,
+                    QuestionType.WRITING_CHALLENGE,
+                    QuestionType.WRITING_CHALLENGE,
+                    QuestionType.WRITING_CHALLENGE,
+                    QuestionType.BOSS_LISTENING_COMPREHENSION,
+                    QuestionType.BOSS_LISTENING_COMPREHENSION,
+                    QuestionType.BOSS_LISTENING_COMPREHENSION,
+                    QuestionType.BOSS_LISTENING_COMPREHENSION,
+                )
+            }
         }
     }
 

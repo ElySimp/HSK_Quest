@@ -10,9 +10,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.databinding.FragmentSplashBinding
+import com.faldo.hsk_quest.ui.theme.ModernDialogHelper
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.util.Constants
 import com.faldo.hsk_quest.util.appContainer
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -31,7 +32,13 @@ class SplashFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentSplashBinding.inflate(inflater, container, false)
+        val layoutRes = if (requireContext().isModernTheme()) {
+            R.layout.fragment_splash_modern
+        } else {
+            R.layout.fragment_splash
+        }
+        val view = inflater.inflate(layoutRes, container, false)
+        _binding = FragmentSplashBinding.bind(view)
         return binding.root
     }
 
@@ -62,22 +69,29 @@ class SplashFragment : Fragment() {
 
         binding.progress.visibility = View.INVISIBLE
         offlineDialog?.dismiss()
-        val dialogBuilder = MaterialAlertDialogBuilder(requireContext())
-            .setTitle("No Internet Connection")
-            .setMessage("Please connect to the internet to sync your MaoCAT progress.")
-            .setCancelable(false)
-            .setPositiveButton("Retry") { _, _ ->
+        offlineDialog = ModernDialogHelper.createConfirmDialog(
+            context = requireContext(),
+            title = "No Internet Connection",
+            message = "Please connect to the internet to sync your MaoCAT progress.",
+            positiveText = "Retry",
+            negativeText = if (hasSession) "Continue Offline" else null,
+            iconRes = R.drawable.ic_modern_info,
+            iconTintRes = R.color.modern_sky,
+            cancelable = false,
+            onPositive = {
                 _binding?.progress?.visibility = View.VISIBLE
                 proceedAfterSplash(hasSession)
-            }
-        if (hasSession) {
-            dialogBuilder.setNegativeButton("Continue Offline") { _, _ ->
-                if (isAdded && findNavController().currentDestination?.id == R.id.splashFragment) {
-                    findNavController().navigate(R.id.action_splash_to_home)
+            },
+            onNegative = if (hasSession) {
+                {
+                    if (isAdded && findNavController().currentDestination?.id == R.id.splashFragment) {
+                        findNavController().navigate(R.id.action_splash_to_home)
+                    }
                 }
-            }
-        }
-        offlineDialog = dialogBuilder.show()
+            } else {
+                null
+            },
+        ).also { it.show() }
     }
 
     private fun playIntroAnimation() {

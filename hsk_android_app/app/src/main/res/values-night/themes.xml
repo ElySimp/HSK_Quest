@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Night theme mirrors base theme -->
+    <!-- Night theme inherits base application theme -->
     <style name="Base.Theme.Hsk_android_app" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/hq_gold</item>
         <item name="colorOnPrimary">@color/hq_bg_deep</item>

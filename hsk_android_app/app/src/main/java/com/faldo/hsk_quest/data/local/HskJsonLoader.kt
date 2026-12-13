@@ -50,12 +50,60 @@ data class ClozeJsonEntry(
     val sentence: String,
     val pinyin: String,
     val slot: String = "OTHER",
+    val distractors: List<String> = emptyList(),
+    val englishHint: String? = null,
 )
 
 data class ClozeLevelFile(
     val level: Int = 1,
     val totalEntries: Int = 0,
     val entries: List<ClozeJsonEntry> = emptyList(),
+)
+
+data class BossSpeakingPrompt(
+    val id: String,
+    val level: Int = 1,
+    val sceneKey: String,
+    val topicTitle: String,
+    val promptInstruction: String,
+    val requiredWord: String,
+    val requiredPinyin: String,
+    val requiredMeaning: String,
+    val topicKeywords: List<String> = emptyList(),
+    val minChars: Int = 4,
+    val sampleSentence: String,
+    val samplePinyin: String,
+    val sampleEnglish: String,
+)
+
+data class BossSpeakingFile(
+    val version: Int = 1,
+    val totalEntries: Int = 0,
+    val entries: List<BossSpeakingPrompt> = emptyList(),
+)
+
+data class BossListeningLine(
+    val speaker: String = "A",
+    val hanzi: String,
+    val pinyin: String,
+)
+
+data class BossListeningStory(
+    val id: String,
+    val level: Int = 1,
+    val targetHanzi: String,
+    val format: String = "dialogue",
+    val lines: List<BossListeningLine> = emptyList(),
+    val questionEnglish: String,
+    val correctOption: String,
+    val distractorPool: List<String> = emptyList(),
+    val englishSummary: String = "",
+)
+
+data class BossListeningFile(
+    val version: Int = 1,
+    val totalEntries: Int = 0,
+    val entries: List<BossListeningStory> = emptyList(),
 )
 
 /**
@@ -69,6 +117,49 @@ class HskJsonLoader(context: Context) {
     private val cache = ConcurrentHashMap<String, List<HskTerm>>()
     private val dictionaryCache = ConcurrentHashMap<Int, List<DictionaryEntry>>()
     private val clozeCache = ConcurrentHashMap<String, Map<String, List<ClozeJsonEntry>>>()
+    @Volatile
+    private var bossSpeakingCache: List<BossSpeakingPrompt>? = null
+    @Volatile
+    private var bossListeningCache: List<BossListeningStory>? = null
+
+    suspend fun loadBossSpeakingPrompts(level: Int): List<BossSpeakingPrompt> = withContext(Dispatchers.IO) {
+        val all = bossSpeakingCache ?: runCatching {
+            assets.open("$ASSET_DIR/$BOSS_SPEAKING_ASSET").bufferedReader(Charsets.UTF_8).use {
+                gson.fromJson(it, BossSpeakingFile::class.java).entries
+            }.filter { entry ->
+                entry.id.isNotBlank() &&
+                    entry.requiredWord.isNotBlank() &&
+                    entry.sampleSentence.isNotBlank()
+            }
+        }.getOrDefault(emptyList()).also { loaded ->
+            if (loaded.isNotEmpty()) bossSpeakingCache = loaded
+        }
+        val normalized = if (level in 7..9) 7 else level.coerceIn(1, 7)
+        val exact = all.filter { it.level == normalized }
+        if (exact.isNotEmpty()) return@withContext exact
+        val upToLevel = all.filter { it.level <= normalized }
+        return@withContext upToLevel.ifEmpty { all }
+    }
+
+    suspend fun loadBossListeningStories(level: Int): List<BossListeningStory> = withContext(Dispatchers.IO) {
+        val all = bossListeningCache ?: runCatching {
+            assets.open("$ASSET_DIR/$BOSS_LISTENING_ASSET").bufferedReader(Charsets.UTF_8).use {
+                gson.fromJson(it, BossListeningFile::class.java).entries
+            }.filter { entry ->
+                entry.id.isNotBlank() &&
+                    entry.lines.size >= 2 &&
+                    entry.correctOption.isNotBlank() &&
+                    entry.distractorPool.distinct().size >= 3
+            }
+        }.getOrDefault(emptyList()).also { loaded ->
+            if (loaded.isNotEmpty()) bossListeningCache = loaded
+        }
+        val normalized = if (level in 7..9) 7 else level.coerceIn(1, 7)
+        val exact = all.filter { it.level == normalized }
+        if (exact.isNotEmpty()) return@withContext exact
+        val upToLevel = all.filter { it.level <= normalized }
+        return@withContext upToLevel.ifEmpty { all }
+    }
 
     suspend fun loadClozeMap(level: Int): Map<String, List<ClozeJsonEntry>> = withContext(Dispatchers.IO) {
         val fileName = clozeFileNameFor(level)
@@ -541,6 +632,8 @@ class HskJsonLoader(context: Context) {
 
     companion object {
         private const val ASSET_DIR = "hsk_data"
+        private const val BOSS_SPEAKING_ASSET = "boss_speaking_prompts.json"
+        private const val BOSS_LISTENING_ASSET = "boss_listening_stories.json"
         private const val CLOZE_BLANK = "[ ___ ]"
         private val DIACRITICS_REGEX = "\\p{InCombiningDiacriticalMarks}+".toRegex()
         private val WHITESPACE_REGEX = "\\s+".toRegex()

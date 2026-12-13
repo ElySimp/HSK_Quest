@@ -1,16 +1,17 @@
 package com.faldo.hsk_quest.ui.shop
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.annotation.DrawableRes
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.faldo.hsk_quest.HskQuestApp
 import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.data.model.InventoryItem
 import com.faldo.hsk_quest.data.model.ShopItem
 import com.faldo.hsk_quest.databinding.ItemShopCardBinding
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.util.SpriteAnimator
 
 sealed class ShopUiItem {
@@ -31,15 +32,55 @@ class ShopAdapter(
     private val onItemDetailClicked: ((ShopItem, Int) -> Unit)? = null,
     private val onCartDeltaClicked: ((ShopItem, Int) -> Unit)? = null,
     private val onBagTreatClicked: ((InventoryItem) -> Unit)? = null,
-) : ListAdapter<ShopUiItem, ShopAdapter.ShopViewHolder>(ShopDiffCallback) {
+) : RecyclerView.Adapter<ShopAdapter.ShopViewHolder>() {
+
+    private var items: List<ShopUiItem> = emptyList()
+
+    val currentList: List<ShopUiItem> get() = items
+
+    override fun getItemCount(): Int = items.size
+
+    fun getItem(position: Int): ShopUiItem = items[position]
+
+    /**
+     * Applies item updates synchronously on the main thread so switching stores or Satchel tabs
+     * never leaves stale ViewHolders visible for a frame during async diffing.
+     */
+    @SuppressLint("NotifyDataSetChanged")
+    fun submitList(list: List<ShopUiItem>?, commitCallback: Runnable? = null) {
+        val oldItems = items
+        val newItems = list?.toList().orEmpty()
+        items = newItems
+        if (oldItems.size == newItems.size && oldItems.indices.all { sameItemId(oldItems[it], newItems[it]) }) {
+            for (i in newItems.indices) {
+                if (oldItems[i] != newItems[i]) {
+                    notifyItemChanged(i)
+                }
+            }
+        } else {
+            notifyDataSetChanged()
+        }
+        commitCallback?.run()
+    }
+
+    private fun sameItemId(a: ShopUiItem, b: ShopUiItem): Boolean {
+        return when {
+            a is ShopUiItem.CatalogEntry && b is ShopUiItem.CatalogEntry -> a.item.id == b.item.id
+            a is ShopUiItem.BagEntry && b is ShopUiItem.BagEntry ->
+                a.item.itemId == b.item.itemId && a.item.id == b.item.id
+            else -> false
+        }
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ShopViewHolder {
-        val binding = ItemShopCardBinding.inflate(
-            LayoutInflater.from(parent.context),
-            parent,
-            false,
-        )
-        return ShopViewHolder(binding)
+        val inflater = LayoutInflater.from(parent.context)
+        val layoutRes = if (parent.context.isModernTheme()) {
+            R.layout.item_shop_modern
+        } else {
+            R.layout.item_shop_card
+        }
+        val root = inflater.inflate(layoutRes, parent, false)
+        return ShopViewHolder(ItemShopCardBinding.bind(root))
     }
 
     override fun onBindViewHolder(holder: ShopViewHolder, position: Int) {
@@ -55,10 +96,13 @@ class ShopAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         private var spriteAnimator: SpriteAnimator? = null
+        private var boundSpriteKey: String? = null
 
         fun stopAnimation() {
             spriteAnimator?.stop()
             spriteAnimator = null
+            boundSpriteKey = null
+            binding.ivItemSprite.setImageDrawable(null)
         }
 
         private fun bindIconOrSprite(spriteRes: String?, itemId: String, iconEmoji: String) {
@@ -68,16 +112,22 @@ class ShopAdapter(
                 itemId,
             )
             if (spriteMeta != null) {
+                val key = "${spriteMeta.drawableRes}:${spriteMeta.cols}"
                 binding.tvItemIcon.visibility = View.GONE
                 binding.ivItemSprite.visibility = View.VISIBLE
-                spriteAnimator = SpriteAnimator.startHorizontalStripAnimation(
-                    imageView = binding.ivItemSprite,
-                    drawableRes = spriteMeta.drawableRes,
-                    cols = spriteMeta.cols,
-                    fps = 8,
-                    scaleFactor = 3,
-                )
+                if (boundSpriteKey != key || spriteAnimator == null) {
+                    stopAnimation()
+                    boundSpriteKey = key
+                    spriteAnimator = SpriteAnimator.startHorizontalStripAnimation(
+                        imageView = binding.ivItemSprite,
+                        drawableRes = spriteMeta.drawableRes,
+                        cols = spriteMeta.cols,
+                        fps = 8,
+                        scaleFactor = 3,
+                    )
+                }
             } else {
+                stopAnimation()
                 binding.ivItemSprite.visibility = View.GONE
                 binding.tvItemIcon.visibility = View.VISIBLE
                 binding.tvItemIcon.text = iconEmoji
@@ -101,20 +151,27 @@ class ShopAdapter(
         }
 
         private fun bindValueBadge(item: ShopItem) {
+            val isModern = binding.root.context.isModernTheme()
             when {
                 item.hpRestore > 0 && item.priceCoins > 0 -> {
                     binding.tvValueBadge.visibility = View.VISIBLE
-                    binding.tvValueBadge.text =
+                    binding.tvValueBadge.text = if (isModern) {
+                        "${"%.1f".format(item.hpRestore.toFloat() / item.priceCoins)} HP/c"
+                    } else {
                         "⚡ ${"%.1f".format(item.hpRestore.toFloat() / item.priceCoins)} HP/🪙"
+                    }
                 }
                 item.hpRestorePct > 0 -> {
                     binding.tvValueBadge.visibility = View.VISIBLE
-                    binding.tvValueBadge.text = "⚡ Instant Battle Heal"
+                    binding.tvValueBadge.text = if (isModern) "Battle Heal" else "⚡ Instant Battle Heal"
                 }
                 item.affectionBoost > 0 && item.priceCoins > 0 -> {
                     binding.tvValueBadge.visibility = View.VISIBLE
-                    binding.tvValueBadge.text =
+                    binding.tvValueBadge.text = if (isModern) {
+                        "${"%.1f".format(item.affectionBoost.toFloat() / item.priceCoins)} Bond/c"
+                    } else {
                         "⚡ ${"%.1f".format(item.affectionBoost.toFloat() / item.priceCoins)} ❤️/🪙"
+                    }
                 }
                 else -> {
                     binding.tvValueBadge.visibility = View.GONE
@@ -123,7 +180,14 @@ class ShopAdapter(
         }
 
         fun bind(uiItem: ShopUiItem) {
-            stopAnimation()
+            val ctx = binding.root.context
+            val settings = (ctx.applicationContext as? HskQuestApp)?.container?.engineSettingsManager
+            if (ctx.isModernTheme()) {
+                binding.btnItemAction.cornerRadius = (ctx.resources.displayMetrics.density * 18).toInt()
+            }
+            binding.btnItemAction.attachSpringPress(settings)
+            binding.btnCartMinus.attachSpringPress(settings)
+            binding.btnCartPlus.attachSpringPress(settings)
             when (uiItem) {
                 is ShopUiItem.CatalogEntry -> {
                     val item = uiItem.item
@@ -136,9 +200,10 @@ class ShopAdapter(
                     bindHpBadge(item.hpRestorePct, item.hpRestore)
 
                     // Affection badge
+                    val isModern = ctx.isModernTheme()
                     if (item.affectionBoost > 0) {
                         binding.tvAffectionBadge.visibility = View.VISIBLE
-                        binding.tvAffectionBadge.text = "+${item.affectionBoost} ❤️"
+                        binding.tvAffectionBadge.text = if (isModern) "+${item.affectionBoost} Bond" else "+${item.affectionBoost} ❤️"
                     } else {
                         binding.tvAffectionBadge.visibility = View.GONE
                     }
@@ -148,10 +213,11 @@ class ShopAdapter(
 
                     // Price tag
                     binding.tvItemPriceTag.visibility = View.VISIBLE
-                    binding.tvItemPriceTag.text = if (item.priceCoins > 0) {
-                        "${item.priceCoins} 🪙"
-                    } else {
-                        "${item.priceDiamonds} 💎"
+                    binding.tvItemPriceTag.text = when {
+                        isModern && item.priceCoins > 0 -> "${item.priceCoins} c"
+                        isModern -> "${item.priceDiamonds} g"
+                        item.priceCoins > 0 -> "${item.priceCoins} 🪙"
+                        else -> "${item.priceDiamonds} 💎"
                     }
 
                     // Owned count
@@ -164,6 +230,7 @@ class ShopAdapter(
 
                     // Root click opens item detail popup if configured
                     if (onItemDetailClicked != null) {
+                        binding.root.attachSpringPress(settings)
                         binding.root.setOnClickListener {
                             onItemDetailClicked.invoke(item, uiItem.ownedQuantity)
                         }
@@ -220,7 +287,7 @@ class ShopAdapter(
                     // Affection badge
                     if (inv.affectionBoost > 0) {
                         binding.tvAffectionBadge.visibility = View.VISIBLE
-                        binding.tvAffectionBadge.text = "+${inv.affectionBoost} ❤️"
+                        binding.tvAffectionBadge.text = if (ctx.isModernTheme()) "+${inv.affectionBoost} Bond" else "+${inv.affectionBoost} ❤️"
                     } else {
                         binding.tvAffectionBadge.visibility = View.GONE
                     }
@@ -234,41 +301,37 @@ class ShopAdapter(
                     binding.tvItemOwnedCount.visibility = View.VISIBLE
                     binding.tvItemOwnedCount.text = "Bag: ${inv.quantity}x"
 
-                    // Use or Sanctuary redirect button
+                    // Use, Battle-Only guard, or Sanctuary redirect button
                     binding.btnItemAction.visibility = View.VISIBLE
+                    val isBattlePotion = inv.hpRestorePct > 0 ||
+                        inv.itemType == "elixir" ||
+                        inv.itemType == "potion"
                     val isPetTreat = inv.itemType == "pet_food" ||
                         (inv.hpRestore <= 0 && inv.hpRestorePct <= 0 && inv.affectionBoost > 0)
                     binding.btnItemAction.apply {
-                        if (isPetTreat && onBagTreatClicked != null) {
-                            text = "Sanctuary ›"
-                            isEnabled = true
-                            setOnClickListener { onBagTreatClicked.invoke(inv) }
-                        } else {
-                            text = "Use"
-                            isEnabled = true
-                            setOnClickListener { onUseClicked(inv) }
+                        when {
+                            isBattlePotion -> {
+                                text = "Battle Only"
+                                isEnabled = false
+                                alpha = 0.5f
+                                setOnClickListener(null)
+                            }
+                            isPetTreat && onBagTreatClicked != null -> {
+                                text = "Sanctuary ›"
+                                isEnabled = true
+                                alpha = 1.0f
+                                setOnClickListener { onBagTreatClicked.invoke(inv) }
+                            }
+                            else -> {
+                                text = "Use"
+                                isEnabled = true
+                                alpha = 1.0f
+                                setOnClickListener { onUseClicked(inv) }
+                            }
                         }
                     }
                 }
             }
-        }
-    }
-
-    private object ShopDiffCallback : DiffUtil.ItemCallback<ShopUiItem>() {
-        override fun areItemsTheSame(oldItem: ShopUiItem, newItem: ShopUiItem): Boolean {
-            return when {
-                oldItem is ShopUiItem.CatalogEntry && newItem is ShopUiItem.CatalogEntry -> {
-                    oldItem.item.id == newItem.item.id
-                }
-                oldItem is ShopUiItem.BagEntry && newItem is ShopUiItem.BagEntry -> {
-                    oldItem.item.id == newItem.item.id
-                }
-                else -> false
-            }
-        }
-
-        override fun areContentsTheSame(oldItem: ShopUiItem, newItem: ShopUiItem): Boolean {
-            return oldItem == newItem
         }
     }
 }

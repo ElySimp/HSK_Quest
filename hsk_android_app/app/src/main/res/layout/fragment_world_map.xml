@@ -5,7 +5,7 @@
     android:id="@+id/world_map_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_screen"
+    android:background="?attr/hqScreenBg"
     android:orientation="vertical">
 
     <!-- Row 1: HSK 1–9 Realm Selector Strip -->
@@ -35,7 +35,7 @@
         android:layout_marginHorizontal="14dp"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="6dp"
-        android:background="@drawable/bg_card_gold_border"
+        android:background="?attr/hqCardFeaturedBg"
         android:orientation="vertical"
         android:paddingHorizontal="14dp"
         android:paddingVertical="12dp">
@@ -65,7 +65,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="2dp"
                 android:textColor="@color/hq_gold"
@@ -96,7 +96,7 @@
                 android:id="@+id/tv_area_lock_status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="3dp"
                 android:textColor="@color/hq_jade"
@@ -113,7 +113,7 @@
                 android:id="@+id/tv_area_rec_level"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="3dp"
                 android:textColor="@color/hq_jade"

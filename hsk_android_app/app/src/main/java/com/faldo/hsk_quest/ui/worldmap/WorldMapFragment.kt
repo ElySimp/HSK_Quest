@@ -23,10 +23,15 @@ import com.faldo.hsk_quest.data.model.StageNode
 import com.faldo.hsk_quest.databinding.FragmentWorldMapBinding
 import com.faldo.hsk_quest.databinding.ItemStageCardBinding
 import com.faldo.hsk_quest.ui.battle.BattleFragment
+import com.faldo.hsk_quest.ui.theme.ModernDialogHelper
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrColor
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrRes
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.showHqToast
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 /**
@@ -54,7 +59,13 @@ class WorldMapFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentWorldMapBinding.inflate(inflater, container, false)
+        val layoutRes = if (requireContext().isModernTheme()) {
+            R.layout.fragment_world_map_modern
+        } else {
+            R.layout.fragment_world_map
+        }
+        val root = inflater.inflate(layoutRes, container, false)
+        _binding = FragmentWorldMapBinding.bind(root)
         return binding.root
     }
 
@@ -62,11 +73,17 @@ class WorldMapFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         (activity as? MainActivity)?.attachScrollListener(binding.scrollWorldMap)
+        binding.scrollWorldMap.applyModernFloatingDockPadding()
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.areas.collect { renderAreaTabs(it, viewModel.selectedAreaId.value) } }
-                launch { viewModel.selectedAreaId.collect { renderAreaTabs(viewModel.areas.value, it) } }
+                launch {
+                    viewModel.selectedAreaId.collect { areaId ->
+                        appContainer.ambientMoodStore.updateFromRealm(areaId)
+                        renderAreaTabs(viewModel.areas.value, areaId)
+                    }
+                }
                 launch { viewModel.currentAreaInfo.collect(::renderAreaBanner) }
                 launch { viewModel.currentStages.collect(::renderStagesList) }
             }
@@ -79,34 +96,62 @@ class WorldMapFragment : Fragment() {
             append(selectedId).append('|')
             areas.forEach { append(it.areaId).append(':').append(it.isUnlocked).append(':').append(it.isFullyCleared).append(',') }
         }
-        if (signature == lastTabsSignature) return
+        if (signature == lastTabsSignature && binding.areaTabsContainer.childCount > 0) return
         lastTabsSignature = signature
 
         val container = binding.areaTabsContainer
         container.removeAllViews()
         val density = resources.displayMetrics.density
 
+        val isModern = requireContext().isModernTheme()
         areas.forEach { area ->
             val isSelected = area.areaId == selectedId
             val tab = MaterialButton(requireContext()).apply {
-                val label = if (area.isUnlocked) {
-                    if (area.isFullyCleared) "★ HSK ${area.areaId}" else "HSK ${area.areaId}"
-                } else {
-                    "🔒 HSK ${area.areaId}"
+                val label = when {
+                    isModern && area.isFullyCleared -> "★ HSK ${area.areaId}"
+                    isModern -> "HSK ${area.areaId}"
+                    area.isUnlocked && area.isFullyCleared -> "★ HSK ${area.areaId}"
+                    area.isUnlocked -> "HSK ${area.areaId}"
+                    else -> "🔒 HSK ${area.areaId}"
                 }
                 text = label
                 isAllCaps = false
+                includeFontPadding = false
                 textSize = 12f
                 insetTop = 0
                 insetBottom = 0
-                cornerRadius = (density * 12).toInt()
+                cornerRadius = (density * if (isModern) 18 else 12).toInt()
                 val heightPx = (density * 36).toInt()
                 minHeight = heightPx
                 minimumHeight = heightPx
                 val padH = (density * 14).toInt()
                 setPadding(padH, 0, padH, 0)
 
-                if (isSelected) {
+                if (isModern) {
+                    if (!area.isUnlocked) {
+                        setIconResource(R.drawable.ic_modern_lock)
+                        iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+                        iconPadding = (density * 5).toInt()
+                        iconSize = (density * 13).toInt()
+                    }
+                    if (isSelected) {
+                        val accent = context.resolveAttrColor(R.attr.hqAccentColor)
+                        setBackgroundColor(context.resolveAttrColor(R.attr.hqAccentSoft))
+                        setTextColor(accent)
+                        iconTint = ColorStateList.valueOf(accent)
+                        strokeColor = ColorStateList.valueOf(accent)
+                        strokeWidth = (density * 1.25f).toInt()
+                    } else {
+                        val txtColor = context.resolveAttrColor(
+                            if (area.isUnlocked) R.attr.hqSecondaryTextColor else R.attr.hqMutedTextColor
+                        )
+                        setBackgroundColor(ContextCompat.getColor(context, R.color.modern_surface_glass))
+                        setTextColor(txtColor)
+                        iconTint = ColorStateList.valueOf(txtColor)
+                        strokeColor = ColorStateList.valueOf(context.resolveAttrColor(R.attr.hqHairlineColor))
+                        strokeWidth = (density * 1.0f).toInt()
+                    }
+                } else if (isSelected) {
                     setBackgroundColor(ContextCompat.getColor(context, R.color.hq_gold_glow))
                     setTextColor(ContextCompat.getColor(context, R.color.hq_gold))
                     strokeColor = ContextCompat.getColorStateList(context, R.color.hq_gold)
@@ -130,6 +175,7 @@ class WorldMapFragment : Fragment() {
                     marginEnd = (density * 8).toInt()
                 }
 
+                attachSpringPress(appContainer.engineSettingsManager)
                 setOnClickListener {
                     if (area.areaId != viewModel.selectedAreaId.value) {
                         viewModel.selectArea(area.areaId)
@@ -142,22 +188,40 @@ class WorldMapFragment : Fragment() {
 
     private fun renderAreaBanner(info: AreaInfo?) {
         if (info == null) return
+        val ctx = requireContext()
+        val isModern = ctx.isModernTheme()
         with(binding) {
-            tvAreaTitle.text = "HSK ${info.areaId} · ${info.title} (${info.chineseTitle})"
+            if (isModern) {
+                val accent = ctx.resolveAttrColor(R.attr.hqAccentColor)
+                root.findViewById<TextView>(R.id.tv_realm_zh)?.text = info.chineseTitle
+                tvAreaTitle.text = info.title
+                tvAreaTitle.setTextColor(ContextCompat.getColor(ctx, R.color.modern_text_primary))
+                tvAreaClearedStars.text = "${info.clearedCount} / ${info.totalCount} Cleared"
+                tvAreaClearedStars.setTextColor(accent)
+                tvAreaRecLevel.text = "Rec. Lv. ${info.recommendedLevel}"
+                if (info.isUnlocked) {
+                    tvAreaLockStatus.text = "Realm Open"
+                    tvAreaLockStatus.setTextColor(ContextCompat.getColor(ctx, R.color.modern_jade))
+                } else {
+                    tvAreaLockStatus.text = "Locked"
+                    tvAreaLockStatus.setTextColor(ContextCompat.getColor(ctx, R.color.modern_crimson))
+                }
+            } else {
+                tvAreaTitle.text = "HSK ${info.areaId} · ${info.title} (${info.chineseTitle})"
+                tvAreaClearedStars.text = "⭐ ${info.clearedCount}/${info.totalCount}"
+                tvAreaRecLevel.text = "🛡️ Rec. Lv. ${info.recommendedLevel}"
+                if (info.isUnlocked) {
+                    tvAreaLockStatus.text = "🔓 Realm Open"
+                    tvAreaLockStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_jade))
+                } else {
+                    tvAreaLockStatus.text = "🔒 Realm Locked"
+                    tvAreaLockStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_crimson))
+                }
+            }
             tvAreaDesc.text = info.description
             tvAreaDesc.visibility = if (info.description.isNotBlank()) View.VISIBLE else View.GONE
-            tvAreaClearedStars.text = "⭐ ${info.clearedCount}/${info.totalCount}"
-            tvAreaRecLevel.text = "🛡️ Rec. Lv. ${info.recommendedLevel}"
 
-            if (info.isUnlocked) {
-                tvAreaLockStatus.text = "🔓 Realm Open"
-                tvAreaLockStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.hq_jade))
-            } else {
-                tvAreaLockStatus.text = "🔒 Realm Locked"
-                tvAreaLockStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.hq_crimson))
-            }
-
-            if (lastRenderedAreaId != -1 && lastRenderedAreaId != info.areaId) {
+            if (lastRenderedAreaId != -1 && lastRenderedAreaId != info.areaId && !appContainer.engineSettingsManager.reducedMotionEnabled.value) {
                 cardAreaBanner.alpha = 0.4f
                 cardAreaBanner.translationY = -8f
                 cardAreaBanner.animate()
@@ -178,34 +242,48 @@ class WorldMapFragment : Fragment() {
         if (stages.isEmpty()) return
 
         val areaId = stages.first().areaId
-        val shouldAnimate = lastAnimatedStagesAreaId != areaId
+        val shouldAnimate = lastAnimatedStagesAreaId != areaId && !appContainer.engineSettingsManager.reducedMotionEnabled.value
         lastAnimatedStagesAreaId = areaId
         var animIndex = 0
 
+        val isModern = requireContext().isModernTheme()
         // 1. Normal Encounters Section
-        addSectionHeader("⚔️ Normal Encounters · Stages 1–4")
+        addSectionHeader(
+            if (isModern) "NORMAL ENCOUNTERS · STAGES 1–4" else "⚔️ Normal Encounters · Stages 1–4"
+        )
         stages.filter { it.monsterType == MonsterType.NORMAL }.forEach { node ->
             addStageCard(node, animIndex++, shouldAnimate)
         }
 
         // 2. Elite Trials Section
-        addSectionHeader("💠 Elite Trials · Elites 1–4 (2x Rewards)")
+        addSectionHeader(
+            if (isModern) "ELITE TRIALS · 2× REWARDS" else "💠 Elite Trials · Elites 1–4 (2x Rewards)"
+        )
         stages.filter { it.monsterType == MonsterType.ELITE }.forEach { node ->
             addStageCard(node, animIndex++, shouldAnimate)
         }
 
         // 3. Organic Gatekeeper Boss Section
-        addSectionHeader("👑 Realm Gatekeeper Boss · Direct Realm Skip")
+        addSectionHeader(
+            if (isModern) "REALM GATEKEEPER · DIRECT SKIP" else "👑 Realm Gatekeeper Boss · Direct Realm Skip"
+        )
         stages.filter { it.monsterType == MonsterType.BOSS }.forEach { node ->
             addStageCard(node, animIndex++, shouldAnimate)
         }
     }
 
     private fun addSectionHeader(title: String) {
+        val isModern = requireContext().isModernTheme()
         val header = TextView(requireContext()).apply {
             text = title
-            setTextColor(ContextCompat.getColor(context, R.color.hq_gold))
-            textSize = 12f
+            if (isModern) {
+                setTextColor(ContextCompat.getColor(context, R.color.modern_text_muted))
+                textSize = 11f
+                letterSpacing = 0.09f
+            } else {
+                setTextColor(context.resolveAttrColor(R.attr.hqAccentColor, ContextCompat.getColor(context, R.color.hq_gold)))
+                textSize = 12f
+            }
             typeface = android.graphics.Typeface.DEFAULT_BOLD
             val padV = (resources.displayMetrics.density * 10).toInt()
             setPadding(4, padV, 4, (padV * 0.5f).toInt())
@@ -218,68 +296,107 @@ class WorldMapFragment : Fragment() {
     }
 
     private fun addStageCard(node: StageNode, staggerIndex: Int, shouldAnimate: Boolean) {
-        val cardBinding = ItemStageCardBinding.inflate(layoutInflater, binding.stagesContainer, false)
         val ctx = requireContext()
+        val isModern = ctx.isModernTheme()
+        val stageView = layoutInflater.inflate(
+            if (isModern) R.layout.item_stage_modern else R.layout.item_stage_card,
+            binding.stagesContainer,
+            false,
+        )
+        val cardBinding = ItemStageCardBinding.bind(stageView)
 
         with(cardBinding) {
             when {
                 node.isGatekeeper -> {
-                    stageCardRoot.setBackgroundResource(R.drawable.bg_card_gold_border)
-                    tvStageNumber.text = "👑 BOSS"
-                    tvStageNumber.setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+                    stageCardRoot.setBackgroundResource(ctx.resolveAttrRes(R.attr.hqCardFeaturedBg, R.drawable.bg_card_gold_border))
+                    tvStageNumber.text = if (isModern) "BOSS" else "👑 BOSS"
+                    tvStageNumber.setTextColor(ctx.resolveAttrColor(R.attr.hqAccentColor, ContextCompat.getColor(ctx, R.color.hq_gold)))
                 }
                 node.monsterType == MonsterType.ELITE -> {
-                    stageCardRoot.setBackgroundResource(R.drawable.bg_card_sky_border)
+                    stageCardRoot.setBackgroundResource(
+                        if (isModern) R.drawable.bg_modern_card_raised else R.drawable.bg_card_sky_border
+                    )
                     tvStageNumber.text = "ELITE ${node.index}"
                     tvStageNumber.setTextColor(ContextCompat.getColor(ctx, R.color.hq_sky))
                 }
                 else -> {
-                    stageCardRoot.setBackgroundResource(R.drawable.bg_card)
+                    stageCardRoot.setBackgroundResource(ctx.resolveAttrRes(R.attr.hqCardBg, R.drawable.bg_card))
                     tvStageNumber.text = "${node.areaId}-${node.index}"
-                    tvStageNumber.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_primary))
+                    tvStageNumber.setTextColor(ctx.resolveAttrColor(R.attr.hqPrimaryTextColor, ContextCompat.getColor(ctx, R.color.hq_text_primary)))
                 }
             }
 
+            if (isModern) {
+                btnStageAction.cornerRadius = (resources.displayMetrics.density * 19).toInt()
+                btnStageAction.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+                btnStageAction.iconPadding = (resources.displayMetrics.density * 5).toInt()
+                btnStageAction.iconSize = (resources.displayMetrics.density * 14).toInt()
+            }
+            stageCardRoot.attachSpringPress(appContainer.engineSettingsManager)
+            btnStageAction.attachSpringPress(appContainer.engineSettingsManager)
+
             tvStageTitle.text = node.title
             tvStageSubtitle.text = node.subtitle
-            tvMonsterStats.text = "❤️ ${node.maxHp} HP · 🛡️ ${node.def} DEF · ⚔️ ${node.dmg} Dmg"
-            tvRewardsPreview.text = "+${node.xpReward} XP · +${node.coinReward} 🪙"
+            tvMonsterStats.text = if (isModern) {
+                "${node.maxHp} HP · ${node.def} DEF · ${node.dmg} DMG"
+            } else {
+                "❤️ ${node.maxHp} HP · 🛡️ ${node.def} DEF · ⚔️ ${node.dmg} Dmg"
+            }
+            tvRewardsPreview.text = if (isModern) {
+                "+${node.xpReward} XP · +${node.coinReward} Coins"
+            } else {
+                "+${node.xpReward} XP · +${node.coinReward} 🪙"
+            }
 
             if (node.isCleared) {
                 tvStageStars.visibility = View.VISIBLE
-                tvStageStars.text = "⭐".repeat(node.stars.coerceAtLeast(1))
+                tvStageStars.text = if (isModern) "★".repeat(node.stars.coerceAtLeast(1)) else "⭐".repeat(node.stars.coerceAtLeast(1))
                 btnStageAction.isEnabled = true
                 btnStageAction.alpha = 1.0f
                 btnStageAction.text = "Rematch"
+                btnStageAction.icon = null
                 btnStageAction.backgroundTintList = ColorStateList.valueOf(
-                    ContextCompat.getColor(ctx, R.color.hq_surface_light)
+                    ContextCompat.getColor(
+                        ctx,
+                        if (isModern) R.color.modern_surface_raised else R.color.hq_surface_light,
+                    )
                 )
-                btnStageAction.setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+                val rematchColor = ctx.resolveAttrColor(R.attr.hqAccentColor, ContextCompat.getColor(ctx, R.color.hq_gold))
+                btnStageAction.setTextColor(rematchColor)
                 btnStageAction.setOnClickListener { launchBattle(node) }
                 stageCardRoot.setOnClickListener { launchBattle(node) }
             } else if (node.isLocked) {
                 tvStageStars.visibility = View.GONE
                 btnStageAction.isEnabled = false
                 btnStageAction.alpha = 0.55f
-                btnStageAction.text = "🔒 Locked"
+                btnStageAction.text = if (isModern) "Locked" else "🔒 Locked"
+                if (isModern) btnStageAction.setIconResource(R.drawable.ic_modern_lock)
                 btnStageAction.backgroundTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(ctx, R.color.hq_surface_high)
                 )
-                btnStageAction.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_muted))
+                val mutedTxt = ContextCompat.getColor(ctx, R.color.hq_text_muted)
+                btnStageAction.setTextColor(mutedTxt)
+                if (isModern) btnStageAction.iconTint = ColorStateList.valueOf(mutedTxt)
                 val areaOpen = viewModel.currentAreaInfo.value?.isUnlocked ?: (node.areaId == 1)
                 val lockReason = if (!areaOpen && node.areaId > 1) {
-                    "🔒 Defeat the HSK ${node.areaId - 1} Gatekeeper Boss first to unlock HSK ${node.areaId}!"
+                    "Defeat the HSK ${node.areaId - 1} Gatekeeper Boss first to unlock HSK ${node.areaId}."
                 } else {
-                    "🔒 Clear the previous stage in HSK ${node.areaId} to unlock this encounter!"
+                    "Clear the previous stage in HSK ${node.areaId} to unlock this encounter."
                 }
                 stageCardRoot.setOnClickListener { showHqToast(lockReason) }
             } else {
                 tvStageStars.visibility = View.GONE
                 btnStageAction.isEnabled = true
                 btnStageAction.alpha = 1.0f
-                btnStageAction.text = if (node.isGatekeeper) "👑 Boss" else "⚔️ Battle"
+                if (isModern) {
+                    btnStageAction.text = if (node.isGatekeeper) "Boss" else "Battle"
+                    btnStageAction.setIconResource(if (node.isGatekeeper) R.drawable.ic_modern_crown else R.drawable.ic_modern_sword)
+                    btnStageAction.iconTint = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.modern_accent_on))
+                } else {
+                    btnStageAction.text = if (node.isGatekeeper) "👑 Boss" else "⚔️ Battle"
+                }
                 btnStageAction.backgroundTintList = ColorStateList.valueOf(
-                    ContextCompat.getColor(ctx, R.color.hq_gold)
+                    if (isModern) ctx.resolveAttrColor(R.attr.hqAccentColor) else ContextCompat.getColor(ctx, R.color.hq_gold)
                 )
                 btnStageAction.setTextColor(ContextCompat.getColor(ctx, R.color.hq_bg_deep))
                 val clickAction = {
@@ -312,21 +429,23 @@ class WorldMapFragment : Fragment() {
     private fun showGatekeeperWarningDialog(node: StageNode) {
         val playerLvl = viewModel.playerLevel.value
         val recLvl = viewModel.currentAreaInfo.value?.recommendedLevel ?: (node.areaId * 2)
+        val isModern = requireContext().isModernTheme()
 
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("⚠️ Gatekeeper Boss Trial")
-            .setMessage(
-                "You are challenging the HSK ${node.areaId} Gatekeeper Boss at Lv. $playerLvl " +
-                    "(Recommended: Lv. $recLvl).\n\n" +
-                    "Gatekeepers allow skilled scholars to unlock the next HSK realm immediately, " +
-                    "but wrong answers trigger a 1-Hit KO Crushing Blow unless absorbed by a Pet Shield!\n\n" +
-                    "Do you dare proceed?"
-            )
-            .setPositiveButton("⚔️ Challenge Boss") { _, _ ->
-                launchBattle(node)
-            }
-            .setNegativeButton("Train More", null)
-            .show()
+        ModernDialogHelper.createConfirmDialog(
+            context = requireContext(),
+            title = if (isModern) "Gatekeeper Boss Trial" else "⚠️ Gatekeeper Boss Trial",
+            message = "You are challenging the HSK ${node.areaId} Gatekeeper Boss at Lv. $playerLvl " +
+                "(Recommended: Lv. $recLvl).\n\n" +
+                "Gatekeepers allow skilled scholars to unlock the next HSK realm immediately, " +
+                "but wrong answers trigger a 1-Hit KO Crushing Blow unless absorbed by a Pet Shield!\n\n" +
+                "Do you dare proceed?",
+            positiveText = if (isModern) "Challenge Boss" else "⚔️ Challenge Boss",
+            negativeText = "Train More",
+            iconRes = R.drawable.ic_modern_crown,
+            iconTintRes = R.color.modern_crimson,
+            isDestructive = true,
+            onPositive = { launchBattle(node) },
+        ).show()
     }
 
     private fun launchBattle(node: StageNode) {
@@ -340,6 +459,9 @@ class WorldMapFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        lastTabsSignature = ""
+        lastRenderedAreaId = -1
+        lastAnimatedStagesAreaId = -1
         _binding = null
     }
 }

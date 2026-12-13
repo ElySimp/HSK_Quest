@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/reveal_dialog_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_modern_dialog"
+    android:orientation="vertical"
+    android:padding="22dp">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="350dp"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_reveal_icon"
+                android:layout_width="1dp"
+                android:layout_height="1dp"
+                android:visibility="gone" />
+
+            <FrameLayout
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:background="@drawable/bg_modern_circle_btn">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_modern_sparkle"
+                    app:tint="@color/modern_accent_ivory" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tv_reveal_title"
+                style="@style/HqText.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:text="Spirit Awakened"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/tv_reveal_status_pill"
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_modern_pill"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/modern_jade"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="NEW COMPANION" />
+
+            <FrameLayout
+                android:layout_width="148dp"
+                android:layout_height="148dp"
+                android:layout_marginVertical="10dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <View
+                    android:layout_width="148dp"
+                    android:layout_height="148dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/art_modern_altar_stage" />
+
+                <View
+                    android:id="@+id/view_reveal_aura"
+                    android:layout_width="118dp"
+                    android:layout_height="118dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_modern_sprite_halo" />
+
+                <ImageView
+                    android:id="@+id/iv_reveal_pet_sprite"
+                    android:layout_width="106dp"
+                    android:layout_height="106dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Summoned pet preview"
+                    android:scaleType="fitCenter" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tv_reveal_name"
+                style="@style/HqText.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="19.5sp"
+                tools:text="Azure Dragon (青龙)" />
+
+            <TextView
+                android:id="@+id/tv_reveal_rarity"
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_modern_pill"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                tools:text="LEGENDARY" />
+
+            <TextView
+                android:id="@+id/tv_reveal_buff"
+                style="@style/HqText.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_modern_card"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="10dp"
+                android:textColor="@color/modern_jade"
+                android:textSize="12.5sp"
+                tools:text="Dragon Scale — +25% DMG, +25% Crit DMG, +2.5s Timer" />
+
+            <TextView
+                android:id="@+id/tv_reveal_subtext"
+                style="@style/HqText.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="12sp"
+                tools:text="Added to your Companion Sanctuary." />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_reveal_confirm"
+        style="@style/HqButton.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="14dp"
+        android:minHeight="48dp"
+        android:text="Welcome to Sanctuary"
+        android:textAllCaps="false"
+        android:textSize="13.5sp"
+        android:textStyle="bold"
+        app:cornerRadius="24dp" />
+
+</LinearLayout>

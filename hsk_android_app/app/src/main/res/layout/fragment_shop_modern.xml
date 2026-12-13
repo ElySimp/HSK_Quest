@@ -1,0 +1,935 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/shop_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent">
+
+    <!-- Main Market Content -->
+    <LinearLayout
+        android:id="@+id/shop_main_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="0dp">
+
+        <!-- 1. Compact Vector Status Pill Bar + Contextual Hub Back Row -->
+        <LinearLayout
+            android:id="@+id/layout_shop_top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_shop_diamonds"
+                    style="@style/HqText.PixelStat"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_modern_pill"
+                    android:drawablePadding="4dp"
+                    android:drawableStart="@drawable/ic_modern_gem_faceted"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="6dp"
+                    android:singleLine="true"
+                    android:textColor="@color/modern_sky"
+                    android:textSize="12sp"
+                    tools:text="2,500" />
+
+                <TextView
+                    android:id="@+id/tv_shop_coins"
+                    style="@style/HqText.PixelStat"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_modern_pill"
+                    android:drawablePadding="4dp"
+                    android:drawableStart="@drawable/ic_modern_coin_minted"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="6dp"
+                    android:singleLine="true"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="12sp"
+                    tools:text="1,250" />
+
+                <TextView
+                    android:id="@+id/tv_shop_hp"
+                    style="@style/HqText.PixelStat"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_modern_pill"
+                    android:drawablePadding="4dp"
+                    android:drawableStart="@drawable/ic_modern_heart_glow"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="6dp"
+                    android:singleLine="true"
+                    android:textColor="@color/modern_jade"
+                    android:textSize="12sp"
+                    tools:text="100/100" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_shop_cart"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="36dp"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="0dp"
+                    android:text="0"
+                    android:textAllCaps="false"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="12sp"
+                    app:cornerRadius="18dp"
+                    app:icon="@drawable/ic_modern_bag"
+                    app:iconPadding="5dp"
+                    app:iconSize="15dp"
+                    app:iconTint="@color/modern_accent_ivory" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_shop_back"
+                style="@style/HqButton.Outlined.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginTop="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="34dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="0dp"
+                android:text="Hub"
+                android:textAllCaps="false"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="12sp"
+                android:visibility="gone"
+                app:cornerRadius="17dp"
+                app:icon="@drawable/ic_modern_back"
+                app:iconPadding="4dp"
+                app:iconSize="14dp"
+                app:iconTint="@color/modern_accent_ivory"
+                tools:visibility="visible" />
+        </LinearLayout>
+
+        <!-- 2. Merchant Hub Storefront -->
+        <ScrollView
+            android:id="@+id/layout_shop_hub"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:scrollbars="none"
+            android:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="12dp">
+
+                <!-- Editorial Quartermaster Lyra Showcase Card -->
+                <LinearLayout
+                    android:id="@+id/card_merchant_npc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_modern_card_featured"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        android:background="@drawable/bg_modern_circle_btn">
+
+                        <ImageView
+                            android:id="@+id/iv_merchant_npc"
+                            android:layout_width="68dp"
+                            android:layout_height="58dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="Shopkeeper NPC"
+                            android:scaleType="fitCenter" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_merchant_name"
+                            style="@style/HqText.Title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Lyra · Market Quartermaster"
+                            android:textColor="@color/modern_accent_ivory"
+                            android:textSize="14.5sp" />
+
+                        <TextView
+                            android:id="@+id/tv_merchant_dialogue"
+                            style="@style/HqText.Subtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:lineSpacingExtra="2dp"
+                            android:text="Select a specialty wing below, inspect item lore, and pack provisions into your satchel."
+                            android:textColor="@color/modern_text_secondary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="10dp"
+                    android:letterSpacing="0.11"
+                    android:text="SPECIALTY WINGS"
+                    android:textColor="@color/modern_text_muted"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <!-- Store 1: Crimson Apothecary -->
+                <LinearLayout
+                    android:id="@+id/card_store_potions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/art_modern_store_apothecary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/bg_modern_circle_btn">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_modern_heal_plus"
+                            app:tint="@color/modern_crimson" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/HqText.Title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Crimson Apothecary"
+                            android:textColor="@color/modern_text_primary"
+                            android:textSize="15.5sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="万灵丹坊 · Battle Elixirs"
+                            android:textColor="@color/modern_crimson"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            style="@style/HqText.Subtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Instant 25%–100% Max HP recovery in battle"
+                            android:textColor="@color/modern_text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="›"
+                        android:textColor="@color/modern_accent_ivory"
+                        android:textSize="22sp" />
+                </LinearLayout>
+
+                <!-- Store 2: Imperial Pavilion Tavern -->
+                <LinearLayout
+                    android:id="@+id/card_store_food"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/art_modern_store_kitchen"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/bg_modern_circle_btn">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_modern_star"
+                            app:tint="@color/modern_accent_ivory" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/HqText.Title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Imperial Pavilion Tavern"
+                            android:textColor="@color/modern_text_primary"
+                            android:textSize="15.5sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="御膳酒楼 · Artisanal Cuisine"
+                            android:textColor="@color/modern_accent_ivory"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            style="@style/HqText.Subtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Higher-tier dishes reach 10.0 HP per Coin"
+                            android:textColor="@color/modern_text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="›"
+                        android:textColor="@color/modern_accent_ivory"
+                        android:textSize="22sp" />
+                </LinearLayout>
+
+                <!-- Store 3: Spirit Beast Menagerie -->
+                <LinearLayout
+                    android:id="@+id/card_store_pet_food"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/art_modern_store_sanctuary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/bg_modern_circle_btn">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_modern_treat"
+                            app:tint="@color/modern_jade" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/HqText.Title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Spirit Beast Menagerie"
+                            android:textColor="@color/modern_text_primary"
+                            android:textSize="15.5sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="灵兽仙苑 · Companion Delicacies"
+                            android:textColor="@color/modern_jade"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            style="@style/HqText.Subtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Boosts bond affection and keeps combat auras active"
+                            android:textColor="@color/modern_text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="›"
+                        android:textColor="@color/modern_jade"
+                        android:textSize="22sp" />
+                </LinearLayout>
+
+                <!-- Store 4: Adventurer's Satchel -->
+                <LinearLayout
+                    android:id="@+id/card_store_bag"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/art_modern_store_satchel"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/bg_modern_circle_btn">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_modern_bag"
+                            app:tint="@color/modern_sky" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/HqText.Title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Adventurer's Satchel"
+                            android:textColor="@color/modern_text_primary"
+                            android:textSize="15.5sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="行囊背包 · Owned Provisions"
+                            android:textColor="@color/modern_sky"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_hub_bag_subtitle"
+                            style="@style/HqText.Subtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Inspect provisions &amp; eat meals to recover HP"
+                            android:textColor="@color/modern_text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_hub_bag_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_modern_pill"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:singleLine="true"
+                        android:text="Open"
+                        android:textColor="@color/modern_sky"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_feed_in_sanctuary"
+                    style="@style/HqButton.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="44dp"
+                    android:text="Go to Pet Sanctuary"
+                    android:textAllCaps="false"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="12.5sp"
+                    app:cornerRadius="22dp"
+                    app:icon="@drawable/ic_modern_paw"
+                    app:iconPadding="6dp"
+                    app:iconSize="15dp"
+                    app:iconTint="@color/modern_accent_ivory" />
+
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- 3. Store Catalog & Bag View -->
+        <LinearLayout
+            android:id="@+id/layout_shop_catalog"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_modern_card_featured"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp">
+
+                <TextView
+                    android:id="@+id/tv_store_title"
+                    style="@style/HqText.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:text="Imperial Pavilion Tavern"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="15.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_store_subtitle"
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Tap any item for full stats &amp; lore"
+                    android:textColor="@color/modern_text_secondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/pb_shop_loading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="24dp"
+                android:indeterminateTint="@color/modern_accent_ivory"
+                android:visibility="gone" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="10dp"
+                android:layout_weight="1">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_shop_items"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never"
+                    android:paddingBottom="12dp"
+                    tools:listitem="@layout/item_shop_modern" />
+
+                <LinearLayout
+                    android:id="@+id/ll_shop_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_modern_card"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="24dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tv_empty_icon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone" />
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_modern_bag"
+                        app:tint="@color/modern_jade" />
+
+                    <TextView
+                        android:id="@+id/tv_empty_title"
+                        style="@style/HqText.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Your satchel is empty"
+                        android:textColor="@color/modern_text_primary"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/tv_empty_desc"
+                        style="@style/HqText.Subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="Visit the Market wings to stock up on potions, meals, and delicacies."
+                        android:textColor="@color/modern_text_secondary"
+                        android:textSize="12sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_shop_retry"
+                        style="@style/HqButton.Primary.Compact"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="14dp"
+                        android:paddingHorizontal="20dp"
+                        android:text="Retry Connection"
+                        android:textAllCaps="false"
+                        android:visibility="gone"
+                        app:cornerRadius="20dp" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Floating Cart Pill Bar -->
+            <LinearLayout
+                android:id="@+id/card_floating_checkout_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_modern_card_raised"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    android:id="@+id/tv_floating_cart_summary"
+                    style="@style/HqText.Title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:text="3 Item(s) · 120 Coins"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_proceed_checkout"
+                    style="@style/HqButton.Primary.Compact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="36dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="0dp"
+                    android:text="Checkout ›"
+                    android:textAllCaps="false"
+                    android:textSize="12sp"
+                    app:cornerRadius="18dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 4. Checkout Confirmation Screen -->
+        <LinearLayout
+            android:id="@+id/layout_shop_checkout"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_modern_card_featured"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp">
+
+                <TextView
+                    style="@style/HqText.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Market Checkout"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="16sp" />
+
+                <TextView
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Review your selected provisions before confirming:"
+                    android:textColor="@color/modern_text_secondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="10dp"
+                android:layout_weight="1"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingBottom="12dp">
+
+                    <LinearLayout
+                        android:id="@+id/ll_checkout_items"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_modern_card"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            style="@style/HqText.Title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Order Summary"
+                            android:textColor="@color/modern_accent_ivory"
+                            android:textSize="13.5sp" />
+
+                        <TextView
+                            android:id="@+id/tv_checkout_total_items"
+                            style="@style/HqText.Subtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:textColor="@color/modern_text_primary"
+                            android:textSize="12sp"
+                            tools:text="Total Provisions: 3 item(s)" />
+
+                        <TextView
+                            android:id="@+id/tv_checkout_total_heal"
+                            style="@style/HqText.Subtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textColor="@color/modern_jade"
+                            android:textSize="12sp"
+                            tools:text="Total Recovery: +525 Hero HP" />
+
+                        <TextView
+                            android:id="@+id/tv_checkout_total_cost"
+                            style="@style/HqText.Title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:textColor="@color/modern_accent_ivory"
+                            android:textSize="14.5sp"
+                            tools:text="Total Cost: 105 Coins" />
+
+                        <TextView
+                            android:id="@+id/tv_checkout_balance_after"
+                            style="@style/HqText.Subtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textColor="@color/modern_text_secondary"
+                            android:textSize="11.5sp"
+                            tools:text="Balance After: 1,145 Coins" />
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_clear_cart"
+                    style="@style/HqButton.Outlined"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="46dp"
+                    android:text="Clear Cart"
+                    android:textAllCaps="false"
+                    android:textColor="@color/modern_crimson"
+                    android:textSize="12.5sp"
+                    app:cornerRadius="23dp"
+                    app:strokeColor="@color/modern_crimson" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_confirm_checkout"
+                    style="@style/HqButton.Primary"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1.5"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="46dp"
+                    android:text="Confirm &amp; Pay"
+                    android:textAllCaps="false"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="23dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Blurred Checkout Loading Overlay -->
+    <FrameLayout
+        android:id="@+id/layout_shop_loading_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#B808090D"
+        android:clickable="true"
+        android:elevation="16dp"
+        android:focusable="true"
+        android:visibility="gone"
+        tools:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="26dp"
+            android:background="@drawable/bg_modern_dialog"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <ProgressBar
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:indeterminateTint="@color/modern_accent_ivory" />
+
+            <TextView
+                style="@style/HqText.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center"
+                android:text="Preparing Provisions"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="17sp" />
+
+            <TextView
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="Quartermaster Lyra is packing your satchel"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tv_shop_loading_tip"
+                style="@style/HqText.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_modern_pill"
+                android:gravity="center"
+                android:lineSpacingExtra="2dp"
+                android:padding="12dp"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+</FrameLayout>

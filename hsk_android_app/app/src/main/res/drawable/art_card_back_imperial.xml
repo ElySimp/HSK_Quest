@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="58dp"
+    android:height="82dp"
+    android:viewportWidth="58"
+    android:viewportHeight="82">
+    <!-- Imperial Obsidian & Gold Filigree Card Back -->
+    <path
+        android:fillColor="#171B2B"
+        android:pathData="M9,1 L49,1 C53.4,1 57,4.6 57,9 L57,73 C57,77.4 53.4,81 49,81 L9,81 C4.6,81 1,77.4 1,73 L1,9 C1,4.6 4.6,1 9,1 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M9,2 L49,2 C52.9,2 56,5.1 56,9 L56,73 C56,76.9 52.9,80 49,80 L9,80 C5.1,80 2,76.9 2,73 L2,9 C2,5.1 5.1,2 9,2 Z"
+        android:strokeAlpha="0.55"
+        android:strokeColor="#F4E8D4"
+        android:strokeWidth="1.2" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M7,7 L51,7 L51,75 L7,75 Z"
+        android:strokeAlpha="0.35"
+        android:strokeColor="#FBBF24"
+        android:strokeWidth="0.9" />
+    <!-- Outer Diamond Lattice -->
+    <path
+        android:fillColor="#FBBF24"
+        android:fillAlpha="0.08"
+        android:pathData="M29,12 L47,41 L29,70 L11,41 Z"
+        android:strokeAlpha="0.45"
+        android:strokeColor="#FBBF24"
+        android:strokeWidth="1.0" />
+    <!-- Central Celestial Compass Star -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M29,41 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0"
+        android:strokeAlpha="0.55"
+        android:strokeColor="#F4E8D4"
+        android:strokeWidth="1.1" />
+    <path
+        android:fillColor="#F4E8D4"
+        android:fillAlpha="0.82"
+        android:pathData="M29,28 L31.6,38.4 L42,41 L31.6,43.6 L29,54 L26.4,43.6 L16,41 L26.4,38.4 Z" />
+</vector>

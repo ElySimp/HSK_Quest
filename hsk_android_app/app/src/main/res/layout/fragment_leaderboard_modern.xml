@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/leaderboard_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:orientation="vertical"
+    android:paddingHorizontal="18dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="0dp">
+
+    <!-- Editorial League & Weekly Standing Banner Card -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/art_modern_card_dict"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_my_league_title"
+                    style="@style/HqText.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    tools:text="Bronze League" />
+
+                <TextView
+                    android:id="@+id/tv_reset_countdown"
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:textColor="@color/modern_text_secondary"
+                    android:textSize="11.5sp"
+                    tools:text="Resets in 5d 04h 12m" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_refresh_leaderboard"
+                style="@style/HqButton.Outlined.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="36dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="0dp"
+                android:text="Refresh"
+                android:textAllCaps="false"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="11.5sp"
+                app:cornerRadius="18dp" />
+        </LinearLayout>
+
+        <!-- Rank & Weekly Damage Cards -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_modern_pill"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.08"
+                    android:text="YOUR RANK"
+                    android:textColor="@color/modern_text_muted"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_my_rank_value"
+                    style="@style/HqText.PixelStat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="18sp"
+                    tools:text="#3" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_modern_pill"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.08"
+                    android:text="WEEKLY DAMAGE"
+                    android:textColor="@color/modern_text_muted"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_my_weekly_damage"
+                    style="@style/HqText.PixelStat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/modern_crimson"
+                    android:textSize="18sp"
+                    tools:text="1,420 DMG" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_projected_reward"
+            style="@style/HqText.Subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textColor="@color/modern_sky"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="Projected: 100 Gems" />
+
+        <TextView
+            android:id="@+id/tv_league_scope_hint"
+            style="@style/HqText.Subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/modern_text_muted"
+            android:textSize="11sp"
+            tools:text="Competing in your tier (Areas 0–3)" />
+    </LinearLayout>
+
+    <!-- League Tier Filter Pill Strip -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chip_group_leagues"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="6dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_league_bronze"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Bronze (HSK 1–3)"
+                android:textColor="@color/btn_chip_text"
+                app:chipBackgroundColor="@color/btn_chip_bg"
+                app:chipCornerRadius="20dp"
+                app:chipIcon="@drawable/ic_league_bronze"
+                app:chipIconSize="20dp"
+                app:chipIconTint="@null"
+                app:chipIconVisible="true"
+                app:chipStrokeColor="@color/btn_chip_stroke"
+                app:chipStrokeWidth="1dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_league_silver"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Silver (HSK 4–5)"
+                android:textColor="@color/btn_chip_text"
+                app:chipBackgroundColor="@color/btn_chip_bg"
+                app:chipCornerRadius="20dp"
+                app:chipIcon="@drawable/ic_league_silver"
+                app:chipIconSize="20dp"
+                app:chipIconTint="@null"
+                app:chipIconVisible="true"
+                app:chipStrokeColor="@color/btn_chip_stroke"
+                app:chipStrokeWidth="1dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_league_gold"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Gold (HSK 6)"
+                android:textColor="@color/btn_chip_text"
+                app:chipBackgroundColor="@color/btn_chip_bg"
+                app:chipCornerRadius="20dp"
+                app:chipIcon="@drawable/ic_league_gold"
+                app:chipIconSize="20dp"
+                app:chipIconTint="@null"
+                app:chipIconVisible="true"
+                app:chipStrokeColor="@color/btn_chip_stroke"
+                app:chipStrokeWidth="1dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_league_radiant"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Radiant (HSK 7–9)"
+                android:textColor="@color/btn_chip_text"
+                app:chipBackgroundColor="@color/btn_chip_bg"
+                app:chipCornerRadius="20dp"
+                app:chipIcon="@drawable/ic_league_radiant"
+                app:chipIconSize="20dp"
+                app:chipIconTint="@null"
+                app:chipIconVisible="true"
+                app:chipStrokeColor="@color/btn_chip_stroke"
+                app:chipStrokeWidth="1dp" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <ProgressBar
+        android:id="@+id/pb_leaderboard_loading"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_gravity="center"
+        android:layout_marginTop="36dp"
+        android:indeterminateTint="@color/modern_accent_ivory"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/layout_leaderboard_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/bg_modern_card"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_modern_sword"
+            app:tint="@color/modern_accent_ivory" />
+
+        <TextView
+            style="@style/HqText.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="No Scholars in This League Yet"
+            android:textColor="@color/modern_text_primary"
+            android:textSize="15.5sp" />
+
+        <TextView
+            style="@style/HqText.Subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:text="Defeat Gatekeeper Bosses on the World Map to advance into higher leagues."
+            android:textColor="@color/modern_text_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layout_leaderboard_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/bg_modern_card"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_leaderboard_error_msg"
+            style="@style/HqText.Subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/modern_crimson"
+            android:textSize="13sp"
+            tools:text="Cannot reach the server." />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_retry_leaderboard"
+            style="@style/HqButton.Primary.Compact"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginTop="12dp"
+            android:text="Retry"
+            android:textAllCaps="false"
+            android:textSize="13sp"
+            app:cornerRadius="20dp" />
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_leaderboard"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingBottom="12dp"
+        tools:listitem="@layout/item_leaderboard_rank_modern" />
+
+</LinearLayout>

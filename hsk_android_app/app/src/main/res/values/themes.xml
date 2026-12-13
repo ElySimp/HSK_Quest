@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme: Celestial Ink-Black & Gold Glow -->
+    <!-- Base application theme: shared dark foundation -->
     <style name="Base.Theme.Hsk_android_app" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/hq_gold</item>
         <item name="colorOnPrimary">@color/hq_bg_deep</item>
@@ -18,21 +18,135 @@
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
-    <style name="Theme.Hsk_android_app" parent="Base.Theme.Hsk_android_app" />
+    <!-- Legacy Theme (Default): Celestial Ink-Black & Imperial Gold RPG -->
+    <style name="Theme.Hsk_android_app.Legacy" parent="Base.Theme.Hsk_android_app">
+        <item name="hqIsModernTheme">false</item>
+        <item name="hqScreenBg">@drawable/bg_screen</item>
+        <item name="hqCardBg">@drawable/bg_card</item>
+        <item name="hqCardRaisedBg">@drawable/bg_card_raised</item>
+        <item name="hqCardFeaturedBg">@drawable/bg_card_gold_border</item>
+        <item name="hqStatPillBg">@drawable/bg_stat_box</item>
+        <item name="hqToolbarBg">@drawable/bg_toolbar_glow</item>
+        <item name="hqBottomNavBg">@drawable/bg_bottom_nav</item>
+        <item name="hqDrawerBg">@color/hq_surface</item>
+        <item name="hqSheetBg">@drawable/bg_card_raised</item>
+        <item name="hqOptionIdleBg">@drawable/bg_option_idle</item>
+        <item name="hqOptionCorrectBg">@drawable/bg_option_correct</item>
+        <item name="hqOptionWrongBg">@drawable/bg_option_wrong</item>
+        <item name="hqRarityCommonBg">@drawable/bg_card_common_border</item>
+        <item name="hqRarityRareBg">@drawable/bg_card_rare_border</item>
+        <item name="hqRarityEpicBg">@drawable/bg_card_epic_border</item>
+        <item name="hqRarityLegendaryBg">@drawable/bg_card_gold_border</item>
+        <item name="hqRaritySecretBg">@drawable/bg_card_gold_border</item>
+
+        <item name="hqAccentColor">@color/hq_gold</item>
+        <item name="hqAccentSoft">@color/hq_gold_glow_soft</item>
+        <item name="hqPrimaryTextColor">@color/hq_text_primary</item>
+        <item name="hqSecondaryTextColor">@color/hq_text_secondary</item>
+        <item name="hqMutedTextColor">@color/hq_text_muted</item>
+        <item name="hqHairlineColor">@color/hq_stroke</item>
+        <item name="hqProgressTrackColor">@color/hq_bg_deep</item>
+        <item name="hqStatFontFamily">@font/vt323</item>
+
+        <item name="hqBtnPrimaryRadius">14dp</item>
+        <item name="hqBtnCompactRadius">10dp</item>
+        <item name="hqBtnPrimaryBg">@color/btn_primary_bg_tint</item>
+        <item name="hqBtnPrimaryText">@color/btn_primary_text_color</item>
+        <item name="hqBtnOutlinedBg">@android:color/transparent</item>
+        <item name="hqBtnOutlinedStroke">@color/hq_stroke_light</item>
+        <item name="hqInputRadius">12dp</item>
+        <item name="hqInputStrokeColor">@color/hq_gold</item>
+    </style>
+
+    <!-- Default startup manifest theme points to Modern (Legacy remains available in Settings) -->
+    <style name="Theme.Hsk_android_app" parent="Theme.Hsk_android_app.Modern" />
+
+    <!-- Modern Theme: Mochy-inspired Dark-First Obsidian Glass & Ambient Color -->
+    <style name="Theme.Hsk_android_app.Modern" parent="Base.Theme.Hsk_android_app">
+        <item name="hqIsModernTheme">true</item>
+        <item name="colorPrimary">@color/modern_accent_ivory</item>
+        <item name="colorOnPrimary">@color/modern_accent_on</item>
+        <item name="colorSecondary">@color/modern_jade</item>
+        <item name="colorError">@color/modern_crimson</item>
+        <item name="android:colorBackground">@color/modern_bg_obsidian</item>
+        <item name="colorSurface">@color/modern_surface_glass</item>
+        <item name="colorOnSurface">@color/modern_text_primary</item>
+        <item name="android:windowBackground">@color/modern_bg_obsidian</item>
+
+        <item name="hqScreenBg">@drawable/bg_modern_screen</item>
+        <item name="hqCardBg">@drawable/bg_modern_card</item>
+        <item name="hqCardRaisedBg">@drawable/bg_modern_card_raised</item>
+        <item name="hqCardFeaturedBg">@drawable/bg_modern_card_featured</item>
+        <item name="hqStatPillBg">@drawable/bg_modern_pill</item>
+        <item name="hqToolbarBg">@drawable/bg_modern_toolbar</item>
+        <item name="hqBottomNavBg">@drawable/bg_modern_floating_dock</item>
+        <item name="hqDrawerBg">@drawable/bg_modern_drawer</item>
+        <item name="hqSheetBg">@drawable/bg_modern_sheet</item>
+        <item name="hqOptionIdleBg">@drawable/bg_modern_option_idle</item>
+        <item name="hqOptionCorrectBg">@drawable/bg_modern_option_correct</item>
+        <item name="hqOptionWrongBg">@drawable/bg_modern_option_wrong</item>
+        <item name="hqRarityCommonBg">@drawable/bg_modern_rarity_common</item>
+        <item name="hqRarityRareBg">@drawable/bg_modern_rarity_rare</item>
+        <item name="hqRarityEpicBg">@drawable/bg_modern_rarity_epic</item>
+        <item name="hqRarityLegendaryBg">@drawable/bg_modern_rarity_legendary</item>
+        <item name="hqRaritySecretBg">@drawable/bg_modern_rarity_secret</item>
+
+        <item name="hqAccentColor">@color/modern_accent_ivory</item>
+        <item name="hqAccentSoft">@color/modern_accent_soft</item>
+        <item name="hqPrimaryTextColor">@color/modern_text_primary</item>
+        <item name="hqSecondaryTextColor">@color/modern_text_secondary</item>
+        <item name="hqMutedTextColor">@color/modern_text_muted</item>
+        <item name="hqHairlineColor">@color/modern_hairline</item>
+        <item name="hqProgressTrackColor">@color/modern_progress_track</item>
+        <item name="hqStatFontFamily">@font/google_sans_bold</item>
+
+        <item name="hqBtnPrimaryRadius">28dp</item>
+        <item name="hqBtnCompactRadius">22dp</item>
+        <item name="hqBtnPrimaryBg">@color/modern_btn_primary_bg</item>
+        <item name="hqBtnPrimaryText">@color/modern_btn_primary_text</item>
+        <item name="hqBtnOutlinedBg">@color/modern_surface_pill</item>
+        <item name="hqBtnOutlinedStroke">@color/modern_hairline_strong</item>
+        <item name="hqInputRadius">18dp</item>
+        <item name="hqInputStrokeColor">@color/modern_hairline_strong</item>
+
+        <item name="bottomSheetDialogTheme">@style/HqModernBottomSheetTheme</item>
+        <item name="materialAlertDialogTheme">@style/HqModernDialogTheme</item>
+    </style>
+
+    <style name="HqModernBottomSheetTheme" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/HqModernBottomSheetModal</item>
+    </style>
+
+    <style name="HqModernBottomSheetModal" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+    </style>
+
+    <style name="HqModernDialogTheme" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/modern_surface_raised</item>
+        <item name="colorPrimary">@color/modern_accent_ivory</item>
+        <item name="shapeAppearanceOverlay">@style/HqModernDialogShape</item>
+    </style>
+
+    <style name="HqModernDialogShape" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">26dp</item>
+    </style>
 
     <!-- Typography styles -->
     <style name="HqText.ToolbarTitle" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:textColor">@color/hq_gold</item>
+        <item name="android:textColor">?attr/hqAccentColor</item>
         <item name="android:fontFamily">@font/google_sans_bold</item>
         <item name="fontFamily">@font/google_sans_bold</item>
         <item name="android:textSize">18sp</item>
-        <item name="android:letterSpacing">0.03</item>
+        <item name="android:letterSpacing">0.02</item>
     </style>
 
     <style name="HqText.Title" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:textColor">@color/hq_text_primary</item>
         <item name="android:fontFamily">@font/google_sans_bold</item>
         <item name="fontFamily">@font/google_sans_bold</item>
+        <item name="android:includeFontPadding">false</item>
         <item name="android:letterSpacing">0.01</item>
     </style>
 
@@ -51,7 +165,7 @@
     </style>
 
     <style name="HqText.HeroName" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:textColor">@color/hq_gold</item>
+        <item name="android:textColor">?attr/hqAccentColor</item>
         <item name="android:fontFamily">@font/google_sans_bold</item>
         <item name="fontFamily">@font/google_sans_bold</item>
         <item name="android:textSize">22sp</item>
@@ -59,13 +173,14 @@
 
     <style name="HqText.PixelStat" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:textColor">@color/hq_text_primary</item>
-        <item name="android:fontFamily">@font/vt323</item>
-        <item name="fontFamily">@font/vt323</item>
+        <item name="android:fontFamily">?attr/hqStatFontFamily</item>
+        <item name="fontFamily">?attr/hqStatFontFamily</item>
+        <item name="android:includeFontPadding">false</item>
         <item name="android:textSize">20sp</item>
     </style>
 
     <style name="HqText.HanziTitle" parent="TextAppearance.Material3.DisplayMedium">
-        <item name="android:textColor">@color/hq_gold</item>
+        <item name="android:textColor">?attr/hqAccentColor</item>
         <item name="android:fontFamily">@font/ma_shan_zheng</item>
         <item name="fontFamily">@font/ma_shan_zheng</item>
     </style>
@@ -87,52 +202,69 @@
     <!-- Buttons -->
     <style name="HqButton.Primary" parent="Widget.Material3.Button">
         <item name="android:minHeight">52dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
         <item name="android:fontFamily">@font/google_sans_bold</item>
         <item name="fontFamily">@font/google_sans_bold</item>
-        <item name="android:letterSpacing">0.04</item>
-        <item name="backgroundTint">@color/btn_primary_bg_tint</item>
-        <item name="android:textColor">@color/btn_primary_text_color</item>
+        <item name="android:letterSpacing">0.03</item>
+        <item name="backgroundTint">?attr/hqBtnPrimaryBg</item>
+        <item name="android:textColor">?attr/hqBtnPrimaryText</item>
         <item name="rippleColor">@color/white</item>
-        <item name="cornerRadius">14dp</item>
+        <item name="cornerRadius">?attr/hqBtnPrimaryRadius</item>
     </style>
 
     <style name="HqButton.Primary.Compact" parent="HqButton.Primary">
         <item name="android:minHeight">40dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingTop">4dp</item>
-        <item name="android:paddingBottom">4dp</item>
-        <item name="cornerRadius">10dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="cornerRadius">?attr/hqBtnCompactRadius</item>
     </style>
 
     <style name="HqButton.Filled" parent="HqButton.Primary" />
 
     <style name="HqButton.Outlined" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
         <item name="android:fontFamily">@font/font_google_sans</item>
         <item name="fontFamily">@font/font_google_sans</item>
         <item name="android:textColor">@color/hq_text_primary</item>
-        <item name="strokeColor">@color/hq_stroke_light</item>
-        <item name="rippleColor">@color/hq_gold_glow</item>
-        <item name="cornerRadius">14dp</item>
+        <item name="backgroundTint">?attr/hqBtnOutlinedBg</item>
+        <item name="strokeColor">?attr/hqBtnOutlinedStroke</item>
+        <item name="rippleColor">@color/modern_ripple</item>
+        <item name="cornerRadius">?attr/hqBtnPrimaryRadius</item>
     </style>
 
     <style name="HqButton.Outlined.Compact" parent="HqButton.Outlined">
         <item name="android:minHeight">40dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingTop">4dp</item>
-        <item name="android:paddingBottom">4dp</item>
-        <item name="cornerRadius">10dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="cornerRadius">?attr/hqBtnCompactRadius</item>
     </style>
 
     <!-- Text Inputs -->
     <style name="HqInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxStrokeColor">@color/hq_gold</item>
-        <item name="hintTextColor">@color/hq_gold</item>
-        <item name="boxCornerRadiusTopStart">12dp</item>
-        <item name="boxCornerRadiusTopEnd">12dp</item>
-        <item name="boxCornerRadiusBottomStart">12dp</item>
-        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="boxStrokeColor">?attr/hqInputStrokeColor</item>
+        <item name="hintTextColor">?attr/hqAccentColor</item>
+        <item name="boxCornerRadiusTopStart">?attr/hqInputRadius</item>
+        <item name="boxCornerRadiusTopEnd">?attr/hqInputRadius</item>
+        <item name="boxCornerRadiusBottomStart">?attr/hqInputRadius</item>
+        <item name="boxCornerRadiusBottomEnd">?attr/hqInputRadius</item>
     </style>
 </resources>

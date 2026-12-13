@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:layout_margin="4dp"
     android:layout_weight="1"
-    android:background="@drawable/bg_card_common_border"
+    android:background="?attr/hqRarityCommonBg"
     android:gravity="center_horizontal"
     android:orientation="vertical"
     android:padding="10dp">
@@ -54,7 +54,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
-        android:background="@drawable/bg_stat_box"
+        android:background="?attr/hqStatPillBg"
         android:paddingHorizontal="7dp"
         android:paddingVertical="2dp"
         android:textColor="@color/hq_gold"

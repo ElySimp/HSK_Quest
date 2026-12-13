@@ -23,15 +23,24 @@ object DamageCalculator {
         }
     }
 
-    /** Base damage = 15 + STR x 2. */
-    fun baseDamage(statStr: Int): Int = Constants.BASE_DAMAGE + statStr * Constants.DAMAGE_PER_STR
+    /** Base damage = 15 + STR x 1. */
+    fun baseDamage(statStr: Int): Int =
+        Constants.BASE_DAMAGE + statStr.coerceAtLeast(0) * Constants.DAMAGE_PER_STR
 
-    /** Critical multiplier = 1.5 + DEX x 0.0025. */
-    fun critMultiplier(statDex: Int): Double =
-        Constants.BASE_CRIT_MULTIPLIER + statDex * Constants.CRIT_PER_DEX
+    /** Asymptotic critical multiplier = 1.50 + 1.50 x (DEX / (DEX + 300)). */
+    fun critMultiplier(statDex: Int): Double {
+        val dex = statDex.coerceAtLeast(0).toDouble()
+        return Constants.BASE_CRIT_MULTIPLIER + Constants.DEX_CURVE_BONUS * (dex / (dex + Constants.DEX_CURVE_SCALE))
+    }
+
+    /** Percentage defense reduction ratio in [0, 1): DEF / (DEF + 220). */
+    fun defReductionRatio(statDef: Int): Double {
+        val defense = statDef.coerceAtLeast(0).toDouble()
+        return defense / (defense + Constants.DEF_CURVE_SCALE)
+    }
 
     /**
-     * Exact 0.1-precision player damage so small percentage buffs (e.g. +4% Crit) remain meaningful.
+     * Exact 0.1-precision player damage capped at 20% of [monsterMaxHp] per hit when supplied.
      */
     fun playerDamageExact(
         statStr: Int,
@@ -42,6 +51,7 @@ object DamageCalculator {
         damageBonusPct: Int = 0,
         critDamageBonusPct: Int = 0,
         firstStrikeBonusPct: Int = 0,
+        monsterMaxHp: Int? = null,
     ): Double {
         val raw = max(1, baseDamage(statStr) - monsterDef.coerceAtLeast(0))
         var critMult = if (isCritical) critMultiplier(statDex) else 1.0
@@ -57,7 +67,13 @@ object DamageCalculator {
         if (firstStrikeBonusPct > 0) {
             petMult *= 1.0 + (firstStrikeBonusPct / 100.0)
         }
-        return roundTenth(max(0.1, raw * critMult * petMult))
+        val uncapped = roundTenth(max(0.1, raw * critMult * petMult))
+        return if (monsterMaxHp != null && monsterMaxHp > 0) {
+            val hitCap = max(1.0, roundTenth(monsterMaxHp * Constants.PLAYER_HIT_MAX_MONSTER_HP_RATIO))
+            minOf(uncapped, hitCap)
+        } else {
+            uncapped
+        }
     }
 
     /**
@@ -72,6 +88,7 @@ object DamageCalculator {
         damageBonusPct: Int = 0,
         critDamageBonusPct: Int = 0,
         firstStrikeBonusPct: Int = 0,
+        monsterMaxHp: Int? = null,
     ): Int = playerDamageExact(
         statStr = statStr,
         statDex = statDex,
@@ -81,10 +98,12 @@ object DamageCalculator {
         damageBonusPct = damageBonusPct,
         critDamageBonusPct = critDamageBonusPct,
         firstStrikeBonusPct = firstStrikeBonusPct,
+        monsterMaxHp = monsterMaxHp,
     ).toInt()
 
     /**
-     * Exact 0.1-precision monster damage so small pet DMG reduction buffs (e.g. -2%) apply noticeably.
+     * Exact 0.1-precision monster damage after percentage DEF reduction and pet reduction,
+     * always floored at 2 HP so wrong answers remain meaningful.
      */
     fun monsterDamageExact(
         monsterDmg: Int,
@@ -98,10 +117,11 @@ object DamageCalculator {
             return playerMaxHp.toDouble()
         }
         val enrageMultiplier = if (isBossEnraged) 1.35 else 1.0
-        val base = max(1.0, (monsterDmg * enrageMultiplier) - (playerStatDef * Constants.DEF_REDUCTION_PER_POINT))
-        if (damageReductionPct <= 0) return roundTenth(base)
-        val clampedPct = damageReductionPct.coerceIn(0, 75)
-        return roundTenth(max(0.1, base * (1.0 - clampedPct / 100.0)))
+        val defFactor = 1.0 - defReductionRatio(playerStatDef)
+        val clampedPetPct = damageReductionPct.coerceIn(0, 75)
+        val petFactor = 1.0 - (clampedPetPct / 100.0)
+        val raw = (monsterDmg * enrageMultiplier) * defFactor * petFactor
+        return roundTenth(max(Constants.MONSTER_MIN_DAMAGE, raw))
     }
 
     /**
@@ -113,21 +133,21 @@ object DamageCalculator {
         isUnderleveledBoss: Boolean = false,
         playerMaxHp: Int = 100,
         damageReductionPct: Int = 0,
-    ): Int {
-        if (isUnderleveledBoss) {
-            return playerMaxHp
-        }
-        val base = (monsterDmg - round(playerStatDef * Constants.DEF_REDUCTION_PER_POINT).toInt()).coerceAtLeast(1)
-        if (damageReductionPct <= 0) return base
-        val clampedPct = damageReductionPct.coerceIn(0, 75)
-        return max(1, round(base * (1.0 - clampedPct / 100.0)).toInt())
-    }
+    ): Int = monsterDamageExact(
+        monsterDmg = monsterDmg,
+        playerStatDef = playerStatDef,
+        isUnderleveledBoss = isUnderleveledBoss,
+        playerMaxHp = playerMaxHp,
+        damageReductionPct = damageReductionPct,
+    ).toInt()
 
-    /** Max HP = 100 + (Level - 1) x 5 + VIT x 5. */
-    fun maxHp(statVit: Int, level: Int = 1): Int =
-        Constants.BASE_MAX_HP +
-            max(0, level - 1) * Constants.HP_PER_LEVEL +
-            statVit * Constants.HP_PER_VIT
+    /** Max HP = 100 + min(Level - 1, 999) x 5 + VIT x 5. */
+    fun maxHp(statVit: Int, level: Int = 1): Int {
+        val levelSteps = minOf(max(0, level - 1), Constants.SOFT_COMBAT_LEVEL_CAP - 1)
+        return Constants.BASE_MAX_HP +
+            levelSteps * Constants.HP_PER_LEVEL +
+            statVit.coerceAtLeast(0) * Constants.HP_PER_VIT
+    }
 
     /** Critical-hit answer window, extended by pet crit-window buffs. */
     fun critWindowMs(hasTimeExtender: Boolean, extraWindowMs: Long = 0L): Long =

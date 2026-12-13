@@ -41,6 +41,12 @@ import com.faldo.hsk_quest.engine.SpeechGrade
 import com.faldo.hsk_quest.ui.battle.CanvasWritingView
 import com.faldo.hsk_quest.ui.battle.Pcm16kAudioRecorder
 import com.faldo.hsk_quest.ui.ocr.CameraOcrFragment
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernSheetChrome
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrRes
+import com.faldo.hsk_quest.util.MandarinToneColorizer
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.showHqToast
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -109,7 +115,13 @@ class PracticeFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentPracticeBinding.inflate(inflater, container, false)
+        val layoutRes = if (requireContext().isModernTheme()) {
+            R.layout.fragment_practice_modern
+        } else {
+            R.layout.fragment_practice
+        }
+        val root = inflater.inflate(layoutRes, container, false)
+        _binding = FragmentPracticeBinding.bind(root)
         return binding.root
     }
 
@@ -123,6 +135,8 @@ class PracticeFragment : Fragment() {
         setupCameraOcrResultListener()
         selectDictionaryTab(isWritingTab = false)
         executeSearch(immediate = true)
+        binding.rvDictionary.applyModernFloatingDockPadding()
+        binding.layoutHandwritingPanel.applyModernFloatingDockPadding()
         (activity as? MainActivity)?.attachRecyclerScrollListener(binding.rvDictionary)
     }
 
@@ -234,24 +248,51 @@ class PracticeFragment : Fragment() {
         val b = _binding ?: return
         isHandwritingTabActive = isWritingTab
         val ctx = requireContext()
+        val isModern = ctx.isModernTheme()
 
         b.scrollDictLevel.visibility = if (isWritingTab) View.GONE else View.VISIBLE
+
+        val activeBg = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_accent_ivory else R.color.hq_gold,
+        )
+        val activeText = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_accent_on else R.color.hq_bg_deep,
+        )
+        val inactiveBg = if (isModern) {
+            android.graphics.Color.TRANSPARENT
+        } else {
+            ContextCompat.getColor(ctx, R.color.hq_surface)
+        }
+        val inactiveText = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_text_secondary else R.color.hq_text_secondary,
+        )
 
         if (isWritingTab) {
             b.layoutKeyboardTab.visibility = View.GONE
             b.layoutHandwritingPanel.visibility = View.VISIBLE
-            b.btnTabKeyboard.setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_surface))
-            b.btnTabKeyboard.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_secondary))
-            b.btnTabHandwriting.setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_gold))
-            b.btnTabHandwriting.setTextColor(ContextCompat.getColor(ctx, R.color.hq_bg_deep))
+            b.btnTabKeyboard.setBackgroundColor(inactiveBg)
+            b.btnTabKeyboard.setTextColor(inactiveText)
+            b.btnTabHandwriting.setBackgroundColor(activeBg)
+            b.btnTabHandwriting.setTextColor(activeText)
+            if (isModern) {
+                b.btnTabKeyboard.iconTint = android.content.res.ColorStateList.valueOf(inactiveText)
+                b.btnTabHandwriting.iconTint = android.content.res.ColorStateList.valueOf(activeText)
+            }
             hideKeyboard()
         } else {
             b.layoutHandwritingPanel.visibility = View.GONE
             b.layoutKeyboardTab.visibility = View.VISIBLE
-            b.btnTabKeyboard.setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_gold))
-            b.btnTabKeyboard.setTextColor(ContextCompat.getColor(ctx, R.color.hq_bg_deep))
-            b.btnTabHandwriting.setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_surface))
-            b.btnTabHandwriting.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_secondary))
+            b.btnTabKeyboard.setBackgroundColor(activeBg)
+            b.btnTabKeyboard.setTextColor(activeText)
+            b.btnTabHandwriting.setBackgroundColor(inactiveBg)
+            b.btnTabHandwriting.setTextColor(inactiveText)
+            if (isModern) {
+                b.btnTabKeyboard.iconTint = android.content.res.ColorStateList.valueOf(activeText)
+                b.btnTabHandwriting.iconTint = android.content.res.ColorStateList.valueOf(inactiveText)
+            }
         }
     }
 
@@ -263,6 +304,10 @@ class PracticeFragment : Fragment() {
         binding.btnOpenCameraOcr.setOnClickListener {
             hideKeyboard()
             findNavController().navigate(R.id.action_practice_to_camera_ocr)
+        }
+        binding.btnOpenTranslator.setOnClickListener {
+            hideKeyboard()
+            findNavController().navigate(R.id.action_practice_to_translator)
         }
 
         binding.btnTabKeyboard.setOnClickListener {
@@ -300,15 +345,16 @@ class PracticeFragment : Fragment() {
         handwritingJob?.cancel()
         val b = _binding ?: return
 
+        val isModern = requireContext().isModernTheme()
         if (strokes.isEmpty()) {
-            b.tvHwStatus.text = "✍️ Draw a Hanzi"
+            b.tvHwStatus.text = if (isModern) "Draw a Hanzi" else "✍️ Draw a Hanzi"
             b.llHwCandidates.removeAllViews()
             b.tvHwEmptyHint.text = "Draw a Hanzi above"
             b.tvHwEmptyHint.visibility = View.VISIBLE
             return
         }
 
-        b.tvHwStatus.text = "✍️ Strokes: ${strokes.size} · Matching..."
+        b.tvHwStatus.text = if (isModern) "Strokes: ${strokes.size} · Matching..." else "✍️ Strokes: ${strokes.size} · Matching..."
         handwritingJob = viewLifecycleOwner.lifecycleScope.launch {
             val allEntries = appContainer.hskJsonLoader.loadDictionaryEntries(null)
             val result = HandwritingEngineRegistry.activeRecognizer.recognizeWithMultiCharSupport(
@@ -329,15 +375,22 @@ class PracticeFragment : Fragment() {
             bindingNow.tvHwEmptyHint.visibility = View.GONE
             val isDev = appContainer.engineSettingsManager.devModeUnlocked.value
             val hwLatencySuffix = if (isDev) " (${result.inferenceLatencyMs}ms TFLite)" else ""
-            bindingNow.tvHwStatus.text = "✍️ Strokes: ${strokes.size} · Ready$hwLatencySuffix"
+            bindingNow.tvHwStatus.text = if (requireContext().isModernTheme()) {
+                "Strokes: ${strokes.size} · Ready$hwLatencySuffix"
+            } else {
+                "✍️ Strokes: ${strokes.size} · Ready$hwLatencySuffix"
+            }
 
             val ctx = requireContext()
+            val cardRaisedBg = ctx.resolveAttrRes(R.attr.hqCardRaisedBg, R.drawable.bg_card_raised)
+            val cardBg = ctx.resolveAttrRes(R.attr.hqCardBg, R.drawable.bg_card)
+            val toneEnabled = appContainer.engineSettingsManager.toneColorsEnabled.value
             candidates.forEachIndexed { index, candidate ->
                 val chip = LinearLayout(ctx).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
                     minimumWidth = dp(56)
-                    setBackgroundResource(if (index == 0) R.drawable.bg_card_raised else R.drawable.bg_card)
+                    setBackgroundResource(if (index == 0) cardRaisedBg else cardBg)
                     setPadding(dp(12), dp(6), dp(12), dp(6))
                     layoutParams = LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -347,25 +400,26 @@ class PracticeFragment : Fragment() {
                     }
                     isClickable = true
                     isFocusable = true
+                    attachSpringPress(appContainer.engineSettingsManager)
                 }
 
                 val tvChar = TextView(ctx).apply {
-                    text = candidate.hanzi
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
                     setTextColor(
                         ContextCompat.getColor(
                             ctx,
                             if (index == 0) R.color.hq_gold else R.color.hq_text_primary,
                         ),
                     )
+                    text = MandarinToneColorizer.colorizeHanzi(candidate.hanzi, candidate.pinyin, toneEnabled)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
                     typeface = Typeface.DEFAULT_BOLD
                     gravity = Gravity.CENTER
                 }
 
                 val tvSub = TextView(ctx).apply {
-                    text = candidate.pinyin
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
                     setTextColor(ContextCompat.getColor(ctx, R.color.hq_jade))
+                    text = MandarinToneColorizer.colorizePinyin(candidate.pinyin, toneEnabled)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
                     gravity = Gravity.CENTER
                 }
 
@@ -403,9 +457,10 @@ class PracticeFragment : Fragment() {
             val query = _binding?.etDictSearch?.text?.toString().orEmpty()
             val filter = selectedLevelFilter
 
+            val isModern = requireContext().isModernTheme()
             val levelDesc = when (filter) {
                 null -> "All HSK 1–9"
-                -1 -> "🎯 Weak Words (Mistakes)"
+                -1 -> if (isModern) "Weak Words" else "🎯 Weak Words (Mistakes)"
                 in 1..6 -> "HSK $filter"
                 else -> "HSK 7–9"
             }
@@ -464,8 +519,28 @@ class PracticeFragment : Fragment() {
 
             if (smartResponse.isMultiWordSentence && smartResponse.segments.size >= 2) {
                 b.cardSentenceBreakdown.visibility = View.VISIBLE
-                b.tvSentenceHeader.text =
-                    "🧩 Sentence (${smartResponse.segments.size} words): ${smartResponse.sentenceSummaryHanzi} (${smartResponse.sentenceSummaryPinyin})"
+                val toneEnabled = appContainer.engineSettingsManager.toneColorsEnabled.value
+                val headerSb = android.text.SpannableStringBuilder(
+                    if (isModern) "Sentence (${smartResponse.segments.size} words): "
+                    else "🧩 Sentence (${smartResponse.segments.size} words): "
+                ).apply {
+                    append(
+                        MandarinToneColorizer.colorizeHanzi(
+                            smartResponse.sentenceSummaryHanzi,
+                            smartResponse.sentenceSummaryPinyin,
+                            toneEnabled,
+                        ),
+                    )
+                    append(" (")
+                    append(
+                        MandarinToneColorizer.colorizePinyin(
+                            smartResponse.sentenceSummaryPinyin,
+                            toneEnabled,
+                        ),
+                    )
+                    append(")")
+                }
+                b.tvSentenceHeader.text = headerSb
                 b.tvSentenceGloss.text = smartResponse.sentenceSummaryEnglish
                 b.btnSpeakSentence.setOnClickListener {
                     speakMandarin(smartResponse.sentenceSummaryHanzi)
@@ -534,11 +609,17 @@ class PracticeFragment : Fragment() {
 
         val ctx = requireContext()
         val sheet = BottomSheetDialog(ctx)
+        sheet.applyModernSheetChrome()
         activePracticeSheet = sheet
+        val sheetBgRes = ctx.resolveAttrRes(R.attr.hqSheetBg, R.drawable.bg_card_raised)
+        val cardBgRes = ctx.resolveAttrRes(R.attr.hqCardBg, R.drawable.bg_card)
+        val statPillBgRes = ctx.resolveAttrRes(R.attr.hqStatPillBg, R.drawable.bg_stat_box)
+        val featuredBgRes = ctx.resolveAttrRes(R.attr.hqCardFeaturedBg, R.drawable.bg_card_gold_border)
+        val toneEnabled = appContainer.engineSettingsManager.toneColorsEnabled.value
 
         val scrollRoot = ScrollView(ctx).apply {
             isFillViewport = true
-            setBackgroundResource(R.drawable.bg_card_raised)
+            setBackgroundResource(sheetBgRes)
         }
 
         val container = LinearLayout(ctx).apply {
@@ -563,9 +644,9 @@ class PracticeFragment : Fragment() {
 
         val hanziDisplay = buildHanziDisplay(entry)
         val tvHanzi = TextView(ctx).apply {
-            text = hanziDisplay
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+            text = MandarinToneColorizer.colorizeHanzi(hanziDisplay, entry.term.pinyin, toneEnabled)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
             typeface = Typeface.DEFAULT_BOLD
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
@@ -582,7 +663,7 @@ class PracticeFragment : Fragment() {
             text = badgeText
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
-            setBackgroundResource(R.drawable.bg_card)
+            setBackgroundResource(statPillBgRes)
             setPadding(dp(10), dp(5), dp(10), dp(5))
             typeface = Typeface.DEFAULT_BOLD
         }
@@ -592,9 +673,9 @@ class PracticeFragment : Fragment() {
         container.addView(headerRow)
 
         val tvPinyin = TextView(ctx).apply {
-            text = entry.term.pinyin
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_jade))
+            text = MandarinToneColorizer.colorizePinyin(entry.term.pinyin, toneEnabled)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             typeface = Typeface.DEFAULT_BOLD
             setPadding(0, dp(4), 0, 0)
         }
@@ -611,7 +692,7 @@ class PracticeFragment : Fragment() {
         // Audio & ToneNet AI Pronunciation Evaluator Card
         val audioCard = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_card)
+            setBackgroundResource(cardBgRes)
             val p = dp(12)
             setPadding(p, p, p, p)
         }
@@ -670,7 +751,7 @@ class PracticeFragment : Fragment() {
 
         val tvNoiseBanner = TextView(ctx).apply {
             visibility = View.GONE
-            setBackgroundResource(R.drawable.bg_stat_box)
+            setBackgroundResource(statPillBgRes)
             setPadding(dp(10), dp(6), dp(10), dp(6))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
@@ -856,7 +937,7 @@ class PracticeFragment : Fragment() {
         container.addView(tvTraceTitle)
 
         val canvasView = CanvasWritingView(ctx).apply {
-            setBackgroundResource(R.drawable.bg_card_gold_border)
+            setBackgroundResource(featuredBgRes)
             setGuideText(targetWord.getOrNull(0)?.toString() ?: targetWord)
         }
         canvasView.setOnTouchListener { _, event ->
@@ -1098,7 +1179,7 @@ class PracticeFragment : Fragment() {
             val headerBar = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setBackgroundResource(R.drawable.bg_card)
+                setBackgroundResource(ctx.resolveAttrRes(R.attr.hqCardBg, R.drawable.bg_card))
                 setPadding(dp(12), dp(7), dp(12), dp(7))
             }
 
@@ -1130,11 +1211,14 @@ class PracticeFragment : Fragment() {
         }
 
         private fun createEntryViewHolder(ctx: Context): EntryViewHolder {
+            val cardRaisedBg = ctx.resolveAttrRes(R.attr.hqCardRaisedBg, R.drawable.bg_card_raised)
+            val cardBg = ctx.resolveAttrRes(R.attr.hqCardBg, R.drawable.bg_card)
+            val statPillBg = ctx.resolveAttrRes(R.attr.hqStatPillBg, R.drawable.bg_stat_box)
             val card = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setBackgroundResource(R.drawable.bg_card_raised)
-                val padH = dp(12)
+                setBackgroundResource(cardRaisedBg)
+                val padH = dp(14)
                 val padV = dp(12)
                 setPadding(padH, padV, padH, padV)
                 layoutParams = RecyclerView.LayoutParams(
@@ -1143,6 +1227,7 @@ class PracticeFragment : Fragment() {
                 ).apply {
                     bottomMargin = dp(8)
                 }
+                attachSpringPress(appContainer.engineSettingsManager)
             }
 
             // Left Column: Large Hanzi + HSK Badge
@@ -1163,8 +1248,8 @@ class PracticeFragment : Fragment() {
             val tvLevelBadge = TextView(ctx).apply {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
                 setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_secondary))
-                setBackgroundResource(R.drawable.bg_card)
-                setPadding(dp(6), dp(2), dp(6), dp(2))
+                setBackgroundResource(statPillBg)
+                setPadding(dp(7), dp(2), dp(7), dp(2))
                 gravity = Gravity.CENTER
             }
 
@@ -1213,7 +1298,7 @@ class PracticeFragment : Fragment() {
                 text = "🔊"
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
                 gravity = Gravity.CENTER
-                setBackgroundResource(R.drawable.bg_card)
+                setBackgroundResource(cardBg)
                 setPadding(dp(10), dp(6), dp(10), dp(6))
             }
 
@@ -1279,12 +1364,13 @@ class PracticeFragment : Fragment() {
 
             fun bind(entry: DictionaryEntry) {
                 val term = entry.term
-                val tradSuffix = if (!term.traditional.isNullOrBlank() && term.traditional != term.simplified) {
-                    "\n/${term.traditional}"
+                val toneEnabled = appContainer.engineSettingsManager.toneColorsEnabled.value
+                val hanziString = if (!term.traditional.isNullOrBlank() && term.traditional != term.simplified) {
+                    "${term.simplified}\n/${term.traditional}"
                 } else {
-                    ""
+                    term.simplified
                 }
-                tvHanzi.text = "${term.simplified}$tradSuffix"
+                tvHanzi.text = MandarinToneColorizer.colorizeHanzi(hanziString, term.pinyin, toneEnabled)
                 tvLevelBadge.text = entry.levelLabel
 
                 val posSuffix = if (!term.partOfSpeech.isNullOrBlank()) {
@@ -1292,7 +1378,8 @@ class PracticeFragment : Fragment() {
                 } else {
                     ""
                 }
-                tvPinyinPos.text = "${term.pinyin}$posSuffix"
+                val pinyinFull = "${term.pinyin}$posSuffix"
+                tvPinyinPos.text = MandarinToneColorizer.colorizePinyin(pinyinFull, toneEnabled)
                 tvEnglish.text = term.english
 
                 btnSpeak.setOnClickListener {

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="146dp"
+    android:viewportWidth="180"
+    android:viewportHeight="146">
+    <!-- Minimalist Camera Lens Viewfinder Reticle Watermark -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M114,22 L100,22 L100,36 M148,22 L162,22 L162,36 M114,82 L100,82 L100,68 M148,82 L162,82 L162,68"
+        android:strokeAlpha="0.18"
+        android:strokeColor="#5EEAD4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.6" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M131,34 A18,18 0 1,1 130.99,34 Z"
+        android:strokeAlpha="0.14"
+        android:strokeColor="#99F6E4"
+        android:strokeWidth="1.4" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M131,42 A10,10 0 1,1 130.99,42 Z"
+        android:strokeAlpha="0.20"
+        android:strokeColor="#5EEAD4"
+        android:strokeWidth="1.2" />
+</vector>

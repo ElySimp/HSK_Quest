@@ -1,6 +1,6 @@
 """
-MaoCAT — Database Engine & Session Factory
-Async SQLAlchemy engine connected to Aiven PostgreSQL with SSL.
+MaoCAT (CAT-QUEST) - Database Engine & Session Factory
+Async SQLAlchemy engine supporting local Docker PostgreSQL (non-SSL) and external Aiven SSL.
 """
 import ssl
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -10,26 +10,46 @@ from app.config import get_settings
 
 settings = get_settings()
 
-# ---------------------------------------------------------------------------
-# SSL context for Aiven PostgreSQL
-# ---------------------------------------------------------------------------
-ssl_context = ssl.create_default_context(cafile=str(settings.ca_cert_path))
+
+def _normalize_database_url(raw_url: str) -> str:
+    """Ensure standard postgresql:// URLs use the asyncpg driver."""
+    if raw_url.startswith("postgresql://"):
+        return "postgresql+asyncpg://" + raw_url[len("postgresql://"):]
+    return raw_url
+
+
+def _build_postgres_connect_args() -> dict:
+    """Build asyncpg connect_args respecting DATABASE_SSL_MODE for local vs external DB."""
+    connect_args: dict = {
+        "command_timeout": 15,
+        "statement_cache_size": 32,
+    }
+    ssl_mode = (settings.DATABASE_SSL_MODE or "require").strip().lower()
+    if ssl_mode in ("disable", "false", "0", "off", "none"):
+        connect_args["ssl"] = False
+    elif settings.ca_cert_path.is_file():
+        connect_args["ssl"] = ssl.create_default_context(cafile=str(settings.ca_cert_path))
+    else:
+        connect_args["ssl"] = ssl.create_default_context()
+    return connect_args
+
 
 # ---------------------------------------------------------------------------
 # Async Engine
 # ---------------------------------------------------------------------------
+database_url = _normalize_database_url(settings.DATABASE_URL)
+is_postgres = database_url.startswith("postgresql")
+connect_args = _build_postgres_connect_args() if is_postgres else {}
+
 engine = create_async_engine(
-    settings.DATABASE_URL,
+    database_url,
     echo=False,
-    pool_size=5,
-    max_overflow=10,
+    pool_size=3,
+    max_overflow=5,
     pool_pre_ping=True,
-    pool_recycle=240,
+    pool_recycle=180,
     pool_timeout=15,
-    connect_args={
-        "ssl": ssl_context,
-        "command_timeout": 15,
-    },
+    connect_args=connect_args,
 )
 
 # ---------------------------------------------------------------------------

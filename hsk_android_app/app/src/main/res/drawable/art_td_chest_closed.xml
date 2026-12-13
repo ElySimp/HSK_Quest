@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="68dp"
+    android:height="68dp"
+    android:viewportWidth="68"
+    android:viewportHeight="68">
+    <!-- Subtle shadow underneath chest -->
+    <path
+        android:fillColor="#000000"
+        android:fillAlpha="0.35"
+        android:pathData="M34,58 m-24,0 a24,4 0 1,0 48,0 a24,4 0 1,0 -48,0" />
+    <!-- Lower lacquered wood chest body -->
+    <path
+        android:fillColor="#4A2718"
+        android:pathData="M11,31 L57,31 L55,54 C54.8,55.8 53.3,57 51.5,57 L16.5,57 C14.7,57 13.2,55.8 13,54 Z" />
+    <!-- Wood shadow band -->
+    <path
+        android:fillColor="#2F170D"
+        android:pathData="M12.2,44 L55.8,44 L55,54 C54.8,55.8 53.3,57 51.5,57 L16.5,57 C14.7,57 13.2,55.8 13,54 Z" />
+    <!-- Domed imperial chest lid -->
+    <path
+        android:fillColor="#6A3822"
+        android:pathData="M10,31 C10,20 18,14 34,14 C50,14 58,20 58,31 Z" />
+    <!-- Lid highlight curve -->
+    <path
+        android:fillColor="#9A5635"
+        android:fillAlpha="0.55"
+        android:pathData="M14,26 C15,19 22,16 34,16 C46,16 53,19 54,26 C46,24 22,24 14,26 Z" />
+    <!-- Vertical gold trim bands -->
+    <path
+        android:fillColor="#E5A93B"
+        android:pathData="M18,17.2 L23,16 L23,57 L18,57 Z M45,16 L50,17.2 L50,57 L45,57 Z" />
+    <path
+        android:fillColor="#FDE68A"
+        android:fillAlpha="0.5"
+        android:pathData="M19,17 L20.5,16.5 L20.5,57 L19,57 Z M46,16.3 L47.5,16.8 L47.5,57 L46,57 Z" />
+    <!-- Horizontal brass rim -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M9.5,29.5 L58.5,29.5 C59.3,29.5 60,30.2 60,31 L60,33.5 C60,34.3 59.3,35 58.5,35 L9.5,35 C8.7,35 8,34.3 8,33.5 L8,31 C8,30.2 8.7,29.5 9.5,29.5 Z" />
+    <!-- Dragon medallion clasp -->
+    <path
+        android:fillColor="#FDE68A"
+        android:pathData="M34,27 L41,33.5 L34,42 L27,33.5 Z"
+        android:strokeColor="#92400E"
+        android:strokeWidth="1.4" />
+    <!-- Keyhole -->
+    <path
+        android:fillColor="#1A0F0A"
+        android:pathData="M34,32.5 m-1.7,0 a1.7,1.7 0 1,0 3.4,0 a1.7,1.7 0 1,0 -3.4,0 M33,33.5 L35,33.5 L35.5,37.8 L32.5,37.8 Z" />
+    <!-- Ambient keyhole shimmer -->
+    <path
+        android:fillColor="#FEF3C7"
+        android:fillAlpha="0.9"
+        android:pathData="M53,13 L54,15.8 L56.8,16.8 L54,17.8 L53,20.6 L52,17.8 L49.2,16.8 L52,15.8 Z" />
+</vector>

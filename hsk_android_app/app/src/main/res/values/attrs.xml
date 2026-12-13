@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Semantic background & surface drawables switched between Legacy and Modern themes -->
+    <attr name="hqScreenBg" format="reference" />
+    <attr name="hqCardBg" format="reference" />
+    <attr name="hqCardRaisedBg" format="reference" />
+    <attr name="hqCardFeaturedBg" format="reference" />
+    <attr name="hqStatPillBg" format="reference" />
+    <attr name="hqToolbarBg" format="reference" />
+    <attr name="hqBottomNavBg" format="reference" />
+    <attr name="hqDrawerBg" format="reference" />
+    <attr name="hqSheetBg" format="reference" />
+    <attr name="hqOptionIdleBg" format="reference" />
+    <attr name="hqOptionCorrectBg" format="reference" />
+    <attr name="hqOptionWrongBg" format="reference" />
+    <attr name="hqRarityCommonBg" format="reference" />
+    <attr name="hqRarityRareBg" format="reference" />
+    <attr name="hqRarityEpicBg" format="reference" />
+    <attr name="hqRarityLegendaryBg" format="reference" />
+    <attr name="hqRaritySecretBg" format="reference" />
+
+    <!-- Semantic colors & typography tokens -->
+    <attr name="hqAccentColor" format="color" />
+    <attr name="hqAccentSoft" format="color" />
+    <attr name="hqPrimaryTextColor" format="color" />
+    <attr name="hqSecondaryTextColor" format="color" />
+    <attr name="hqMutedTextColor" format="color" />
+    <attr name="hqHairlineColor" format="color" />
+    <attr name="hqProgressTrackColor" format="color" />
+    <attr name="hqStatFontFamily" format="reference" />
+    <attr name="hqIsModernTheme" format="boolean" />
+
+    <!-- Button & input tokens resolved per theme -->
+    <attr name="hqBtnPrimaryRadius" format="dimension" />
+    <attr name="hqBtnCompactRadius" format="dimension" />
+    <attr name="hqBtnPrimaryBg" format="reference|color" />
+    <attr name="hqBtnPrimaryText" format="reference|color" />
+    <attr name="hqBtnOutlinedBg" format="reference|color" />
+    <attr name="hqBtnOutlinedStroke" format="reference|color" />
+    <attr name="hqInputRadius" format="dimension" />
+    <attr name="hqInputStrokeColor" format="color" />
+
+    <!-- Pixel-art animated scene backdrop -->
+    <declare-styleable name="PixelSceneBackdropView">
+        <attr name="pixelScene" format="enum">
+            <enum name="shop" value="0" />
+            <enum name="gacha" value="1" />
+            <enum name="sanctuary" value="2" />
+            <enum name="quests" value="3" />
+            <enum name="satchel" value="4" />
+            <enum name="league" value="5" />
+            <enum name="dictionary" value="6" />
+            <enum name="lens" value="7" />
+        </attr>
+    </declare-styleable>
+</resources>

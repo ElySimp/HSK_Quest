@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rank_card_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_modern_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="13dp">
+
+    <!-- Rank Medal Crest or #N Box -->
+    <FrameLayout
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_modern_circle_btn">
+
+        <ImageView
+            android:id="@+id/iv_rank_medal"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:visibility="gone"
+            tools:src="@drawable/ic_modern_medal_gold"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tv_rank_badge"
+            style="@style/HqText.PixelStat"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textColor="@color/modern_text_secondary"
+            android:textSize="13.5sp"
+            tools:text="#4" />
+    </FrameLayout>
+
+    <!-- Player Circular PFP / Initial Monogram -->
+    <FrameLayout
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="10dp"
+        android:background="@drawable/bg_modern_circle_btn">
+
+        <TextView
+            android:id="@+id/tv_rank_monogram"
+            style="@style/HqText.Title"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:textColor="@color/modern_accent_ivory"
+            android:textSize="15sp"
+            tools:text="F" />
+
+        <ImageView
+            android:id="@+id/iv_rank_avatar"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Player Info Column -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="11dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_rank_username"
+                style="@style/HqText.Title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="14.5sp"
+                android:textStyle="bold"
+                tools:text="Flax" />
+
+            <TextView
+                android:id="@+id/tv_you_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_modern_pill"
+                android:paddingHorizontal="7dp"
+                android:paddingVertical="2dp"
+                android:text="YOU"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:visibility="visible" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_rank_subtitle"
+            style="@style/HqText.Subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/modern_text_secondary"
+            android:textSize="11sp"
+            tools:text="Lv. 5 · HSK 2 Cleared" />
+    </LinearLayout>
+
+    <!-- Weekly Damage Pill -->
+    <TextView
+        android:id="@+id/tv_rank_damage"
+        style="@style/HqText.PixelStat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_modern_pill"
+        android:drawablePadding="5dp"
+        android:drawableStart="@drawable/ic_modern_sword"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="6dp"
+        android:textColor="@color/modern_crimson"
+        android:textSize="13sp"
+        app:drawableTint="@color/modern_crimson"
+        tools:text="2,450" />
+
+</LinearLayout>

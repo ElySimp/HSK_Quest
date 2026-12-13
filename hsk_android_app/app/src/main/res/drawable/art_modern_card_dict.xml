@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/modern_ripple">
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:angle="315"
+                        android:endColor="#BC12141F"
+                        android:startColor="#3D60A5FA"
+                        android:type="linear" />
+                    <corners android:radius="26dp" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="#26FFFFFF" />
+                </shape>
+            </item>
+            <item android:drawable="@drawable/art_modern_watermark_rings" />
+        </layer-list>
+    </item>
+</ripple>

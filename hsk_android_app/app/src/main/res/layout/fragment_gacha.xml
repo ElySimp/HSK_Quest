@@ -358,7 +358,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:gravity="center"
-        android:text="Save 100 💎 with 10x · Duplicates grant +15 ❤️ &amp; +40 🪙"
+        android:text="Save 100 💎 with 10x · Tiered duplicate 🪙 &amp; 💎 rewards"
         android:textColor="@color/hq_text_muted"
         android:textSize="11sp" />
 

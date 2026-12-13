@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="280dp"
+    android:viewportWidth="320"
+    android:viewportHeight="280">
+    <!-- Celestial orbital sanctuary rings -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M160,44 A96,96 0 1,1 159.99,44 Z"
+        android:strokeAlpha="0.08"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.2" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M160,68 A72,72 0 1,1 159.99,68 Z"
+        android:strokeAlpha="0.12"
+        android:strokeColor="#F4E8D4"
+        android:strokeWidth="1.0" />
+    <path
+        android:fillAlpha="0.28"
+        android:fillColor="#F4E8D4"
+        android:pathData="M244,96 A2.5,2.5 0 1,1 243.99,96 Z M80,174 A2.0,2.0 0 1,1 79.99,174 Z M212,202 A1.8,1.8 0 1,1 211.99,202 Z" />
+</vector>

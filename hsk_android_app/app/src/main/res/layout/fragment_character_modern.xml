@@ -1,0 +1,1233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/character_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:overScrollMode="never"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="12dp">
+
+        <ProgressBar
+            android:id="@+id/progress_character"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginVertical="12dp"
+            android:indeterminateTint="@color/modern_accent_ivory"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/card_character_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_modern_card"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tv_character_error"
+                style="@style/HqText.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Could not load hero profile."
+                android:textColor="@color/modern_crimson"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_character_retry"
+                style="@style/HqButton.Primary.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginTop="10dp"
+                android:text="Retry"
+                android:textAllCaps="false"
+                android:textSize="12.5sp"
+                app:cornerRadius="20dp" />
+        </LinearLayout>
+
+        <!-- Quiet Vector Status Pill Bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_diamonds"
+                style="@style/HqText.PixelStat"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_modern_pill"
+                android:drawablePadding="6dp"
+                android:drawableStart="@drawable/ic_modern_gem_faceted"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:singleLine="true"
+                android:textColor="@color/modern_sky"
+                android:textSize="13.5sp"
+                tools:text="100" />
+
+            <TextView
+                android:id="@+id/tv_coins"
+                style="@style/HqText.PixelStat"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginHorizontal="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_modern_pill"
+                android:drawablePadding="6dp"
+                android:drawableStart="@drawable/ic_modern_coin_minted"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:singleLine="true"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="13.5sp"
+                tools:text="350" />
+
+            <TextView
+                android:id="@+id/tv_survival_hp"
+                style="@style/HqText.PixelStat"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_modern_pill"
+                android:drawablePadding="6dp"
+                android:drawableStart="@drawable/ic_modern_heart_glow"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:singleLine="true"
+                android:textColor="@color/modern_jade"
+                android:textSize="13.5sp"
+                tools:text="100/100" />
+        </LinearLayout>
+
+        <!-- Editorial Hero Identity Card with Custom Avatar Showcase -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/art_modern_profile_hero"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="22dp"
+            android:paddingBottom="18dp">
+
+            <!-- Clickable Circular PFP Medallion + Camera Action Orb -->
+            <FrameLayout
+                android:id="@+id/frame_profile_avatar"
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:clickable="true"
+                android:contentDescription="Change profile photo"
+                android:focusable="true">
+
+                <View
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_modern_avatar_ring" />
+
+                <TextView
+                    android:id="@+id/tv_profile_monogram"
+                    style="@style/HqText.Title"
+                    android:layout_width="86dp"
+                    android:layout_height="86dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_modern_circle_btn"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:text="侠"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="32sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/iv_profile_avatar"
+                    android:layout_width="88dp"
+                    android:layout_height="88dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Profile picture"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
+
+                <ProgressBar
+                    android:id="@+id/progress_avatar_upload"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:indeterminateTint="@color/modern_accent_ivory"
+                    android:visibility="gone" />
+
+                <FrameLayout
+                    android:id="@+id/btn_change_avatar"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="2dp"
+                    android:background="@drawable/bg_modern_circle_accent"
+                    android:clickable="true"
+                    android:contentDescription="Upload profile picture"
+                    android:elevation="4dp"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_modern_camera"
+                        app:tint="@color/modern_accent_on" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tv_username"
+                style="@style/HqText.HeroName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="23sp"
+                tools:text="Faldo Maxwell" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_level"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_modern_pill"
+                    android:paddingHorizontal="11dp"
+                    android:paddingVertical="4dp"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    tools:text="Lv. 5" />
+
+                <TextView
+                    android:id="@+id/tv_league"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_modern_pill"
+                    android:paddingHorizontal="11dp"
+                    android:paddingVertical="4dp"
+                    android:textColor="@color/modern_violet"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    tools:text="Bronze" />
+
+                <TextView
+                    android:id="@+id/tv_hsk_target"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_modern_pill"
+                    android:paddingHorizontal="11dp"
+                    android:paddingVertical="4dp"
+                    android:textColor="@color/modern_jade"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    tools:text="HSK Target 1" />
+            </LinearLayout>
+
+            <!-- Slim Editorial XP Progress -->
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progress_profile_xp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                app:indicatorColor="@color/modern_accent_ivory"
+                app:trackColor="@color/modern_progress_track"
+                app:trackCornerRadius="4dp"
+                app:trackThickness="5dp" />
+
+            <TextView
+                android:id="@+id/tv_profile_xp_meta"
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:textColor="@color/modern_text_muted"
+                android:textSize="11sp"
+                tools:text="140 / 300 XP to next level · Tap avatar to customize" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_edit_profile"
+                style="@style/HqButton.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="14dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="44dp"
+                android:text="Edit Profile &amp; Photo"
+                android:textAllCaps="false"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="13sp"
+                app:cornerRadius="22dp" />
+        </LinearLayout>
+
+        <!-- Unspent Points Banner -->
+        <LinearLayout
+            android:id="@+id/banner_unspent_points"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_modern_card_featured"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="14dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginEnd="10dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_modern_sparkle"
+                app:tint="@color/modern_accent_ivory" />
+
+            <TextView
+                android:id="@+id/tv_unspent_points"
+                style="@style/HqText.Title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="15sp"
+                tools:text="Points to allocate: 3" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_modern_pill"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="Hold + for +5"
+                android:textColor="@color/modern_jade"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Effective Combat Power (Hero + Companion Buffs) -->
+        <LinearLayout
+            android:id="@+id/card_effective_combat_stats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_modern_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.11"
+                android:text="EFFECTIVE COMBAT POWER"
+                android:textColor="@color/modern_text_muted"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_effective_pet_source"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:textColor="@color/modern_jade"
+                android:textSize="11.5sp"
+                tools:text="Companion: Azure Dragon · +25% ATK • +6s Crit • -10% DMG" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_modern_stat_tile"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="11dp"
+                    android:paddingVertical="10dp">
+
+                    <FrameLayout
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:background="@drawable/bg_modern_circle_btn">
+
+                        <ImageView
+                            android:layout_width="15dp"
+                            android:layout_height="15dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_modern_sword"
+                            app:tint="@color/modern_crimson" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.06"
+                            android:text="ATK"
+                            android:textColor="@color/modern_text_muted"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_effective_atk"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/google_sans_bold"
+                            android:maxLines="1"
+                            android:textColor="@color/modern_accent_ivory"
+                            android:textSize="12.5sp"
+                            tools:text="25 (+6.3)" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_modern_stat_tile"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="11dp"
+                    android:paddingVertical="10dp">
+
+                    <FrameLayout
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:background="@drawable/bg_modern_circle_btn">
+
+                        <ImageView
+                            android:layout_width="15dp"
+                            android:layout_height="15dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_modern_sparkle"
+                            app:tint="@color/modern_violet" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.06"
+                            android:text="CRIT"
+                            android:textColor="@color/modern_text_muted"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_effective_crit"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/google_sans_bold"
+                            android:maxLines="1"
+                            android:textColor="@color/modern_violet"
+                            android:textSize="12.5sp"
+                            tools:text="1.55x" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_modern_stat_tile"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="11dp"
+                    android:paddingVertical="10dp">
+
+                    <FrameLayout
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:background="@drawable/bg_modern_circle_btn">
+
+                        <ImageView
+                            android:layout_width="15dp"
+                            android:layout_height="15dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_modern_shield"
+                            app:tint="@color/modern_sky" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.06"
+                            android:text="DEF"
+                            android:textColor="@color/modern_text_muted"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_effective_def"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/google_sans_bold"
+                            android:maxLines="1"
+                            android:textColor="@color/modern_sky"
+                            android:textSize="12.5sp"
+                            tools:text="4.3% (+10%)" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_modern_stat_tile"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="11dp"
+                    android:paddingVertical="10dp">
+
+                    <FrameLayout
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:background="@drawable/bg_modern_circle_btn">
+
+                        <ImageView
+                            android:layout_width="15dp"
+                            android:layout_height="15dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_modern_heart_glow"
+                            app:tint="@color/modern_jade" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.06"
+                            android:text="HP"
+                            android:textColor="@color/modern_text_muted"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_effective_hp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/google_sans_bold"
+                            android:maxLines="1"
+                            android:textColor="@color/modern_jade"
+                            android:textSize="12.5sp"
+                            tools:text="150 / 150" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Section Header -->
+        <TextView
+            style="@style/HqText.Subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.11"
+            android:text="COMBAT ATTRIBUTES"
+            android:textColor="@color/modern_text_muted"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <!-- STR Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_modern_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_modern_circle_btn">
+
+                <ImageView
+                    android:layout_width="19dp"
+                    android:layout_height="19dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_modern_sword"
+                    app:tint="@color/modern_crimson" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_str_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/stat_str_label"
+                    android:textColor="@color/modern_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/stat_str_desc"
+                    android:textColor="@color/modern_text_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_str_value"
+                style="@style/HqText.PixelStat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="20sp"
+                tools:text="12" />
+
+            <TextView
+                android:id="@+id/tv_staged_str"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_modern_pill"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:textColor="@color/modern_jade"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="+2"
+                tools:visibility="visible" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_sub_str"
+                style="@style/HqButton.Outlined"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="6dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="34dp"
+                android:minHeight="34dp"
+                android:padding="0dp"
+                android:text="−"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="16sp"
+                app:cornerRadius="17dp"
+                app:strokeColor="@color/modern_hairline" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_add_str"
+                style="@style/HqButton.Primary"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="36dp"
+                android:minHeight="36dp"
+                android:padding="0dp"
+                android:text="+"
+                android:textSize="17sp"
+                app:cornerRadius="18dp" />
+        </LinearLayout>
+
+        <!-- DEX Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_modern_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_modern_circle_btn">
+
+                <ImageView
+                    android:layout_width="19dp"
+                    android:layout_height="19dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_modern_sparkle"
+                    app:tint="@color/modern_sky" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_dex_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/stat_dex_label"
+                    android:textColor="@color/modern_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/stat_dex_desc"
+                    android:textColor="@color/modern_text_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_dex_value"
+                style="@style/HqText.PixelStat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="20sp"
+                tools:text="8" />
+
+            <TextView
+                android:id="@+id/tv_staged_dex"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_modern_pill"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:textColor="@color/modern_jade"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="+2"
+                tools:visibility="visible" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_sub_dex"
+                style="@style/HqButton.Outlined"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="6dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="34dp"
+                android:minHeight="34dp"
+                android:padding="0dp"
+                android:text="−"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="16sp"
+                app:cornerRadius="17dp"
+                app:strokeColor="@color/modern_hairline" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_add_dex"
+                style="@style/HqButton.Primary"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="36dp"
+                android:minHeight="36dp"
+                android:padding="0dp"
+                android:text="+"
+                android:textSize="17sp"
+                app:cornerRadius="18dp" />
+        </LinearLayout>
+
+        <!-- DEF Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_modern_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_modern_circle_btn">
+
+                <ImageView
+                    android:layout_width="19dp"
+                    android:layout_height="19dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_modern_shield"
+                    app:tint="@color/modern_violet" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_def_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/stat_def_label"
+                    android:textColor="@color/modern_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/stat_def_desc"
+                    android:textColor="@color/modern_text_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_def_value"
+                style="@style/HqText.PixelStat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="20sp"
+                tools:text="5" />
+
+            <TextView
+                android:id="@+id/tv_staged_def"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_modern_pill"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:textColor="@color/modern_jade"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="+1"
+                tools:visibility="visible" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_sub_def"
+                style="@style/HqButton.Outlined"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="6dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="34dp"
+                android:minHeight="34dp"
+                android:padding="0dp"
+                android:text="−"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="16sp"
+                app:cornerRadius="17dp"
+                app:strokeColor="@color/modern_hairline" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_add_def"
+                style="@style/HqButton.Primary"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="36dp"
+                android:minHeight="36dp"
+                android:padding="0dp"
+                android:text="+"
+                android:textSize="17sp"
+                app:cornerRadius="18dp" />
+        </LinearLayout>
+
+        <!-- VIT Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_modern_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_modern_circle_btn">
+
+                <ImageView
+                    android:layout_width="19dp"
+                    android:layout_height="19dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_modern_heart_glow"
+                    app:tint="@color/modern_jade" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_vit_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/stat_vit_label"
+                    android:textColor="@color/modern_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/stat_vit_desc"
+                    android:textColor="@color/modern_text_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_vit_value"
+                style="@style/HqText.PixelStat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="20sp"
+                tools:text="10" />
+
+            <TextView
+                android:id="@+id/tv_staged_vit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_modern_pill"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:textColor="@color/modern_jade"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="+2"
+                tools:visibility="visible" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_sub_vit"
+                style="@style/HqButton.Outlined"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="6dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="34dp"
+                android:minHeight="34dp"
+                android:padding="0dp"
+                android:text="−"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="16sp"
+                app:cornerRadius="17dp"
+                app:strokeColor="@color/modern_hairline" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_add_vit"
+                style="@style/HqButton.Primary"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="36dp"
+                android:minHeight="36dp"
+                android:padding="0dp"
+                android:text="+"
+                android:textSize="17sp"
+                app:cornerRadius="18dp" />
+        </LinearLayout>
+
+        <!-- Staged Batch Stat Allocation Confirmation Bar -->
+        <LinearLayout
+            android:id="@+id/layout_stat_confirm_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_modern_card_featured"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="12dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/tv_stat_confirm_summary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingEnd="8dp"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                tools:text="Staged: +4 pts · 1 left" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_reset_staged_stats"
+                style="@style/HqButton.Outlined"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginEnd="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="38dp"
+                android:paddingHorizontal="12dp"
+                android:text="Reset"
+                android:textAllCaps="false"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="12sp"
+                app:cornerRadius="19dp"
+                app:strokeColor="@color/modern_hairline" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_confirm_staged_stats"
+                style="@style/HqButton.Primary"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="38dp"
+                android:paddingHorizontal="14dp"
+                android:text="Apply"
+                android:textAllCaps="false"
+                android:textSize="12.5sp"
+                app:cornerRadius="19dp" />
+        </LinearLayout>
+
+        <!-- Cloud Save & Sync Card -->
+        <LinearLayout
+            android:id="@+id/card_cloud_sync"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_modern_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingEnd="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Cloud Save &amp; Sync"
+                    android:textColor="@color/modern_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_cloud_sync_status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="All progress synced with cloud"
+                    android:textColor="@color/modern_text_secondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_cloud_sync_now"
+                style="@style/HqButton.Primary.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:minHeight="38dp"
+                android:paddingHorizontal="14dp"
+                android:text="Sync Now"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                app:cornerRadius="19dp" />
+        </LinearLayout>
+
+        <!-- Settings & Preferences Card -->
+        <LinearLayout
+            android:id="@+id/card_open_settings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_modern_card_raised"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="15dp">
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_modern_circle_btn">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_nav_settings"
+                    app:tint="@color/modern_accent_ivory" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Settings &amp; Preferences"
+                    android:textColor="@color/modern_text_primary"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_active_question_engine"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Audio, Speech Speed &amp; Theme"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Open ›"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Sign Out Pill Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_logout"
+            style="@style/HqButton.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="14dp"
+            android:minHeight="48dp"
+            android:text="Sign Out"
+            android:textAllCaps="false"
+            android:textColor="@color/modern_crimson"
+            android:textSize="13.5sp"
+            app:cornerRadius="24dp"
+            app:strokeColor="@color/modern_crimson" />
+
+    </LinearLayout>
+</ScrollView>

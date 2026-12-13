@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
-    android:background="@drawable/bg_card"
+    android:background="?attr/hqCardBg"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="12dp">
@@ -23,7 +23,7 @@
             style="@style/HqText.PixelStat"
             android:layout_width="match_parent"
             android:layout_height="38dp"
-            android:background="@drawable/bg_stat_box"
+            android:background="?attr/hqStatPillBg"
             android:gravity="center"
             android:paddingHorizontal="4dp"
             android:textColor="@color/hq_gold"

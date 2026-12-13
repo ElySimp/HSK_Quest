@@ -12,6 +12,8 @@ import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.data.model.PetItem
 import com.faldo.hsk_quest.databinding.ItemPetCardBinding
 import com.faldo.hsk_quest.engine.PetBuffCatalog
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.rarityCardRes
 import com.faldo.hsk_quest.util.SpriteAnimator
 
 /**
@@ -22,12 +24,13 @@ class PetAdapter(
 ) : ListAdapter<PetItem, PetAdapter.PetViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PetViewHolder {
-        val binding = ItemPetCardBinding.inflate(
-            LayoutInflater.from(parent.context),
-            parent,
-            false
-        )
-        return PetViewHolder(binding, onEquipClick)
+        val layoutRes = if (parent.context.isModernTheme()) {
+            R.layout.item_pet_modern
+        } else {
+            R.layout.item_pet_card
+        }
+        val view = LayoutInflater.from(parent.context).inflate(layoutRes, parent, false)
+        return PetViewHolder(ItemPetCardBinding.bind(view), onEquipClick)
     }
 
     override fun onBindViewHolder(holder: PetViewHolder, position: Int) {
@@ -41,27 +44,41 @@ class PetAdapter(
 
         fun bind(pet: PetItem) {
             val ctx = binding.root.context
+            val isModern = ctx.isModernTheme()
             binding.tvPetThumbName.text = pet.name
 
-            val (rarityLabel, rarityColorRes, borderRes) = when (pet.rarity.lowercase()) {
-                "secret" -> Triple("🔮 SECRET", R.color.hq_crimson, R.drawable.bg_card_gold_border)
-                "legendary" -> Triple("🟡 LEGENDARY", R.color.hq_gold, R.drawable.bg_card_gold_border)
-                "epic" -> Triple("🟣 EPIC", R.color.hq_violet, R.drawable.bg_card_epic_border)
-                "rare" -> Triple("🔵 RARE", R.color.hq_sky, R.drawable.bg_card_rare_border)
-                else -> Triple("🟢 COMMON", R.color.hq_jade, R.drawable.bg_card_common_border)
+            val (rarityLabel, rarityColorRes) = when (pet.rarity.lowercase()) {
+                "secret" -> (if (isModern) "SECRET" else "🔮 SECRET") to
+                    (if (isModern) R.color.modern_crimson else R.color.hq_crimson)
+                "legendary" -> (if (isModern) "LEGENDARY" else "🟡 LEGENDARY") to
+                    (if (isModern) R.color.modern_accent_ivory else R.color.hq_gold)
+                "epic" -> (if (isModern) "EPIC" else "🟣 EPIC") to
+                    (if (isModern) R.color.modern_violet else R.color.hq_violet)
+                "rare" -> (if (isModern) "RARE" else "🔵 RARE") to
+                    (if (isModern) R.color.modern_sky else R.color.hq_sky)
+                else -> (if (isModern) "COMMON" else "🟢 COMMON") to
+                    (if (isModern) R.color.modern_jade else R.color.hq_jade)
             }
             binding.tvPetThumbRarity.text = rarityLabel
             binding.tvPetThumbRarity.setTextColor(ContextCompat.getColor(ctx, rarityColorRes))
-            binding.cardPetRoot.setBackgroundResource(borderRes)
+            binding.cardPetRoot.setBackgroundResource(ctx.rarityCardRes(pet.rarity))
 
             val spec = PetBuffCatalog.resolveSpec(pet)
-            binding.tvPetThumbBuffTitle.text = "✨ ${spec.title}"
+            binding.tvPetThumbBuffTitle.text = if (isModern) spec.title else "✨ ${spec.title}"
             if (pet.isSleeping) {
-                binding.tvPetThumbBuff.text = "💤 Inactive below 25❤️ · ${spec.summary}"
-                binding.tvPetThumbBuff.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_muted))
+                binding.tvPetThumbBuff.text = if (isModern) {
+                    "Inactive below 25% · ${spec.summary}"
+                } else {
+                    "💤 Inactive below 25❤️ · ${spec.summary}"
+                }
+                binding.tvPetThumbBuff.setTextColor(
+                    ContextCompat.getColor(ctx, if (isModern) R.color.modern_text_muted else R.color.hq_text_muted)
+                )
             } else {
                 binding.tvPetThumbBuff.text = spec.summary
-                binding.tvPetThumbBuff.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_secondary))
+                binding.tvPetThumbBuff.setTextColor(
+                    ContextCompat.getColor(ctx, if (isModern) R.color.modern_text_secondary else R.color.hq_text_secondary)
+                )
             }
 
             val affInt = pet.affection.toInt().coerceIn(0, 100)
@@ -69,23 +86,35 @@ class PetAdapter(
             binding.progressThumbAffection.setIndicatorColor(
                 ContextCompat.getColor(
                     ctx,
-                    if (pet.isSleeping) R.color.hq_crimson else R.color.hq_gold,
+                    when {
+                        pet.isSleeping && isModern -> R.color.modern_crimson
+                        pet.isSleeping -> R.color.hq_crimson
+                        isModern -> R.color.modern_accent_ivory
+                        else -> R.color.hq_gold
+                    },
                 )
             )
-            binding.tvThumbAffection.text = "♥ $affInt/100"
+            binding.tvThumbAffection.text = if (isModern) "$affInt/100" else "♥ $affInt/100"
 
+            val activeBadgeColor = if (isModern) R.color.modern_accent_ivory else R.color.hq_gold
+            val sleepBadgeColor = if (isModern) R.color.modern_crimson else R.color.hq_crimson
             when {
                 pet.isActive -> {
                     binding.tvPetThumbStatus.visibility = View.VISIBLE
-                    binding.tvPetThumbStatus.text = if (pet.isSleeping) "★ SLEEP" else "★ ACTIVE"
+                    binding.tvPetThumbStatus.text = when {
+                        pet.isSleeping && isModern -> "SLEEP"
+                        pet.isSleeping -> "★ SLEEP"
+                        isModern -> "ACTIVE"
+                        else -> "★ ACTIVE"
+                    }
                     binding.tvPetThumbStatus.setTextColor(
-                        ContextCompat.getColor(ctx, if (pet.isSleeping) R.color.hq_crimson else R.color.hq_gold)
+                        ContextCompat.getColor(ctx, if (pet.isSleeping) sleepBadgeColor else activeBadgeColor)
                     )
                 }
                 pet.isSleeping -> {
                     binding.tvPetThumbStatus.visibility = View.VISIBLE
-                    binding.tvPetThumbStatus.text = "💤 REST"
-                    binding.tvPetThumbStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_crimson))
+                    binding.tvPetThumbStatus.text = if (isModern) "REST" else "💤 REST"
+                    binding.tvPetThumbStatus.setTextColor(ContextCompat.getColor(ctx, sleepBadgeColor))
                 }
                 else -> {
                     binding.tvPetThumbStatus.visibility = View.GONE
@@ -108,18 +137,22 @@ class PetAdapter(
             }
 
             if (pet.isActive) {
-                binding.btnEquipThumb.text = "Equipped ★"
+                binding.btnEquipThumb.text = if (isModern) "Equipped" else "Equipped ★"
                 binding.btnEquipThumb.isEnabled = false
                 binding.btnEquipThumb.setOnClickListener(null)
                 binding.cardPetRoot.setOnClickListener(null)
-                binding.btnEquipThumb.setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+                binding.btnEquipThumb.setTextColor(
+                    ContextCompat.getColor(ctx, if (isModern) R.color.modern_accent_ivory else R.color.hq_gold)
+                )
                 binding.btnEquipThumb.strokeColor = ColorStateList.valueOf(
-                    ContextCompat.getColor(ctx, R.color.hq_stroke_gold)
+                    ContextCompat.getColor(ctx, if (isModern) R.color.modern_hairline_strong else R.color.hq_stroke_gold)
                 )
             } else {
                 binding.btnEquipThumb.text = "Equip"
                 binding.btnEquipThumb.isEnabled = true
-                binding.btnEquipThumb.setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_primary))
+                binding.btnEquipThumb.setTextColor(
+                    ContextCompat.getColor(ctx, if (isModern) R.color.modern_text_primary else R.color.hq_text_primary)
+                )
                 binding.btnEquipThumb.strokeColor = ColorStateList.valueOf(
                     ContextCompat.getColor(ctx, rarityColorRes)
                 )

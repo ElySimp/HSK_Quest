@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/card_pet_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="?attr/hqRarityCommonBg"
+    android:gravity="top"
+    android:orientation="horizontal"
+    android:padding="14dp">
+
+    <!-- Left Circular Sprite Stage -->
+    <FrameLayout
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:background="@drawable/bg_modern_circle_btn">
+
+        <ImageView
+            android:id="@+id/iv_pet_thumb"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_gravity="center"
+            android:contentDescription="Pet thumbnail"
+            android:scaleType="fitCenter" />
+    </FrameLayout>
+
+    <!-- Right Info & Controls Column -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_pet_thumb_name"
+                style="@style/HqText.Title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="14.5sp"
+                tools:text="Azure Dragon (青龙)" />
+
+            <TextView
+                android:id="@+id/tv_pet_thumb_status"
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_modern_pill"
+                android:fontFamily="@font/google_sans_bold"
+                android:letterSpacing="0.05"
+                android:maxLines="1"
+                android:paddingHorizontal="9dp"
+                android:paddingVertical="3dp"
+                android:singleLine="true"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="10sp"
+                android:visibility="gone"
+                tools:text="ACTIVE"
+                tools:visibility="visible" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_pet_thumb_rarity"
+            style="@style/HqText.Subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/google_sans_bold"
+            android:letterSpacing="0.06"
+            android:maxLines="1"
+            android:singleLine="true"
+            android:textColor="@color/modern_accent_ivory"
+            android:textSize="10.5sp"
+            tools:text="LEGENDARY" />
+
+        <TextView
+            android:id="@+id/tv_pet_thumb_buff_title"
+            style="@style/HqText.Subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/google_sans_bold"
+            android:textColor="@color/modern_jade"
+            android:textSize="12.5sp"
+            tools:text="Storm Dragon Sovereign" />
+
+        <TextView
+            android:id="@+id/tv_pet_thumb_buff"
+            style="@style/HqText.Subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:lineSpacingExtra="2dp"
+            android:textColor="@color/modern_text_secondary"
+            android:textSize="11.5sp"
+            tools:text="+25% DMG, +6s Crit, +5s Timer, -10% Enemy DMG &amp; +25% XP" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progress_thumb_affection"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="100"
+                app:indicatorColor="@color/modern_accent_ivory"
+                app:trackColor="@color/modern_progress_track"
+                app:trackCornerRadius="4dp"
+                app:trackThickness="4dp" />
+
+            <TextView
+                android:id="@+id/tv_thumb_affection"
+                style="@style/HqText.PixelStat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="11sp"
+                tools:text="80/100" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_equip_thumb"
+                style="@style/HqButton.Outlined.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:minWidth="82dp"
+                android:minHeight="34dp"
+                android:paddingHorizontal="14dp"
+                android:text="Equip"
+                android:textAllCaps="false"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="11.5sp"
+                app:cornerRadius="17dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

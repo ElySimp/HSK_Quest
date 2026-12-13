@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.battle import BattleHistory
+from app.models.pet import Pet
 from app.models.player import PlayerStats
 from app.models.user import User
 from app.schemas.leaderboard import LeaderboardEntry, WeeklyLeaderboardResponse
@@ -107,16 +108,20 @@ async def get_weekly_board(
         .subquery()
     )
 
-    # Query all users + player_stats + left-joined weekly damage
+    # Query all users + player_stats + active pet + left-joined weekly damage
     stmt = (
         select(
             User.id,
             User.username,
+            User.avatar_url,
             PlayerStats.level,
             PlayerStats.highest_area_cleared,
+            Pet.pet_type.label("active_pet_type"),
+            Pet.sprite_key.label("active_pet_sprite_key"),
             func.coalesce(dmg_subq.c.weekly_damage, 0).label("weekly_damage"),
         )
         .join(PlayerStats, PlayerStats.user_id == User.id)
+        .outerjoin(Pet, (Pet.user_id == User.id) & (Pet.is_active == True))
         .outerjoin(dmg_subq, dmg_subq.c.uid == User.id)
     )
     rows = (await db.execute(stmt)).all()
@@ -144,6 +149,9 @@ async def get_weekly_board(
                 "highest_area_cleared": area,
                 "weekly_damage": dmg,
                 "is_me": uid == user_id,
+                "avatar_url": r.avatar_url,
+                "active_pet_type": r.active_pet_type,
+                "active_pet_sprite_key": r.active_pet_sprite_key,
             }
         )
 

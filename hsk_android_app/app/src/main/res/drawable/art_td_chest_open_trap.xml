@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="68dp"
+    android:height="68dp"
+    android:viewportWidth="68"
+    android:viewportHeight="68">
+    <!-- Crimson Dragon Trap Burst Aura -->
+    <path
+        android:fillColor="#FF6B7A"
+        android:fillAlpha="0.28"
+        android:pathData="M34,27 m-25,0 a25,19 0 1,0 50,0 a25,19 0 1,0 -50,0" />
+    <!-- Shadow -->
+    <path
+        android:fillColor="#000000"
+        android:fillAlpha="0.38"
+        android:pathData="M34,59 m-24,0 a24,4 0 1,0 48,0 a24,4 0 1,0 -48,0" />
+    <!-- Scorched Open Lid -->
+    <path
+        android:fillColor="#3A181B"
+        android:pathData="M14,26 L18,12 C24,9.5 44,9.5 50,12 L54,26 Z" />
+    <path
+        android:fillColor="#9F1239"
+        android:pathData="M13.5,24.5 L54.5,24.5 L54.5,27.5 L13.5,27.5 Z" />
+    <!-- Fiery Dragon Trap Sigil & Flame Eruption -->
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M21,34 C19,24 26,18 28,12 C30,18 33,19 34,9 C36,18 41,17 42,11 C44,19 50,23 47,34 Z" />
+    <path
+        android:fillColor="#FB923C"
+        android:pathData="M25,34 C25,26 30,22 34,15 C38,22 43,26 43,34 Z" />
+    <path
+        android:fillColor="#FEF08A"
+        android:pathData="M29,34 C29.5,29 32,25.5 34,22 C36,25.5 38.5,29 39,34 Z" />
+    <!-- Cracked Scorched Lower Body -->
+    <path
+        android:fillColor="#2D1518"
+        android:pathData="M11,32 L57,32 L55,55 C54.8,56.8 53.3,58 51.5,58 L16.5,58 C14.7,58 13.2,56.8 13,55 Z" />
+    <path
+        android:fillColor="#B91C1C"
+        android:pathData="M18,32 L22.5,32 L22.5,58 L18,58 Z M45.5,32 L50,32 L50,58 L45.5,58 Z M9.5,31 L58.5,31 L58.5,35.5 L9.5,35.5 Z" />
+    <!-- Cracked ember lines -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M34,34 L31,42 L36,46 L32,54 M41,38 L37,43"
+        android:strokeColor="#FCA5A5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.6" />
+</vector>

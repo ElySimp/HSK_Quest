@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/bg_modern_circle_btn" />
+    <item
+        android:bottom="9dp"
+        android:drawable="@drawable/ic_modern_translate"
+        android:left="9dp"
+        android:right="9dp"
+        android:top="9dp" />
+</layer-list>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="68dp"
+    android:height="68dp"
+    android:viewportWidth="68"
+    android:viewportHeight="68">
+    <!-- Radiant treasure glow aura -->
+    <path
+        android:fillColor="#5EEAD4"
+        android:fillAlpha="0.22"
+        android:pathData="M34,27 m-24,0 a24,18 0 1,0 48,0 a24,18 0 1,0 -48,0" />
+    <!-- Shadow -->
+    <path
+        android:fillColor="#000000"
+        android:fillAlpha="0.35"
+        android:pathData="M34,59 m-24,0 a24,4 0 1,0 48,0 a24,4 0 1,0 -48,0" />
+    <!-- Open lid tilted back -->
+    <path
+        android:fillColor="#6A3822"
+        android:pathData="M14,26 L18,12 C24,9 44,9 50,12 L54,26 Z" />
+    <path
+        android:fillColor="#E5A93B"
+        android:pathData="M21,11 L24,10.5 L24,26 L21,26 Z M44,10.5 L47,11 L47,26 L44,26 Z M13.5,24.5 L54.5,24.5 L54.5,27.5 L13.5,27.5 Z" />
+    <!-- Interior dark cavity -->
+    <path
+        android:fillColor="#162122"
+        android:pathData="M13,27.5 L55,27.5 L55,35 L13,35 Z" />
+    <!-- Overflowing Jade & Sky Crystals + Gold Coins -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M22,31 L27,19 L33,24 L30,32 Z" />
+    <path
+        android:fillColor="#5EEAD4"
+        android:pathData="M31,32 L36,16 L43,23 L39,32 Z" />
+    <path
+        android:fillColor="#A7F3D0"
+        android:fillAlpha="0.85"
+        android:pathData="M36,16 L39,23 L35,28 L33,24 Z" />
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M20,31 m-4,0 a4,3.5 0 1,0 8,0 a4,3.5 0 1,0 -8,0 M46,30.5 m-4.5,0 a4.5,3.5 0 1,0 9,0 a4.5,3.5 0 1,0 -9,0 M41,32 m-3.5,0 a3.5,3 0 1,0 7,0 a3.5,3 0 1,0 -7,0" />
+    <!-- Lower wooden body -->
+    <path
+        android:fillColor="#4A2718"
+        android:pathData="M11,32 L57,32 L55,55 C54.8,56.8 53.3,58 51.5,58 L16.5,58 C14.7,58 13.2,56.8 13,55 Z" />
+    <path
+        android:fillColor="#E5A93B"
+        android:pathData="M18,32 L23,32 L23,58 L18,58 Z M45,32 L50,32 L50,58 L45,58 Z M9.5,31 L58.5,31 L58.5,35.5 L9.5,35.5 Z" />
+    <path
+        android:fillColor="#FDE68A"
+        android:pathData="M34,33.5 L38.5,38 L34,43.5 L29.5,38 Z" />
+    <!-- Floating Star Sparkles -->
+    <path
+        android:fillColor="#FEF3C7"
+        android:pathData="M17,11 L18.2,14 L21.2,15.2 L18.2,16.4 L17,19.4 L15.8,16.4 L12.8,15.2 L15.8,14 Z M51,10 L52,12.5 L54.5,13.5 L52,14.5 L51,17 L50,14.5 L47.5,13.5 L50,12.5 Z" />
+</vector>

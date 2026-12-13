@@ -14,6 +14,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -44,7 +45,14 @@ import com.faldo.hsk_quest.engine.BattleQuestion
 import com.faldo.hsk_quest.engine.DamageCalculator
 import com.faldo.hsk_quest.engine.PetBuffCatalog
 import com.faldo.hsk_quest.engine.QuestionType
+import com.faldo.hsk_quest.ui.theme.ModernDialogHelper
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernSheetChrome
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrColor
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrRes
 import com.faldo.hsk_quest.util.HapticHelper
+import com.faldo.hsk_quest.util.MandarinToneColorizer
 import com.faldo.hsk_quest.util.Sfx
 import com.faldo.hsk_quest.util.SpriteAnimator
 import com.faldo.hsk_quest.util.TtsHelper
@@ -111,6 +119,8 @@ class BattleFragment : Fragment() {
     private var lastRenderedQuestion: BattleQuestion? = null
     private var lastAnimatedTurnKey: String? = null
     private var isAnswerLocked: Boolean = false
+    private val isModern: Boolean
+        get() = context?.isModernTheme() == true
 
     private val audioPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -128,7 +138,13 @@ class BattleFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentBattleBinding.inflate(inflater, container, false)
+        val layoutRes = if (requireContext().isModernTheme()) {
+            R.layout.fragment_battle_modern
+        } else {
+            R.layout.fragment_battle
+        }
+        val root = inflater.inflate(layoutRes, container, false)
+        _binding = FragmentBattleBinding.bind(root)
         return binding.root
     }
 
@@ -139,10 +155,11 @@ class BattleFragment : Fragment() {
         val monsterTypeStr = arguments?.getString(ARG_MONSTER_TYPE) ?: "normal"
         val monsterIndex = arguments?.getInt(ARG_MONSTER_INDEX, 1) ?: 1
 
-        val stageLabel = if (monsterTypeStr.lowercase() == "boss") {
-            "HSK $areaId · 👑 Gatekeeper Boss"
-        } else {
-            "HSK $areaId · ${monsterTypeStr.replaceFirstChar { it.uppercase() }} #$monsterIndex"
+        val stageLabel = when {
+            isModern && monsterTypeStr.lowercase() == "boss" -> "HSK $areaId · Boss"
+            isModern -> "HSK $areaId · ${monsterTypeStr.replaceFirstChar { it.uppercase() }} $monsterIndex"
+            monsterTypeStr.lowercase() == "boss" -> "HSK $areaId · 👑 Gatekeeper Boss"
+            else -> "HSK $areaId · ${monsterTypeStr.replaceFirstChar { it.uppercase() }} #$monsterIndex"
         }
         binding.tvStageLabel.text = stageLabel
 
@@ -159,6 +176,7 @@ class BattleFragment : Fragment() {
         setupOptionButtons()
         setupMultimodalAndElixirControls()
         setupFleeButton()
+        attachModernBattleInteractions()
         observeViewModel(areaId, monsterTypeStr, monsterIndex)
 
         viewModel.startBattle(areaId, monsterTypeStr, monsterIndex)
@@ -174,6 +192,7 @@ class BattleFragment : Fragment() {
     override fun onPause() {
         super.onPause()
         activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        TtsHelper.cancelDialogueSequence(tts)
     }
 
     private var isMinimumLoadingElapsed: Boolean = false
@@ -189,11 +208,13 @@ class BattleFragment : Fragment() {
         viewModel.pauseTimerForSpeech()
         applyBattleArenaBlur(enabled = true)
 
-        b.tvLoadingStageTitle.text = "⚔️ Entering $stageLabel..."
+        b.tvLoadingStageTitle.text = if (isModern) "Entering $stageLabel" else "⚔️ Entering $stageLabel..."
         b.tvBattleTip.text = BATTLE_TIPS.random()
         b.tvLoadingTapHint.visibility = View.VISIBLE
-        b.tvLoadingTapHint.text = "Tap anywhere to start battle ›"
-        b.layoutBattleLoading.setBackgroundColor(Color.argb(215, 14, 14, 18))
+        b.tvLoadingTapHint.text = if (isModern) "Tap anywhere to begin ›" else "Tap anywhere to start battle ›"
+        b.layoutBattleLoading.setBackgroundColor(
+            if (isModern) Color.argb(242, 8, 9, 13) else Color.argb(215, 14, 14, 18)
+        )
         b.layoutBattleLoading.alpha = 1f
         b.layoutBattleLoading.visibility = View.VISIBLE
 
@@ -240,7 +261,14 @@ class BattleFragment : Fragment() {
             }
             .start()
 
-        if (!isAnswerLocked && b.layoutBattleInventoryPanel.visibility != View.VISIBLE) {
+        val q = currentQuestion
+        if (!isAnswerLocked &&
+            q?.type?.isBossListening == true &&
+            q.bossListeningStory != null &&
+            appContainer.engineSettingsManager.autoPlayListening.value
+        ) {
+            playBossListeningDialogue(q.bossListeningStory)
+        } else if (!isAnswerLocked && b.layoutBattleInventoryPanel.visibility != View.VISIBLE) {
             viewModel.resumeTimerAfterSpeech()
         }
     }
@@ -302,6 +330,43 @@ class BattleFragment : Fragment() {
             text = text,
             settings = appContainer.engineSettingsManager,
             utteranceId = "hsk_battle_tts",
+        )
+    }
+
+    private fun playBossListeningDialogue(story: com.faldo.hsk_quest.data.local.BossListeningStory) {
+        val b = _binding ?: return
+        if (!isChineseTtsSupported) {
+            showHqToast("Mandarin TTS voice unavailable on this device. Tap Skip Audio if needed.")
+            return
+        }
+        if (!isTtsReady) {
+            b.root.postDelayed({
+                if (_binding != null && currentQuestion?.bossListeningStory?.id == story.id) {
+                    playBossListeningDialogue(story)
+                }
+            }, 350L)
+            return
+        }
+
+        TtsHelper.speakDialogueSequence(
+            tts = tts,
+            lines = story.lines,
+            settings = appContainer.engineSettingsManager,
+            onStarted = {
+                val inner = _binding ?: return@speakDialogueSequence
+                viewModel.pauseTimerForSpeech()
+                inner.btnReplayAudio.text = if (isModern) "Playing..." else "🔊 Playing..."
+            },
+            onComplete = {
+                val inner = _binding ?: return@speakDialogueSequence
+                inner.btnReplayAudio.text = if (isModern) "Replay" else "🔊 Replay"
+                if (!isAnswerLocked &&
+                    !isLoadingOverlayActive &&
+                    inner.layoutBattleInventoryPanel.visibility != View.VISIBLE
+                ) {
+                    viewModel.resumeTimerAfterSpeech()
+                }
+            },
         )
     }
 
@@ -371,7 +436,13 @@ class BattleFragment : Fragment() {
         }
 
         binding.btnReplayAudio.setOnClickListener {
-            currentQuestion?.let { speakMandarin(it.targetTerm.simplified) }
+            val q = currentQuestion ?: return@setOnClickListener
+            val story = q.bossListeningStory
+            if (q.type.isBossListening && story != null) {
+                playBossListeningDialogue(story)
+            } else {
+                speakMandarin(q.targetTerm.simplified)
+            }
         }
 
         binding.btnSkipListeningTts.setOnClickListener {
@@ -397,13 +468,14 @@ class BattleFragment : Fragment() {
                 binding.tvPromptSub.setTextColor(
                     ContextCompat.getColor(requireContext(), R.color.hq_gold)
                 )
-                binding.btnShowPinyinHint.text = "💡 Trace Active (-50% DMG)"
+                binding.btnShowPinyinHint.text = if (isModern) "Trace (-50%)" else "💡 Trace Active (-50% DMG)"
             } else {
-                binding.tvPromptSub.text = hint
+                val toneEnabled = appContainer.engineSettingsManager.toneColorsEnabled.value
                 binding.tvPromptSub.setTextColor(
                     ContextCompat.getColor(requireContext(), R.color.hq_gold)
                 )
-                binding.btnShowPinyinHint.text = "💡 Pinyin Active (-50% DMG)"
+                binding.tvPromptSub.text = MandarinToneColorizer.colorizePinyin(hint, toneEnabled)
+                binding.btnShowPinyinHint.text = if (isModern) "Active (-50%)" else "💡 Pinyin Active (-50% DMG)"
             }
             binding.btnShowPinyinHint.isEnabled = false
         }
@@ -412,10 +484,11 @@ class BattleFragment : Fragment() {
             val wordLen = currentQuestion?.targetTerm?.simplified?.trim()?.length ?: 1
             val slotIdx = viewModel.writingCharIndex.value.coerceIn(0, (wordLen - 1).coerceAtLeast(0))
             val prefix = if (wordLen > 1) "Char ${slotIdx + 1}/$wordLen · " else ""
-            binding.tvWritingStatus.text = if (count > 0) {
-                "🖌️ ${prefix}Strokes: $count · Tap Submit when ready"
-            } else {
-                "🖌️ ${prefix}Draw Hanzi strokes in the box below"
+            binding.tvWritingStatus.text = when {
+                isModern && count > 0 -> "${prefix}$count strokes"
+                isModern -> "${prefix}Draw Hanzi strokes below"
+                count > 0 -> "🖌️ ${prefix}Strokes: $count · Tap Submit when ready"
+                else -> "🖌️ ${prefix}Draw Hanzi strokes in the box below"
             }
             binding.btnWritingUndo.isEnabled = count > 0 && !isAnswerLocked
             binding.btnWritingClear.isEnabled = count > 0 && !isAnswerLocked
@@ -529,11 +602,12 @@ class BattleFragment : Fragment() {
         val density = resources.displayMetrics.density
         fun Int.dp(): Int = (this * density).toInt()
 
+        val cardRaisedBg = requireContext().resolveAttrRes(R.attr.hqCardRaisedBg, R.drawable.bg_card_raised)
         if (potions.isEmpty()) {
             val emptyCard = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setBackgroundResource(R.drawable.bg_card_raised)
+                setBackgroundResource(cardRaisedBg)
                 setPadding(16.dp(), 18.dp(), 16.dp(), 18.dp())
             }
             val emptyText = TextView(requireContext()).apply {
@@ -546,12 +620,11 @@ class BattleFragment : Fragment() {
             b.llBattleBagItems.addView(emptyCard)
             return
         }
-
         potions.forEach { potion ->
             val card = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setBackgroundResource(R.drawable.bg_card_raised)
+                setBackgroundResource(cardRaisedBg)
                 setPadding(10.dp(), 8.dp(), 10.dp(), 8.dp())
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -612,8 +685,12 @@ class BattleFragment : Fragment() {
             val drinkBtn = MaterialButton(requireContext()).apply {
                 text = "Drink"
                 textSize = 11f
+                isAllCaps = false
                 minHeight = 34.dp()
                 minimumHeight = 34.dp()
+                if (isModern) {
+                    cornerRadius = 17.dp()
+                }
                 setPadding(12.dp(), 0, 12.dp(), 0)
                 setTextColor(ContextCompat.getColor(requireContext(), R.color.hq_bg_deep))
                 setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.hq_jade))
@@ -724,7 +801,7 @@ class BattleFragment : Fragment() {
                                 (quality.noiseLevel == AudioNoiseLevel.MODERATE &&
                                     eval.grade != com.faldo.hsk_quest.engine.SpeechGrade.EXACT_MATCH)
                         )
-                        if (showNoiseBanner && quality != null) {
+                        if (showNoiseBanner) {
                             innerBinding.tvSpeechNoiseWarning.visibility = View.VISIBLE
                             innerBinding.tvSpeechNoiseWarning.text = quality.warningMessage
                         } else {
@@ -754,11 +831,18 @@ class BattleFragment : Fragment() {
         viewModel.pauseTimerForSpeech()
 
         isSpeechRecognizerActive = true
+        val isBossSentence = currentQuestion?.type?.isBossSpeaking == true
         binding.btnSpeakMandarin.text = "⏹️ Listening... (Tap to Stop)"
         binding.btnSpeakMandarin.isEnabled = true
         binding.tvSpeechNoiseWarning.visibility = View.GONE
         binding.tvSpeechFeedback.visibility = View.VISIBLE
-        binding.tvSpeechFeedback.text = "🎙️ Speak Mandarin clearly now..."
+        binding.tvSpeechFeedback.text = if (isBossSentence) {
+            val reqWord = currentQuestion?.bossSpeakingPrompt?.requiredWord
+                ?: currentQuestion?.targetTerm?.simplified.orEmpty()
+            "🎙️ Speak 1 complete Mandarin sentence using '$reqWord', then tap Stop..."
+        } else {
+            "🎙️ Speak Mandarin clearly now..."
+        }
 
         val recognizer = SpeechRecognizer.createSpeechRecognizer(requireContext())
         speechRecognizer = recognizer
@@ -771,7 +855,7 @@ class BattleFragment : Fragment() {
             override fun onEndOfSpeech() {
                 isSpeechRecognizerActive = false
                 _binding?.btnSpeakMandarin?.apply {
-                    text = "⏳ Checking..."
+                    text = if (isBossSentence) "⏳ Evaluating sentence..." else "⏳ Checking..."
                     isEnabled = false
                 }
             }
@@ -779,22 +863,35 @@ class BattleFragment : Fragment() {
             override fun onError(error: Int) {
                 isSpeechRecognizerActive = false
                 val b = _binding ?: return
-                b.btnSpeakMandarin.text = "🎙️ Tap to Speak Mandarin"
+                b.btnSpeakMandarin.text = if (isModern) "Tap to Speak" else "🎙️ Tap to Speak Mandarin"
                 b.btnSpeakMandarin.isEnabled = !isAnswerLocked
                 b.tvSpeechFeedback.text =
-                    "⚠️ Mic didn't catch that. Tap 'Tap to Speak Mandarin' to retry or 'Can't Speak Now' to skip."
+                    "⚠️ Mic didn't catch that. Tap 'Tap to Speak' to retry or 'Can't Speak Now' to skip."
                 viewModel.resumeTimerAfterSpeech()
             }
 
             override fun onResults(results: Bundle?) {
                 isSpeechRecognizerActive = false
                 val b = _binding ?: return
-                b.btnSpeakMandarin.text = "🎙️ Tap to Speak Mandarin"
-                b.btnSpeakMandarin.isEnabled = !isAnswerLocked
-
                 val matches = results
                     ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     .orEmpty()
+                if (currentQuestion?.type?.isBossSpeaking == true) {
+                    b.btnSpeakMandarin.text = "⏳ Evaluating sentence..."
+                    b.btnSpeakMandarin.isEnabled = false
+                    viewModel.submitBossSentenceSpeech(matches) { eval ->
+                        val inner = _binding ?: return@submitBossSentenceSpeech
+                        isAnswerLocked = true
+                        inner.btnSpeakMandarin.text = if (isModern) "Tap to Speak" else "🎙️ Tap to Speak Mandarin"
+                        inner.btnSpeakMandarin.isEnabled = false
+                        inner.tvSpeechFeedback.visibility = View.VISIBLE
+                        inner.tvSpeechFeedback.text = eval.feedback
+                    }
+                    return
+                }
+
+                b.btnSpeakMandarin.text = if (isModern) "Tap to Speak" else "🎙️ Tap to Speak Mandarin"
+                b.btnSpeakMandarin.isEnabled = !isAnswerLocked
                 val eval = viewModel.submitSpeechResult(matches) ?: return
                 isAnswerLocked = true
                 b.tvSpeechFeedback.text = eval.feedback
@@ -809,6 +906,11 @@ class BattleFragment : Fragment() {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-CN")
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "zh-CN")
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+            if (isBossSentence) {
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1_800L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1_400L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 2_500L)
+            }
         }
         runCatching {
             recognizer.startListening(intent)
@@ -871,15 +973,21 @@ class BattleFragment : Fragment() {
         val ctx = context ?: return
         if (fleeDialog?.isShowing == true) return
         viewModel.pauseBattleTimers()
-        val dialog = MaterialAlertDialogBuilder(ctx)
-            .setTitle("Flee Battle?")
-            .setMessage("Are you sure you want to retreat? You will forfeit rewards but protect your coins and pet affection.")
-            .setPositiveButton("Flee") { _, _ ->
+        val dialog = ModernDialogHelper.createConfirmDialog(
+            context = ctx,
+            title = "Flee Battle?",
+            message = "Are you sure you want to retreat? You will forfeit rewards but protect your coins and pet affection.",
+            positiveText = "Flee",
+            negativeText = "Keep Fighting",
+            iconRes = R.drawable.ic_modern_retreat_crest,
+            iconTintRes = R.color.modern_accent_ivory,
+            isDestructive = false,
+            cancelable = true,
+            onPositive = {
                 stopSpeechRecognizer()
                 viewModel.flee()
-            }
-            .setNegativeButton("Keep Fighting", null)
-            .create()
+            },
+        )
         dialog.setOnDismissListener {
             if (fleeDialog === dialog) {
                 fleeDialog = null
@@ -979,7 +1087,7 @@ class BattleFragment : Fragment() {
 
                 launch {
                     viewModel.elixirCount.collect { count ->
-                        binding.btnQuickElixir.text = "🎒 Bag ($count)"
+                        binding.btnQuickElixir.text = if (isModern) "Bag ($count)" else "🎒 Bag ($count)"
                         binding.btnQuickElixir.alpha = if (count > 0) 1.0f else 0.75f
                     }
                 }
@@ -1009,22 +1117,14 @@ class BattleFragment : Fragment() {
                 }
 
                 launch {
-                    viewModel.activeQuestionEngine.collect { resolved ->
-                        val isDev = appContainer.engineSettingsManager.devModeUnlocked.value
-                        binding.tvEngineBadge.visibility = if (isDev) View.VISIBLE else View.GONE
-                        binding.tvEngineBadge.text = resolved.formatCompactBadge()
-                        val colorRes = if (resolved.effectiveMode == com.faldo.hsk_quest.engine.QuestionEngineMode.ML_CAT) {
-                            R.color.hq_jade
-                        } else {
-                            R.color.hq_gold
-                        }
-                        binding.tvEngineBadge.setTextColor(ContextCompat.getColor(requireContext(), colorRes))
+                    viewModel.activeQuestionEngine.collect {
+                        binding.tvEngineBadge.visibility = View.GONE
                     }
                 }
 
                 launch {
-                    appContainer.engineSettingsManager.devModeUnlocked.collect { isDev ->
-                        binding.tvEngineBadge.visibility = if (isDev) View.VISIBLE else View.GONE
+                    appContainer.engineSettingsManager.devModeUnlocked.collect {
+                        binding.tvEngineBadge.visibility = View.GONE
                     }
                 }
 
@@ -1042,10 +1142,17 @@ class BattleFragment : Fragment() {
         val b = _binding ?: return
         isAnswerLocked = false
         stopSpeechCapture()
+        TtsHelper.cancelDialogueSequence(tts)
+        b.btnReplayAudio.text = if (isModern) "Listen" else "🔊 Listen"
+        b.layoutBossSceneBanner.visibility = View.GONE
         b.progressTimer.visibility = View.VISIBLE
         b.btnSkipDelay.visibility = View.GONE
-        b.progressTimer.setIndicatorColor(ContextCompat.getColor(requireContext(), R.color.hq_gold))
-        b.tvSpeechFeedback.setTextColor(ContextCompat.getColor(requireContext(), R.color.hq_gold))
+        val accentColor = requireContext().resolveAttrColor(
+            R.attr.hqAccentColor,
+            ContextCompat.getColor(requireContext(), R.color.hq_gold),
+        )
+        b.progressTimer.setIndicatorColor(accentColor)
+        b.tvSpeechFeedback.setTextColor(accentColor)
         b.tvSpeechFeedback.visibility = View.GONE
         b.tvSpeechNoiseWarning.visibility = View.GONE
         b.btnCantSpeak.isEnabled = true
@@ -1057,7 +1164,7 @@ class BattleFragment : Fragment() {
 
         val optionButtons = listOf(b.btnOption0, b.btnOption1, b.btnOption2, b.btnOption3)
         optionButtons.forEach { btn ->
-            btn.maxLines = 2
+            btn.maxLines = if (question.type.isBossListening) 3 else 2
             btn.isEnabled = true
             btn.alpha = 1f
         }
@@ -1088,27 +1195,33 @@ class BattleFragment : Fragment() {
         val primary = ContextCompat.getColor(requireContext(), R.color.hq_text_primary)
         val muted = ContextCompat.getColor(requireContext(), R.color.hq_text_muted)
 
-        // Reveal the answer cue under the prompt in muted gray (matching Show Pinyin slot)
+        val optionCorrectBg = requireContext().resolveAttrRes(R.attr.hqOptionCorrectBg, R.drawable.bg_option_correct)
+        val optionWrongBg = requireContext().resolveAttrRes(R.attr.hqOptionWrongBg, R.drawable.bg_option_wrong)
+
+        // Reveal the answer cue under the prompt (apply tone colors cleanly post-answer)
         val promptReveal = formatPromptAnswerReveal(q)
         if (!promptReveal.isNullOrBlank()) {
-            b.tvPromptSub.text = promptReveal
             b.tvPromptSub.setTextColor(muted)
+            b.tvPromptSub.text = MandarinToneColorizer.colorizePinyin(
+                promptReveal,
+                enabled = appContainer.engineSettingsManager.toneColorsEnabled.value,
+            )
         }
 
         if (!q.type.isSpeaking && !q.type.isWriting) {
             val optionButtons = listOf(b.btnOption0, b.btnOption1, b.btnOption2, b.btnOption3)
             optionButtons.forEachIndexed { idx, btn ->
                 btn.isEnabled = false
-                btn.maxLines = 2
+                btn.maxLines = if (q.type.isBossListening) 3 else 2
                 btn.alpha = 1f
                 btn.text = formatOptionRevealText(q, idx)
                 when {
                     idx == q.correctIndex -> {
-                        btn.setBackgroundResource(R.drawable.bg_option_correct)
+                        btn.setBackgroundResource(optionCorrectBg)
                         btn.setTextColor(jade)
                     }
                     !event.isCorrect && idx == event.selectedIndex -> {
-                        btn.setBackgroundResource(R.drawable.bg_option_wrong)
+                        btn.setBackgroundResource(optionWrongBg)
                         btn.setTextColor(crimson)
                     }
                     else -> {
@@ -1116,7 +1229,23 @@ class BattleFragment : Fragment() {
                     }
                 }
             }
-            b.tvSpeechFeedback.visibility = View.GONE
+            val story = q.bossListeningStory
+            if (q.type.isBossListening && story != null) {
+                val transcriptText = buildString {
+                    story.lines.forEach { line ->
+                        val prefix = if (line.speaker == "N") "" else "${line.speaker}: "
+                        append(prefix).append(line.hanzi).append(" (").append(line.pinyin).append(")\n")
+                    }
+                    if (story.englishSummary.isNotBlank()) {
+                        append(story.englishSummary)
+                    }
+                }.trim()
+                b.tvSpeechFeedback.visibility = View.VISIBLE
+                b.tvSpeechFeedback.text = transcriptText
+                b.tvSpeechFeedback.setTextColor(if (event.isCorrect) jade else crimson)
+            } else {
+                b.tvSpeechFeedback.visibility = View.GONE
+            }
         } else {
             val explanation = buildAnswerExplanation(event)
             b.tvSpeechFeedback.visibility = View.VISIBLE
@@ -1131,8 +1260,19 @@ class BattleFragment : Fragment() {
             QuestionType.HANZI_TO_PINYIN,
             QuestionType.HANZI_TO_ENGLISH,
             QuestionType.SPEAKING_CHALLENGE -> "Pinyin: ${target.pinyin}"
-            QuestionType.CLOZE_SENTENCE ->
-                question.pinyinHint?.replace("[ ___ ]", target.pinyin) ?: "Pinyin: ${target.pinyin}"
+            QuestionType.BOSS_SPEAKING_SENTENCE -> {
+                val p = question.bossSpeakingPrompt
+                if (p != null) "Use: ${p.requiredWord} (${p.requiredPinyin}) · ${p.requiredMeaning}"
+                else "Pinyin: ${target.pinyin}"
+            }
+            QuestionType.BOSS_LISTENING_COMPREHENSION ->
+                question.bossListeningStory?.englishSummary?.takeIf { it.isNotBlank() }
+                    ?: "Target Vocab: ${target.simplified} (${target.pinyin})"
+            QuestionType.CLOZE_SENTENCE -> {
+                val filled = question.pinyinHint?.replace("[ ___ ]", target.pinyin) ?: "Pinyin: ${target.pinyin}"
+                val eng = question.clozeEnglishHint?.takeIf { it.isNotBlank() }
+                if (eng != null) "$filled\n$eng" else filled
+            }
             QuestionType.ENGLISH_TO_HANZI,
             QuestionType.WRITING_CHALLENGE,
             QuestionType.LISTENING_TO_ENGLISH,
@@ -1211,7 +1351,9 @@ class BattleFragment : Fragment() {
             }
             b.tvBattleTip.text = "Syncing XP, Coins & Vocab Mastery..."
             b.tvLoadingTapHint.visibility = View.GONE
-            b.layoutBattleLoading.setBackgroundColor(Color.argb(215, 14, 14, 18))
+            b.layoutBattleLoading.setBackgroundColor(
+                if (isModern) Color.argb(242, 8, 9, 13) else Color.argb(215, 14, 14, 18)
+            )
             b.layoutBattleLoading.alpha = 1f
             b.layoutBattleLoading.visibility = View.VISIBLE
             b.layoutBattleLoading.setOnClickListener { }
@@ -1248,7 +1390,7 @@ class BattleFragment : Fragment() {
                 fps = 6,
             )
             b.tvBattlePetName.text = "Spirit Beast"
-            b.tvBattlePetBuff.text = "🐾 Ready"
+            b.tvBattlePetBuff.text = if (isModern) "Ready" else "🐾 Ready"
             b.ivPetShieldVfx.alpha = 0f
             return
         }
@@ -1270,10 +1412,11 @@ class BattleFragment : Fragment() {
 
         b.tvBattlePetName.text = pet.name.substringBefore(" (").ifBlank { pet.name }
         val spec = PetBuffCatalog.resolveSpec(pet)
-        b.tvBattlePetBuff.text = if (pet.isSleeping) {
-            "💤 Asleep"
-        } else {
-            "✦ ${spec.shortBadge}"
+        b.tvBattlePetBuff.text = when {
+            pet.isSleeping && isModern -> "Asleep"
+            pet.isSleeping -> "💤 Asleep"
+            isModern -> spec.shortBadge
+            else -> "✦ ${spec.shortBadge}"
         }
 
         val shieldsLeft = viewModel.battleState.value?.shieldsRemaining ?: spec.shieldCharges
@@ -1282,6 +1425,9 @@ class BattleFragment : Fragment() {
     }
 
     private fun renderBattleState(state: BattleState) {
+        // Sync Modern ambient glow with realm / enraged boss state
+        appContainer.ambientMoodStore.updateForBattle(state.monster.areaId, state.isBossEnraged)
+
         // Monster sprite, HP & Boss Enrage indicator
         setupMonsterVisuals(
             areaId = state.monster.areaId,
@@ -1293,9 +1439,9 @@ class BattleFragment : Fragment() {
         binding.progressMonsterHp.progress = state.monsterHpPercent
         binding.tvBossEnrage.visibility = if (state.isBossEnraged) View.VISIBLE else View.GONE
         binding.tvMonsterRoleTag.text = when (state.monster.type.apiName.lowercase()) {
-            "boss" -> "👑 Gatekeeper Boss"
-            "elite" -> "⚔️ Elite Guardian"
-            else -> "👹 Realm Fiend"
+            "boss" -> if (isModern) "Gatekeeper" else "👑 Gatekeeper Boss"
+            "elite" -> if (isModern) "Elite" else "⚔️ Elite Guardian"
+            else -> if (isModern) "Encounter" else "👹 Realm Fiend"
         }
 
         // Update ambient shield aura when shield is active and not mid-burst
@@ -1304,7 +1450,12 @@ class BattleFragment : Fragment() {
         }
 
         // Player HP & Buff label
-        binding.tvPlayerHpNumeric.text = "❤️ ${DamageCalculator.formatDecimal(state.playerHp)}/${state.playerMaxHp} (${state.playerHpPercent}%)"
+        val hpFormatted = "${DamageCalculator.formatDecimal(state.playerHp)}/${state.playerMaxHp}"
+        binding.tvPlayerHpNumeric.text = if (isModern) {
+            "$hpFormatted (${state.playerHpPercent}%)"
+        } else {
+            "❤️ $hpFormatted (${state.playerHpPercent}%)"
+        }
         binding.progressPlayerHp.progress = state.playerHpPercent
 
         val hpColorRes = when {
@@ -1325,7 +1476,7 @@ class BattleFragment : Fragment() {
         if (!state.activeBuffLabel.isNullOrBlank()) {
             binding.tvPlayerLabel.text = state.activeBuffLabel
         } else {
-            binding.tvPlayerLabel.text = "🛡️ Spirit Bond Vitality"
+            binding.tvPlayerLabel.text = if (isModern) "Vitality" else "🛡️ Spirit Bond Vitality"
         }
 
         if (didDrinkInBagSession &&
@@ -1343,7 +1494,7 @@ class BattleFragment : Fragment() {
         // Combo indicator
         if (state.combo > 1) {
             binding.tvCombo.visibility = View.VISIBLE
-            binding.tvCombo.text = "${state.combo} COMBO"
+            binding.tvCombo.text = if (isModern) "${state.combo}×" else "${state.combo} COMBO"
         } else {
             binding.tvCombo.visibility = View.INVISIBLE
         }
@@ -1405,7 +1556,31 @@ class BattleFragment : Fragment() {
         }
 
         binding.tvQuestionType.text = question.type.displayLabel.uppercase()
-        binding.tvPromptPrimary.text = question.prompt
+        val toneEnabled = appContainer.engineSettingsManager.toneColorsEnabled.value
+        val canColorizePrompt = toneEnabled &&
+            question.type == QuestionType.HANZI_TO_ENGLISH &&
+            question.prompt == question.targetTerm.simplified
+        binding.tvPromptPrimary.text = if (canColorizePrompt) {
+            MandarinToneColorizer.colorizeHanzi(
+                hanzi = question.prompt,
+                pinyin = question.targetTerm.pinyin,
+                enabled = true,
+            )
+        } else {
+            question.prompt
+        }
+        if (isModern) {
+            val trimmedPrompt = question.prompt.trim()
+            val hasLatin = trimmedPrompt.any { it in 'a'..'z' || it in 'A'..'Z' }
+            val opticalSp = when {
+                !hasLatin && trimmedPrompt.length <= 2 -> 34f
+                !hasLatin && trimmedPrompt.length <= 4 -> 28f
+                trimmedPrompt.length <= 14 -> 22f
+                trimmedPrompt.length <= 28 -> 19f
+                else -> 17f
+            }
+            binding.tvPromptPrimary.setTextSize(TypedValue.COMPLEX_UNIT_SP, opticalSp)
+        }
         binding.tvPromptSub.text = question.subPrompt.orEmpty()
         binding.tvPromptSub.setTextColor(
             ContextCompat.getColor(requireContext(), R.color.hq_text_muted)
@@ -1414,10 +1589,11 @@ class BattleFragment : Fragment() {
         // Reset per-question Pinyin/Trace hint button (-50% DMG for 1 question)
         if (!question.pinyinHint.isNullOrBlank()) {
             binding.btnShowPinyinHint.visibility = View.VISIBLE
-            binding.btnShowPinyinHint.text = if (question.type.isWriting) {
-                "💡 Show Trace (-50% DMG)"
-            } else {
-                "💡 Show Pinyin (-50% DMG)"
+            binding.btnShowPinyinHint.text = when {
+                isModern && question.type.isWriting -> "Trace (-50%)"
+                isModern -> "Pinyin (-50%)"
+                question.type.isWriting -> "💡 Show Trace (-50% DMG)"
+                else -> "💡 Show Pinyin (-50% DMG)"
             }
             binding.btnShowPinyinHint.isEnabled = true
         } else {
@@ -1438,19 +1614,36 @@ class BattleFragment : Fragment() {
             binding.btnOption3,
         )
 
+        val bossPrompt = question.bossSpeakingPrompt
+        if (question.type.isBossSpeaking && bossPrompt != null) {
+            binding.layoutBossSceneBanner.visibility = View.VISIBLE
+            val sceneRes = resources.getIdentifier(
+                bossPrompt.sceneKey,
+                "drawable",
+                requireContext().packageName,
+            ).takeIf { it != 0 } ?: R.drawable.ic_scene_book
+            binding.ivPromptScene.setImageResource(sceneRes)
+            binding.tvRequiredWordChip.text = "Must use: ${bossPrompt.requiredWord}"
+        } else {
+            binding.layoutBossSceneBanner.visibility = View.GONE
+        }
+
         if (question.type.isSpeaking) {
             optionViews.forEach { it.visibility = View.GONE }
             binding.layoutWritingActions.visibility = View.GONE
             binding.canvasBattleWriting.setGuideText(null)
             binding.canvasBattleWriting.clearCanvas()
             binding.layoutSpeakingActions.visibility = View.VISIBLE
-            binding.btnSpeakMandarin.text = "🎙️ Tap to Speak Mandarin"
+            binding.btnSpeakMandarin.text = if (isModern) "Tap to Speak" else "🎙️ Tap to Speak Mandarin"
             binding.btnSpeakMandarin.isEnabled = true
             binding.tvSpeechFeedback.visibility = View.VISIBLE
-            binding.tvSpeechFeedback.text = if (viewModel.shouldUseToneNetForCurrentQuestion()) {
-                "🎙️ Tap 'Tap to Speak Mandarin' and pronounce ${question.targetTerm.simplified} with clear tones"
-            } else {
-                "🎙️ Tap 'Tap to Speak Mandarin' below and pronounce ${question.targetTerm.simplified} aloud"
+            binding.tvSpeechFeedback.text = when {
+                question.type.isBossSpeaking && bossPrompt != null ->
+                    "🎙️ Speak 1 complete Mandarin sentence using '${bossPrompt.requiredWord}' (min ${bossPrompt.minChars} chars)"
+                isModern -> "Tap below and pronounce ${question.targetTerm.simplified} clearly"
+                viewModel.shouldUseToneNetForCurrentQuestion() ->
+                    "🎙️ Tap 'Tap to Speak Mandarin' and pronounce ${question.targetTerm.simplified} with clear tones"
+                else -> "🎙️ Tap 'Tap to Speak Mandarin' below and pronounce ${question.targetTerm.simplified} aloud"
             }
         } else if (question.type.isWriting) {
             optionViews.forEach { it.visibility = View.GONE }
@@ -1461,32 +1654,44 @@ class BattleFragment : Fragment() {
             binding.canvasBattleWriting.clearCanvas()
             val totalChars = question.targetTerm.simplified.trim().length.coerceAtLeast(1)
             val prefix = if (totalChars > 1) "Char 1/$totalChars · " else ""
-            binding.tvWritingStatus.text = "🖌️ ${prefix}Draw Hanzi strokes in the box below"
+            binding.tvWritingStatus.text = if (isModern) {
+                "${prefix}Draw Hanzi strokes below"
+            } else {
+                "🖌️ ${prefix}Draw Hanzi strokes in the box below"
+            }
             binding.btnWritingUndo.isEnabled = false
             binding.btnWritingClear.isEnabled = false
             binding.btnWritingSubmit.isEnabled = false
             binding.tvSpeechFeedback.text = if (totalChars > 1) {
-                "✍️ Word has $totalChars characters — draw Char 1/$totalChars cleanly, then tap Submit"
+                "Word has $totalChars characters — draw Char 1/$totalChars cleanly, then tap Submit"
             } else {
-                "✍️ Draw the character cleanly, then tap Submit"
+                "Draw the character cleanly, then tap Submit"
             }
         } else {
             binding.layoutSpeakingActions.visibility = View.GONE
             binding.layoutWritingActions.visibility = View.GONE
             binding.canvasBattleWriting.setGuideText(null)
             binding.canvasBattleWriting.clearCanvas()
-            if (question.type.isListening && appContainer.engineSettingsManager.autoPlayListening.value) {
+            val story = question.bossListeningStory
+            if (question.type.isBossListening && story != null) {
+                if (!isLoadingOverlayActive && appContainer.engineSettingsManager.autoPlayListening.value) {
+                    playBossListeningDialogue(story)
+                }
+            } else if (question.type.isListening && appContainer.engineSettingsManager.autoPlayListening.value) {
                 speakMandarin(question.targetTerm.simplified)
             }
+            val optionIdleBg = requireContext().resolveAttrRes(R.attr.hqOptionIdleBg, R.drawable.bg_option_idle)
             optionViews.forEachIndexed { i, view ->
                 view.visibility = View.VISIBLE
-                view.setBackgroundResource(R.drawable.bg_option_idle)
+                view.maxLines = if (question.type.isBossListening) 3 else 2
+                view.setBackgroundResource(optionIdleBg)
                 view.setTextColor(ContextCompat.getColor(requireContext(), R.color.hq_text_primary))
                 view.text = question.options.getOrElse(i) { "" }
                 view.alpha = 1f
                 view.isEnabled = true
             }
         }
+        animateQuestionStageEntry()
     }
 
     private fun renderTimer(remainingMs: Long) {
@@ -1495,8 +1700,24 @@ class BattleFragment : Fragment() {
         val progress = ((remainingMs * 1000L) / limitMs).toInt().coerceIn(0, 1000)
         binding.progressTimer.progress = progress
         binding.progressTimer.setIndicatorColor(
-            ContextCompat.getColor(requireContext(), R.color.hq_gold)
+            requireContext().resolveAttrColor(
+                R.attr.hqAccentColor,
+                ContextCompat.getColor(requireContext(), R.color.hq_gold),
+            )
         )
+    }
+
+    private fun animateQuestionStageEntry() {
+        if (!isModern || appContainer.engineSettingsManager.reducedMotionEnabled.value) return
+        val stage = binding.cardQuestion
+        stage.animate().cancel()
+        stage.alpha = 0.25f
+        stage.translationY = 10f * resources.displayMetrics.density
+        stage.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(220L)
+            .start()
     }
 
     private fun triggerPetAttackLunge(isCrit: Boolean) {
@@ -1731,20 +1952,24 @@ class BattleFragment : Fragment() {
 
     private fun showLowHpWarningDialog() {
         viewModel.pauseBattleTimers()
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle("⚠️ Critical Health Warning!")
-            .setMessage("Your HP has dropped below 20%! If you are defeated, you will lose 10% Coins and your Pet will lose 15 Affection (plus 1.5 per wrong answer). Would you like to flee safely now?")
-            .setCancelable(false)
-            .setPositiveButton("Flee Safely") { d, _ ->
-                d.dismiss()
+        val dialog = ModernDialogHelper.createConfirmDialog(
+            context = requireContext(),
+            title = if (isModern) "Critical Health Warning" else "⚠️ Critical Health Warning!",
+            message = "Your HP has dropped below 20%! If you are defeated, you will lose 150% of this stage's Coins reward and your Pet will lose 15 Affection (plus 1.5 per wrong answer). Would you like to flee safely now?",
+            positiveText = "Flee Safely",
+            negativeText = "Fight On (Risk Loss)",
+            iconRes = R.drawable.ic_modern_heart_glow,
+            iconTintRes = R.color.modern_crimson,
+            isDestructive = true,
+            cancelable = false,
+            onPositive = {
                 stopSpeechRecognizer()
                 viewModel.flee()
-            }
-            .setNegativeButton("Fight On (Risk Loss)") { d, _ ->
-                d.dismiss()
+            },
+            onNegative = {
                 viewModel.dismissLowHpWarning()
-            }
-            .create()
+            },
+        )
         dialog.setOnDismissListener {
             if (lowHpDialog === dialog) {
                 lowHpDialog = null
@@ -1767,31 +1992,68 @@ class BattleFragment : Fragment() {
         resultBottomSheet?.dismiss()
 
         val sheet = BottomSheetDialog(requireContext())
-        val sheetBinding = SheetBattleResultBinding.inflate(layoutInflater)
+        sheet.applyModernSheetChrome()
+        val sheetRoot = layoutInflater.inflate(
+            if (isModern) R.layout.sheet_battle_result_modern else R.layout.sheet_battle_result,
+            null,
+            false,
+        )
+        val sheetBinding = SheetBattleResultBinding.bind(sheetRoot)
         sheet.setContentView(sheetBinding.root)
         sheet.setCancelable(false)
+        val settings = appContainer.engineSettingsManager
+        sheetBinding.btnFightAgain.attachSpringPress(settings)
+        sheetBinding.btnReturnWorldMap.attachSpringPress(settings)
 
+        val ivCrest = sheetRoot.findViewById<ImageView>(R.id.iv_result_crest)
         when (result.result) {
             "win" -> {
-                sheetBinding.tvResultIcon.text = "🏆"
-                sheetBinding.tvResultTitle.text = "VICTORY!"
-                sheetBinding.tvResultTitle.setTextColor(
-                    ContextCompat.getColor(requireContext(), R.color.hq_gold)
-                )
+                if (isModern) {
+                    ivCrest?.setImageResource(R.drawable.ic_modern_trophy_crest)
+                    ivCrest?.imageTintList = null
+                    sheetBinding.tvResultTitle.text = "Victory"
+                    sheetBinding.tvResultTitle.setTextColor(
+                        ContextCompat.getColor(requireContext(), R.color.modern_accent_ivory)
+                    )
+                } else {
+                    sheetBinding.tvResultIcon.text = "🏆"
+                    sheetBinding.tvResultTitle.text = "VICTORY!"
+                    sheetBinding.tvResultTitle.setTextColor(
+                        ContextCompat.getColor(requireContext(), R.color.hq_gold)
+                    )
+                }
             }
             "lose" -> {
-                sheetBinding.tvResultIcon.text = "💀"
-                sheetBinding.tvResultTitle.text = "DEFEATED"
-                sheetBinding.tvResultTitle.setTextColor(
-                    ContextCompat.getColor(requireContext(), R.color.hq_crimson)
-                )
+                if (isModern) {
+                    ivCrest?.setImageResource(R.drawable.ic_modern_defeat_crest)
+                    ivCrest?.imageTintList = null
+                    sheetBinding.tvResultTitle.text = "Defeated"
+                    sheetBinding.tvResultTitle.setTextColor(
+                        ContextCompat.getColor(requireContext(), R.color.modern_crimson)
+                    )
+                } else {
+                    sheetBinding.tvResultIcon.text = "💀"
+                    sheetBinding.tvResultTitle.text = "DEFEATED"
+                    sheetBinding.tvResultTitle.setTextColor(
+                        ContextCompat.getColor(requireContext(), R.color.hq_crimson)
+                    )
+                }
             }
             else -> {
-                sheetBinding.tvResultIcon.text = "🏃"
-                sheetBinding.tvResultTitle.text = "TACTICAL RETREAT"
-                sheetBinding.tvResultTitle.setTextColor(
-                    ContextCompat.getColor(requireContext(), R.color.hq_text_muted)
-                )
+                if (isModern) {
+                    ivCrest?.setImageResource(R.drawable.ic_modern_retreat_crest)
+                    ivCrest?.imageTintList = null
+                    sheetBinding.tvResultTitle.text = "Tactical Retreat"
+                    sheetBinding.tvResultTitle.setTextColor(
+                        ContextCompat.getColor(requireContext(), R.color.modern_text_primary)
+                    )
+                } else {
+                    sheetBinding.tvResultIcon.text = "🏃"
+                    sheetBinding.tvResultTitle.text = "TACTICAL RETREAT"
+                    sheetBinding.tvResultTitle.setTextColor(
+                        ContextCompat.getColor(requireContext(), R.color.hq_text_muted)
+                    )
+                }
             }
         }
 
@@ -1811,7 +2073,12 @@ class BattleFragment : Fragment() {
         sheetBinding.tvCoinsReward.setTextColor(
             ContextCompat.getColor(
                 requireContext(),
-                if (result.result == "lose") R.color.hq_crimson else R.color.hq_gold,
+                when {
+                    result.result == "lose" && isModern -> R.color.modern_crimson
+                    result.result == "lose" -> R.color.hq_crimson
+                    isModern -> R.color.modern_accent_ivory
+                    else -> R.color.hq_gold
+                },
             )
         )
         sheetBinding.tvDamageDealtStat.text = DamageCalculator.formatDecimal(result.damageDealt)
@@ -1819,7 +2086,11 @@ class BattleFragment : Fragment() {
         // Level up banner
         if (result.levelUp) {
             sheetBinding.tvLevelUpBanner.visibility = View.VISIBLE
-            sheetBinding.tvLevelUpBanner.text = "🎉 Level Up! You reached Level ${result.newLevel ?: 2}!"
+            sheetBinding.tvLevelUpBanner.text = if (isModern) {
+                "Level Up · Reached Level ${result.newLevel ?: 2}"
+            } else {
+                "🎉 Level Up! You reached Level ${result.newLevel ?: 2}!"
+            }
         } else {
             sheetBinding.tvLevelUpBanner.visibility = View.GONE
         }
@@ -1827,7 +2098,11 @@ class BattleFragment : Fragment() {
         // Defeat penalty alert
         if (!result.lostItem.isNullOrBlank()) {
             sheetBinding.tvLostItemBanner.visibility = View.VISIBLE
-            sheetBinding.tvLostItemBanner.text = "⚠️ Defeat Penalty: Lost ${result.lostItem}!"
+            sheetBinding.tvLostItemBanner.text = if (isModern) {
+                "Defeat Penalty · Lost ${result.lostItem}"
+            } else {
+                "⚠️ Defeat Penalty: Lost ${result.lostItem}!"
+            }
         } else {
             sheetBinding.tvLostItemBanner.visibility = View.GONE
         }
@@ -1851,12 +2126,33 @@ class BattleFragment : Fragment() {
         sheet.show()
     }
 
+    private fun attachModernBattleInteractions() {
+        val settings = appContainer.engineSettingsManager
+        listOf(
+            binding.btnFlee,
+            binding.btnReplayAudio,
+            binding.btnShowPinyinHint,
+            binding.btnSkipDelay,
+            binding.btnOption0,
+            binding.btnOption1,
+            binding.btnOption2,
+            binding.btnOption3,
+            binding.btnSpeakMandarin,
+            binding.btnCantSpeak,
+            binding.btnWritingUndo,
+            binding.btnWritingClear,
+            binding.btnWritingSubmit,
+            binding.btnQuickElixir,
+        ).forEach { it.attachSpringPress(settings) }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         loadingDismissRunnable?.let { _binding?.layoutBattleLoading?.removeCallbacks(it) }
         loadingDismissRunnable = null
         stopSpeechCapture()
+        TtsHelper.cancelDialogueSequence(tts)
         tts?.stop()
         tts?.shutdown()
         tts = null

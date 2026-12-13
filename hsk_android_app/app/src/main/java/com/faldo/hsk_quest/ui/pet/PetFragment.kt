@@ -21,6 +21,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -38,6 +39,13 @@ import com.faldo.hsk_quest.databinding.SheetPetInventoryBinding
 import com.faldo.hsk_quest.databinding.SheetPlayPickerBinding
 import com.faldo.hsk_quest.databinding.SheetTreasureDiveBinding
 import com.faldo.hsk_quest.engine.PetBuffCatalog
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ModernMotion.startModernFloat
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernSheetChrome
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.rarityCardRes
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrRes
 import com.faldo.hsk_quest.util.HapticHelper
 import com.faldo.hsk_quest.util.Sfx
 import com.faldo.hsk_quest.util.SpriteAnimator
@@ -79,9 +87,11 @@ class PetFragment : Fragment() {
     private var feedBottomSheet: BottomSheetDialog? = null
     private val feedSheetAnimators = mutableListOf<SpriteAnimator>()
     private val tdIdleAnimators = mutableListOf<ObjectAnimator>()
+    private var petFloatAnimator: ObjectAnimator? = null
     private var actionAnimJob: Job? = null
     private var isPlayingActionRow: Boolean = false
     private var tapSpeechIndex: Int = 0
+    private var bjDealerPetAnimator: SpriteAnimator? = null
 
     private val tapSpeeches = listOf(
         "✨ 谢谢主人! (Thank you, Master!)",
@@ -96,7 +106,13 @@ class PetFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentPetBinding.inflate(inflater, container, false)
+        val layoutRes = if (requireContext().isModernTheme()) {
+            R.layout.fragment_pet_modern
+        } else {
+            R.layout.fragment_pet
+        }
+        val root = inflater.inflate(layoutRes, container, false)
+        _binding = FragmentPetBinding.bind(root)
         return binding.root
     }
 
@@ -105,6 +121,7 @@ class PetFragment : Fragment() {
 
         setupButtons()
         observeViewModel()
+        binding.petRoot.applyModernFloatingDockPadding()
         (activity as? MainActivity)?.attachScrollListener(binding.petRoot)
     }
 
@@ -159,6 +176,17 @@ class PetFragment : Fragment() {
         binding.btnOpenPetInventory.setOnClickListener {
             showPetInventorySheet()
         }
+
+        val settings = appContainer.engineSettingsManager
+        listOf(
+            binding.btnGoShop,
+            binding.btnGoGacha,
+            binding.btnPlayPet,
+            binding.btnFeedPet,
+            binding.cardPetInventory,
+            binding.btnOpenPetInventory,
+            binding.btnGotoGacha,
+        ).forEach { it.attachSpringPress(settings) }
     }
 
     private fun observeViewModel() {
@@ -201,9 +229,15 @@ class PetFragment : Fragment() {
                 launch {
                     viewModel.player.collect { player ->
                         if (player != null) {
-                            binding.tvPetPlayerHp.text = "❤️ ${player.stats.hp}/${player.stats.maxHp}"
-                            binding.tvPetCoins.text = "🪙 %,d".format(player.stats.coins)
-                            binding.tvPetDiamonds.text = "💎 %,d".format(player.stats.diamonds)
+                            if (requireContext().isModernTheme()) {
+                                binding.tvPetPlayerHp.text = "${player.stats.hp}/${player.stats.maxHp}"
+                                binding.tvPetCoins.text = "%,d".format(player.stats.coins)
+                                binding.tvPetDiamonds.text = "%,d".format(player.stats.diamonds)
+                            } else {
+                                binding.tvPetPlayerHp.text = "❤️ ${player.stats.hp}/${player.stats.maxHp}"
+                                binding.tvPetCoins.text = "🪙 %,d".format(player.stats.coins)
+                                binding.tvPetDiamonds.text = "💎 %,d".format(player.stats.diamonds)
+                            }
                         }
                     }
                 }
@@ -211,14 +245,21 @@ class PetFragment : Fragment() {
                 launch {
                     viewModel.foodBag.collect { bag ->
                         val totalDishes = bag.sumOf { it.quantity }
+                        val isModern = requireContext().isModernTheme()
                         if (totalDishes > 0) {
-                            binding.btnFeedPet.text = "🦴 Feed ($totalDishes)"
-                            binding.tvFoodBagSubtitle.text =
+                            binding.btnFeedPet.text = if (isModern) "Feed ($totalDishes)" else "🦴 Feed ($totalDishes)"
+                            binding.tvFoodBagSubtitle.text = if (isModern) {
+                                "Treasure Dive or Blackjack · $totalDishes treat(s) ready"
+                            } else {
                                 "🎮 Treasure Dive or Blackjack · 🎒 Bag: $totalDishes treat(s) ready!"
+                            }
                         } else {
-                            binding.btnFeedPet.text = "🦴 Feed"
-                            binding.tvFoodBagSubtitle.text =
+                            binding.btnFeedPet.text = if (isModern) "Feed" else "🦴 Feed"
+                            binding.tvFoodBagSubtitle.text = if (isModern) {
+                                "Treasure Dive or Blackjack · 0 treats (Quick-buy bone 15 Coins)"
+                            } else {
                                 "🎮 Treasure Dive or Blackjack · 🎒 Bag: 0 treats (Quick-buy bone 15 🪙)"
+                            }
                         }
                     }
                 }
@@ -319,6 +360,8 @@ class PetFragment : Fragment() {
         if (pet == null) {
             actionAnimJob?.cancel()
             isPlayingActionRow = false
+            petFloatAnimator?.cancel()
+            petFloatAnimator = null
             spriteAnimator?.stop()
             spriteAnimator = null
             binding.layoutNoPet.visibility = View.VISIBLE
@@ -331,22 +374,46 @@ class PetFragment : Fragment() {
 
         binding.tvPetName.text = pet.name
 
-        val (rarityStr, rarityColorRes, stageBorderRes) = when (pet.rarity.lowercase()) {
-            "secret" -> Triple("🔮 Secret", R.color.hq_crimson, R.drawable.bg_card_gold_border)
-            "legendary" -> Triple("🟡 Legendary", R.color.hq_gold, R.drawable.bg_card_gold_border)
-            "epic" -> Triple("🟣 Epic", R.color.hq_violet, R.drawable.bg_card_epic_border)
-            "rare" -> Triple("🔵 Rare", R.color.hq_sky, R.drawable.bg_card_rare_border)
-            else -> Triple("🟢 Common", R.color.hq_jade, R.drawable.bg_card_common_border)
+        val isModern = requireContext().isModernTheme()
+        val (rarityStr, rarityColorRes) = when (pet.rarity.lowercase()) {
+            "secret" -> (if (isModern) "Secret" else "🔮 Secret") to R.color.hq_crimson
+            "legendary" -> (if (isModern) "Legendary" else "🟡 Legendary") to R.color.hq_gold
+            "epic" -> (if (isModern) "Epic" else "🟣 Epic") to R.color.hq_violet
+            "rare" -> (if (isModern) "Rare" else "🔵 Rare") to R.color.hq_sky
+            else -> (if (isModern) "Common" else "🟢 Common") to R.color.hq_jade
         }
         binding.tvPetRarity.text = rarityStr
         binding.tvPetRarity.setTextColor(ContextCompat.getColor(requireContext(), rarityColorRes))
-        binding.cardPetStage.setBackgroundResource(stageBorderRes)
+        if (isModern) {
+            binding.cardPetStage.setBackgroundResource(R.drawable.art_modern_sanctuary_stage)
+        } else {
+            binding.cardPetStage.setBackgroundResource(requireContext().rarityCardRes(pet.rarity))
+        }
+
+        val drawableRes = SpriteAnimator.resolvePetDrawable(
+            requireContext(),
+            pet.petType,
+            pet.spriteKey,
+        )
+        val moodSampleFrame = SpriteAnimator.extractFrame(requireContext(), drawableRes, 3, 4, 0, 0)
+        appContainer.ambientMoodStore.updateFromPet(pet.petType, moodSampleFrame)
+        if (isModern) {
+            val haloTint = ColorUtils.setAlphaComponent(
+                appContainer.ambientMoodStore.palette.value.accentColor,
+                175,
+            )
+            binding.viewPetAura.backgroundTintList = ColorStateList.valueOf(haloTint)
+        }
+        if (petFloatAnimator == null) {
+            petFloatAnimator = binding.ivPetSprite.startModernFloat(appContainer.engineSettingsManager)
+        }
 
         val buffSpec = PetBuffCatalog.resolveSpec(pet)
-        binding.tvPetBuff.text = if (pet.isSleeping) {
-            "💤 Buff Resting (Feed ≥ 25 ❤️): ${buffSpec.title} — ${buffSpec.summary}"
-        } else {
-            "✨ ${buffSpec.title}: ${buffSpec.summary}"
+        binding.tvPetBuff.text = when {
+            isModern && pet.isSleeping -> "Buff Resting (Feed >= 25%): ${buffSpec.title} — ${buffSpec.summary}"
+            isModern -> "${buffSpec.title}: ${buffSpec.summary}"
+            pet.isSleeping -> "💤 Buff Resting (Feed ≥ 25 ❤️): ${buffSpec.title} — ${buffSpec.summary}"
+            else -> "✨ ${buffSpec.title}: ${buffSpec.summary}"
         }
         binding.tvPetBuff.setTextColor(
             ContextCompat.getColor(
@@ -360,12 +427,20 @@ class PetFragment : Fragment() {
         binding.progressAffection.progress = affVal
 
         if (pet.isSleeping) {
-            binding.tvPetMood.text = "💤 Sleeping soundly... (Feed ≥ 25 Affection to awaken buff)"
+            binding.tvPetMood.text = if (isModern) {
+                "Sleeping soundly · Feed >= 25% to awaken buff"
+            } else {
+                "💤 Sleeping soundly... (Feed ≥ 25 Affection to awaken buff)"
+            }
             binding.tvPetMood.setTextColor(
                 ContextCompat.getColor(requireContext(), R.color.hq_crimson)
             )
         } else {
-            binding.tvPetMood.text = "✨ Feeling energetic and happy!"
+            binding.tvPetMood.text = if (isModern) {
+                "Feeling energetic and happy"
+            } else {
+                "✨ Feeling energetic and happy!"
+            }
             binding.tvPetMood.setTextColor(
                 ContextCompat.getColor(requireContext(), R.color.hq_jade)
             )
@@ -410,9 +485,18 @@ class PetFragment : Fragment() {
 
     private fun showPlayPickerSheet() {
         playPickerBottomSheet?.dismiss()
+        val isModern = requireContext().isModernTheme()
         val sheet = BottomSheetDialog(requireContext())
-        val pickerBinding = SheetPlayPickerBinding.inflate(layoutInflater)
+        sheet.applyModernSheetChrome()
+        val pickerRoot = layoutInflater.inflate(
+            if (isModern) R.layout.sheet_play_picker_modern else R.layout.sheet_play_picker,
+            null,
+            false,
+        )
+        val pickerBinding = SheetPlayPickerBinding.bind(pickerRoot)
         sheet.setContentView(pickerBinding.root)
+        pickerBinding.cardPickTreasureDive.attachSpringPress(appContainer.engineSettingsManager)
+        pickerBinding.cardPickBlackjack.attachSpringPress(appContainer.engineSettingsManager)
 
         val petName = viewModel.activePet.value?.name ?: "your companion"
         pickerBinding.tvPlayPickerSubtitle.text =
@@ -459,12 +543,42 @@ class PetFragment : Fragment() {
         blackjackBottomSheet?.dismiss()
         viewModel.resetBlackjack()
 
+        val isModern = requireContext().isModernTheme()
         val sheet = BottomSheetDialog(requireContext())
-        val bjBinding = SheetBlackjackGameBinding.inflate(layoutInflater)
+        sheet.applyModernSheetChrome()
+        val bjRoot = layoutInflater.inflate(
+            if (isModern) R.layout.sheet_blackjack_modern else R.layout.sheet_blackjack_game,
+            null,
+            false,
+        )
+        val bjBinding = SheetBlackjackGameBinding.bind(bjRoot)
         sheet.setContentView(bjBinding.root)
+        val settings = appContainer.engineSettingsManager
+        listOf(bjBinding.btnBjHit, bjBinding.btnBjStand, bjBinding.btnBjPlayAgain, bjBinding.btnBjClose)
+            .forEach { it.attachSpringPress(settings) }
 
-        val petName = viewModel.activePet.value?.name ?: "Companion"
+        val pet = viewModel.activePet.value
+        val petName = pet?.name ?: "Companion"
         bjBinding.tvBjDealerLabel.text = "$petName's Hand"
+
+        bjDealerPetAnimator?.stop()
+        bjDealerPetAnimator = null
+        val ivDealerPet = bjRoot.findViewById<ImageView>(R.id.iv_bj_dealer_pet)
+        if (isModern && ivDealerPet != null && pet != null) {
+            ivDealerPet.visibility = View.VISIBLE
+            val drawableRes = SpriteAnimator.resolvePetDrawable(requireContext(), pet.petType, pet.spriteKey)
+            bjDealerPetAnimator = SpriteAnimator.startAnimation(
+                imageView = ivDealerPet,
+                drawableRes = drawableRes,
+                rows = 3,
+                cols = 4,
+                targetRow = if (pet.isSleeping) 2 else 0,
+                frameCount = 4,
+                fps = if (pet.isSleeping) 4 else 6,
+            )
+        } else {
+            ivDealerPet?.visibility = View.GONE
+        }
 
         var lastSettledTokenOrStatus: String? = null
         var prevPlayerCardCount = 0
@@ -475,11 +589,16 @@ class PetFragment : Fragment() {
             launch {
                 viewModel.player.collect { player ->
                     val coins = player?.stats?.coins ?: 0
-                    bjBinding.tvBjCoins.text = "🪙 %,d".format(coins)
+                    bjBinding.tvBjCoins.text = if (isModern) "%,d".format(coins) else "🪙 %,d".format(coins)
                     val busy = viewModel.isBlackjackBusy.value
                     val canAfford = coins >= 5
                     bjBinding.btnBjPlayAgain.isEnabled = !busy && canAfford
-                    bjBinding.btnBjPlayAgain.text = if (canAfford) "🔄 Deal Again (5 🪙)" else "Need 5 🪙"
+                    bjBinding.btnBjPlayAgain.text = when {
+                        isModern && canAfford -> "Deal Again (5 Coins)"
+                        isModern -> "Need 5 Coins"
+                        canAfford -> "🔄 Deal Again (5 🪙)"
+                        else -> "Need 5 🪙"
+                    }
                 }
             }
             launch {
@@ -524,6 +643,8 @@ class PetFragment : Fragment() {
 
         sheet.setOnDismissListener {
             collectJob.cancel()
+            bjDealerPetAnimator?.stop()
+            bjDealerPetAnimator = null
             viewModel.resetBlackjack()
             if (blackjackBottomSheet === sheet) {
                 blackjackBottomSheet = null
@@ -572,14 +693,15 @@ class PetFragment : Fragment() {
         markSoundKey: (String) -> Unit,
     ) {
         val ctx = requireContext()
+        val isModern = ctx.isModernTheme()
         val settings = appContainer.engineSettingsManager
         val reducedMotion = settings.reducedMotionEnabled.value
 
-        bjBinding.tvBjCoins.text = "🪙 %,d".format(state.remainingCoins)
+        bjBinding.tvBjCoins.text = if (isModern) "%,d".format(state.remainingCoins) else "🪙 %,d".format(state.remainingCoins)
         bjBinding.tvBjPlayerScore.text = "Score: ${state.playerScore}"
         val dealerHasHidden = state.dealerCards.any { it == "??" }
         bjBinding.tvBjDealerScore.text = if (dealerHasHidden) {
-            "Showing: ${state.dealerScore} + ?"
+            if (isModern) "${state.dealerScore} + ?" else "Showing: ${state.dealerScore} + ?"
         } else {
             "Score: ${state.dealerScore}"
         }
@@ -605,10 +727,10 @@ class PetFragment : Fragment() {
         bjBinding.btnBjPlayAgain.visibility = if (isPlaying) View.GONE else View.VISIBLE
 
         val msgColorRes = when (state.status) {
-            "player_win" -> R.color.hq_gold
-            "push" -> R.color.hq_sky
-            "pet_win", "player_bust" -> R.color.hq_crimson
-            else -> R.color.hq_text_primary
+            "player_win" -> if (isModern) R.color.modern_accent_ivory else R.color.hq_gold
+            "push" -> if (isModern) R.color.modern_sky else R.color.hq_sky
+            "pet_win", "player_bust" -> if (isModern) R.color.modern_crimson else R.color.hq_crimson
+            else -> if (isModern) R.color.modern_text_primary else R.color.hq_text_primary
         }
         bjBinding.tvBjMessage.setTextColor(ContextCompat.getColor(ctx, msgColorRes))
 
@@ -672,8 +794,90 @@ class PetFragment : Fragment() {
         reducedMotion: Boolean,
     ) {
         val ctx = requireContext()
+        val isModern = ctx.isModernTheme()
         val density = resources.displayMetrics.density
         container.removeAllViews()
+
+        if (isModern) {
+            val inkBlack = android.graphics.Color.parseColor("#181920")
+            val inkRed = android.graphics.Color.parseColor("#DC2638")
+            cards.forEachIndexed { index, cardLabel ->
+                val isHidden = cardLabel == "??"
+                val cardView = layoutInflater.inflate(R.layout.view_modern_playing_card, container, false)
+                cardView.layoutParams = LinearLayout.LayoutParams(
+                    (58 * density).toInt(),
+                    (82 * density).toInt(),
+                ).apply {
+                    marginEnd = if (index < cards.size - 1) (8 * density).toInt() else 0
+                }
+                val faceGroup = cardView.findViewById<View>(R.id.card_face_group)
+                val ivBack = cardView.findViewById<ImageView>(R.id.iv_card_back)
+
+                if (isHidden) {
+                    faceGroup.visibility = View.GONE
+                    ivBack.visibility = View.VISIBLE
+                } else {
+                    val suitChar = cardLabel.lastOrNull() ?: '♠'
+                    val rankStr = cardLabel.dropLast(1).ifEmpty { cardLabel }
+                    val (suitRes, isRed) = when (suitChar) {
+                        '♥' -> R.drawable.ic_suit_heart to true
+                        '♦' -> R.drawable.ic_suit_diamond to true
+                        '♣' -> R.drawable.ic_suit_club to false
+                        else -> R.drawable.ic_suit_spade to false
+                    }
+                    val ink = if (isRed) inkRed else inkBlack
+                    cardView.findViewById<TextView>(R.id.tv_card_rank_top).apply {
+                        text = rankStr
+                        setTextColor(ink)
+                    }
+                    cardView.findViewById<TextView>(R.id.tv_card_rank_bottom).apply {
+                        text = rankStr
+                        setTextColor(ink)
+                    }
+                    cardView.findViewById<ImageView>(R.id.iv_card_suit_top).setImageResource(suitRes)
+                    cardView.findViewById<ImageView>(R.id.iv_card_suit_center).setImageResource(suitRes)
+                    cardView.findViewById<ImageView>(R.id.iv_card_suit_bottom).setImageResource(suitRes)
+                    faceGroup.visibility = View.VISIBLE
+                    ivBack.visibility = View.GONE
+                }
+
+                container.addView(cardView)
+
+                if (!reducedMotion) {
+                    if (index == flipIndex && !isHidden) {
+                        cardView.cameraDistance = 8000f * density
+                        faceGroup.visibility = View.GONE
+                        ivBack.visibility = View.VISIBLE
+                        cardView.rotationY = 0f
+                        cardView.animate()
+                            .rotationY(90f)
+                            .setDuration(130L)
+                            .withEndAction {
+                                ivBack.visibility = View.GONE
+                                faceGroup.visibility = View.VISIBLE
+                                cardView.rotationY = -90f
+                                cardView.animate()
+                                    .rotationY(0f)
+                                    .setDuration(160L)
+                                    .start()
+                            }
+                            .start()
+                    } else if (index >= animateFromIndex) {
+                        cardView.translationX = 40f * density
+                        cardView.alpha = 0f
+                        cardView.animate()
+                            .translationX(0f)
+                            .alpha(1f)
+                            .setDuration(190L)
+                            .start()
+                    }
+                }
+            }
+            return
+        }
+
+        val statPillBg = ctx.resolveAttrRes(R.attr.hqStatPillBg, R.drawable.bg_stat_box)
+        val cardRaisedBg = ctx.resolveAttrRes(R.attr.hqCardRaisedBg, R.drawable.bg_card_raised)
         cards.forEachIndexed { index, cardLabel ->
             val isHidden = cardLabel == "??"
             val isRed = cardLabel.contains("♥") || cardLabel.contains("♦")
@@ -693,7 +897,7 @@ class PetFragment : Fragment() {
                     )
                 )
                 setBackgroundResource(
-                    if (isHidden) R.drawable.bg_stat_box else R.drawable.bg_card_raised
+                    if (isHidden) statPillBg else cardRaisedBg
                 )
                 layoutParams = LinearLayout.LayoutParams(
                     (46 * density).toInt(),
@@ -730,7 +934,9 @@ class PetFragment : Fragment() {
         feedSheetAnimators.clear()
 
         val ctx = requireContext()
+        val isModern = ctx.isModernTheme()
         val sheet = BottomSheetDialog(ctx)
+        sheet.applyModernSheetChrome()
 
         fun dp(value: Int): Int = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_DIP,
@@ -740,27 +946,27 @@ class PetFragment : Fragment() {
 
         val rootScroll = ScrollView(ctx).apply {
             isFillViewport = true
-            setBackgroundResource(R.drawable.bg_card_raised)
+            setBackgroundResource(ctx.resolveAttrRes(R.attr.hqSheetBg, R.drawable.bg_card_raised))
         }
 
         val container = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(20), dp(20), dp(20), dp(24))
+            setPadding(dp(20), dp(14), dp(20), dp(24))
         }
 
         val handle = View(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(40), dp(4)).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(42), dp(4)).apply {
                 bottomMargin = dp(14)
             }
-            setBackgroundResource(R.drawable.bg_card)
+            setBackgroundResource(if (isModern) R.drawable.bg_modern_pill else R.drawable.bg_card)
         }
         container.addView(handle)
 
         val petName = viewModel.activePet.value?.name ?: "Companion"
         val tvTitle = TextView(ctx).apply {
-            text = "🦴 Choose Treat for $petName"
-            setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+            text = if (isModern) "Choose Treat for $petName" else "🦴 Choose Treat for $petName"
+            setTextColor(ContextCompat.getColor(ctx, if (isModern) R.color.modern_text_primary else R.color.hq_gold))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
             gravity = Gravity.CENTER
             typeface = Typeface.DEFAULT_BOLD
@@ -768,7 +974,7 @@ class PetFragment : Fragment() {
         container.addView(tvTitle)
 
         val tvSub = TextView(ctx).apply {
-            setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_secondary))
+            setTextColor(ContextCompat.getColor(ctx, if (isModern) R.color.modern_text_secondary else R.color.hq_text_secondary))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(
@@ -792,18 +998,23 @@ class PetFragment : Fragment() {
 
         val btnQuickSnack = MaterialButton(ctx).apply {
             isAllCaps = false
-            text = "🦴 Quick Buy & Feed Crispy Spirit Bone (15 🪙 · +15 ❤️)"
-            setTextColor(ContextCompat.getColor(ctx, R.color.hq_bg_deep))
+            text = if (isModern) {
+                "Quick Buy & Feed Spirit Bone (15 Coins · +15 Bond)"
+            } else {
+                "🦴 Quick Buy & Feed Crispy Spirit Bone (15 🪙 · +15 ❤️)"
+            }
+            setTextColor(ContextCompat.getColor(ctx, if (isModern) R.color.modern_accent_on else R.color.hq_bg_deep))
             backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(ctx, R.color.hq_gold)
+                ContextCompat.getColor(ctx, if (isModern) R.color.modern_accent_ivory else R.color.hq_gold)
             )
-            cornerRadius = dp(14)
+            cornerRadius = dp(if (isModern) 23 else 14)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply {
                 topMargin = dp(6)
             }
+            attachSpringPress(appContainer.engineSettingsManager)
             setOnClickListener {
                 viewModel.feedPet("quick_snack")
             }
@@ -812,22 +1023,23 @@ class PetFragment : Fragment() {
 
         val btnVisitShop = MaterialButton(ctx).apply {
             isAllCaps = false
-            text = "🛒 Visit Merchant Shop"
-            setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+            text = if (isModern) "Visit Merchant Market" else "🛒 Visit Merchant Shop"
+            setTextColor(ContextCompat.getColor(ctx, if (isModern) R.color.modern_accent_ivory else R.color.hq_gold))
             backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(ctx, R.color.hq_surface)
+                ContextCompat.getColor(ctx, if (isModern) R.color.modern_surface_pill else R.color.hq_surface)
             )
             strokeColor = ColorStateList.valueOf(
-                ContextCompat.getColor(ctx, R.color.hq_stroke_gold)
+                ContextCompat.getColor(ctx, if (isModern) R.color.modern_hairline_strong else R.color.hq_stroke_gold)
             )
             strokeWidth = dp(1)
-            cornerRadius = dp(14)
+            cornerRadius = dp(if (isModern) 23 else 14)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply {
-                topMargin = dp(6)
+                topMargin = dp(8)
             }
+            attachSpringPress(appContainer.engineSettingsManager)
             setOnClickListener {
                 sheet.dismiss()
                 findNavController().navigate(R.id.shopFragment)
@@ -838,17 +1050,18 @@ class PetFragment : Fragment() {
         val btnCloseFeed = MaterialButton(ctx).apply {
             isAllCaps = false
             text = "Done"
-            setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_secondary))
+            setTextColor(ContextCompat.getColor(ctx, if (isModern) R.color.modern_text_secondary else R.color.hq_text_secondary))
             backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(ctx, R.color.hq_surface_high)
+                ContextCompat.getColor(ctx, if (isModern) R.color.modern_surface_glass else R.color.hq_surface_high)
             )
-            cornerRadius = dp(14)
+            cornerRadius = dp(if (isModern) 23 else 14)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply {
-                topMargin = dp(6)
+                topMargin = dp(8)
             }
+            attachSpringPress(appContainer.engineSettingsManager)
             setOnClickListener { sheet.dismiss() }
         }
         container.addView(btnCloseFeed)
@@ -861,20 +1074,32 @@ class PetFragment : Fragment() {
             val busy = viewModel.isFeeding.value
             val totalDishes = bagItems.sumOf { it.quantity }
 
-            tvSub.text = if (isFull) {
-                "❤️ Max Affection Reached (100 / 100) · Bag: $totalDishes treat(s)"
-            } else {
-                "❤️ Affection: ${currentAffection.toInt()}/100 · 🎒 Bag: $totalDishes treat(s)"
+            tvSub.text = when {
+                isModern && isFull -> "Max Bond Reached (100/100) · Bag: $totalDishes treat(s)"
+                isModern -> "Bond ${currentAffection.toInt()}/100 · Bag: $totalDishes treat(s)"
+                isFull -> "❤️ Max Affection Reached (100 / 100) · Bag: $totalDishes treat(s)"
+                else -> "❤️ Affection: ${currentAffection.toInt()}/100 · 🎒 Bag: $totalDishes treat(s)"
             }
             tvSub.setTextColor(
-                ContextCompat.getColor(ctx, if (isFull) R.color.hq_jade else R.color.hq_text_secondary)
+                ContextCompat.getColor(
+                    ctx,
+                    when {
+                        isFull && isModern -> R.color.modern_jade
+                        isFull -> R.color.hq_jade
+                        isModern -> R.color.modern_text_secondary
+                        else -> R.color.hq_text_secondary
+                    },
+                )
             )
 
             btnQuickSnack.isEnabled = !busy && !isFull
             btnQuickSnack.alpha = if (btnQuickSnack.isEnabled) 1.0f else 0.5f
             btnQuickSnack.text = when {
+                isFull && isModern -> "Companion Bond Full (100/100)"
                 isFull -> "❤️ Companion Affection Full (100/100)"
+                busy && isModern -> "Feeding..."
                 busy -> "🦴 Feeding..."
+                isModern -> "Quick Buy & Feed Spirit Bone (15 Coins · +15 Bond)"
                 else -> "🦴 Quick Buy & Feed Crispy Spirit Bone (15 🪙 · +15 ❤️)"
             }
 
@@ -884,11 +1109,11 @@ class PetFragment : Fragment() {
 
             if (bagItems.isEmpty()) {
                 val tvEmpty = TextView(ctx).apply {
-                    text = "Your treat bag is empty!\nUse Quick Crispy Spirit Bone below or visit the Merchant Shop."
-                    setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_muted))
+                    text = "Your treat bag is empty!\nUse Quick Spirit Bone below or visit the Merchant Market."
+                    setTextColor(ContextCompat.getColor(ctx, if (isModern) R.color.modern_text_muted else R.color.hq_text_muted))
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                     gravity = Gravity.CENTER
-                    setBackgroundResource(R.drawable.bg_card)
+                    setBackgroundResource(ctx.resolveAttrRes(R.attr.hqCardBg, R.drawable.bg_card))
                     setPadding(dp(16), dp(18), dp(16), dp(18))
                     layoutParams = LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -904,13 +1129,18 @@ class PetFragment : Fragment() {
                     val icon = item.iconEmoji.ifBlank { cat?.iconEmoji ?: "🦴" }
                     val aff = if (item.affectionBoost > 0) item.affectionBoost else (cat?.affectionBoost ?: 15)
                     val hp = if (item.hpRestore > 0) item.hpRestore else (cat?.hpRestore ?: 0)
-                    val statSummary = if (hp > 0) "+$aff ❤️ · +$hp HP" else "+$aff ❤️ Affection"
+                    val statSummary = when {
+                        isModern && hp > 0 -> "+$aff Bond · +$hp HP"
+                        isModern -> "+$aff Bond"
+                        hp > 0 -> "+$aff ❤️ · +$hp HP"
+                        else -> "+$aff ❤️ Affection"
+                    }
 
                     val row = LinearLayout(ctx).apply {
                         orientation = LinearLayout.HORIZONTAL
                         gravity = Gravity.CENTER_VERTICAL
-                        setBackgroundResource(R.drawable.bg_card)
-                        val pad = dp(10)
+                        setBackgroundResource(ctx.resolveAttrRes(R.attr.hqCardBg, R.drawable.bg_card))
+                        val pad = dp(12)
                         setPadding(pad, pad, pad, pad)
                         layoutParams = LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -921,7 +1151,10 @@ class PetFragment : Fragment() {
                     }
 
                     val iconBox = FrameLayout(ctx).apply {
-                        setBackgroundResource(R.drawable.bg_stat_box)
+                        setBackgroundResource(
+                            if (isModern) R.drawable.bg_modern_circle_btn
+                            else ctx.resolveAttrRes(R.attr.hqStatPillBg, R.drawable.bg_stat_box)
+                        )
                         layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
                     }
                     val spriteMeta = SpriteAnimator.resolveShopItemSprite(
@@ -932,7 +1165,7 @@ class PetFragment : Fragment() {
                     if (spriteMeta != null) {
                         val iv = ImageView(ctx).apply {
                             scaleType = ImageView.ScaleType.FIT_CENTER
-                            layoutParams = FrameLayout.LayoutParams(dp(36), dp(36), Gravity.CENTER)
+                            layoutParams = FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER)
                         }
                         iconBox.addView(iv)
                         feedSheetAnimators.add(
@@ -946,8 +1179,9 @@ class PetFragment : Fragment() {
                         )
                     } else {
                         val tvEmoji = TextView(ctx).apply {
-                            text = icon
-                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+                            text = if (isModern) item.name.take(1).uppercase() else icon
+                            setTextColor(ContextCompat.getColor(ctx, R.color.modern_accent_ivory))
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isModern) 16f else 22f)
                             gravity = Gravity.CENTER
                             layoutParams = FrameLayout.LayoutParams(
                                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -971,13 +1205,13 @@ class PetFragment : Fragment() {
                     }
                     val tvTreatName = TextView(ctx).apply {
                         text = "${item.name} (x${item.quantity})"
-                        setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_primary))
+                        setTextColor(ContextCompat.getColor(ctx, if (isModern) R.color.modern_text_primary else R.color.hq_text_primary))
                         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                         typeface = Typeface.DEFAULT_BOLD
                     }
                     val tvTreatStat = TextView(ctx).apply {
                         text = statSummary
-                        setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+                        setTextColor(ContextCompat.getColor(ctx, if (isModern) R.color.modern_jade else R.color.hq_gold))
                         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                     }
                     infoCol.addView(tvTreatName)
@@ -995,11 +1229,11 @@ class PetFragment : Fragment() {
                         alpha = if (isEnabled) 1.0f else 0.5f
                         insetTop = 0
                         insetBottom = 0
-                        setTextColor(ContextCompat.getColor(ctx, R.color.hq_bg_deep))
+                        setTextColor(ContextCompat.getColor(ctx, if (isModern) R.color.modern_accent_on else R.color.hq_bg_deep))
                         backgroundTintList = ColorStateList.valueOf(
-                            ContextCompat.getColor(ctx, R.color.hq_gold)
+                            ContextCompat.getColor(ctx, if (isModern) R.color.modern_accent_ivory else R.color.hq_gold)
                         )
-                        cornerRadius = dp(10)
+                        cornerRadius = dp(if (isModern) 18 else 10)
                         minHeight = dp(36)
                         layoutParams = LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -1038,9 +1272,25 @@ class PetFragment : Fragment() {
         treasureDiveBottomSheet?.dismiss()
         viewModel.resetTreasureDive()
 
+        val isModern = requireContext().isModernTheme()
         val sheet = BottomSheetDialog(requireContext())
-        val tdBinding = SheetTreasureDiveBinding.inflate(layoutInflater)
+        sheet.applyModernSheetChrome()
+        val tdRoot = layoutInflater.inflate(
+            if (isModern) R.layout.sheet_treasure_dive_modern else R.layout.sheet_treasure_dive,
+            null,
+            false,
+        )
+        val tdBinding = SheetTreasureDiveBinding.bind(tdRoot)
         sheet.setContentView(tdBinding.root)
+        val settings = appContainer.engineSettingsManager
+        listOf(
+            tdBinding.btnTdChest0,
+            tdBinding.btnTdChest1,
+            tdBinding.btnTdChest2,
+            tdBinding.btnTdCashout,
+            tdBinding.btnTdDiveAgain,
+            tdBinding.btnTdClose,
+        ).forEach { it.attachSpringPress(settings) }
 
         var lastTransitionKey: String? = null
 
@@ -1052,12 +1302,17 @@ class PetFragment : Fragment() {
                     val isFinalOrEmpty = st == null ||
                         st.phase in setOf(DivePhase.TRAPPED, DivePhase.CASHED_OUT, DivePhase.JACKPOT)
                     if (isFinalOrEmpty) {
-                        tdBinding.tvTdCoins.text = "🪙 %,d".format(coins)
+                        tdBinding.tvTdCoins.text = if (isModern) "%,d".format(coins) else "🪙 %,d".format(coins)
                     }
                     if (st != null && st.phase in setOf(DivePhase.TRAPPED, DivePhase.CASHED_OUT, DivePhase.JACKPOT)) {
                         val canAfford = coins >= st.stakeCoins
                         tdBinding.btnTdDiveAgain.isEnabled = canAfford
-                        tdBinding.btnTdDiveAgain.text = if (canAfford) "🔄 Dive Again (10 🪙)" else "Need 10 🪙"
+                        tdBinding.btnTdDiveAgain.text = when {
+                            isModern && canAfford -> "Dive Again (10 Coins)"
+                            isModern -> "Need 10 Coins"
+                            canAfford -> "🔄 Dive Again (10 🪙)"
+                            else -> "Need 10 🪙"
+                        }
                     }
                 }
             }
@@ -1073,8 +1328,8 @@ class PetFragment : Fragment() {
                     } else {
                         stopTreasureDiveIdleAnimations(tdBinding)
                         tdBinding.tvTdFloorBadge.text = "Floor 1 / 4"
-                        tdBinding.tvTdCurrentLoot.text = "Safe: 0 🪙 · +0 ❤️"
-                        tdBinding.tvTdNextLoot.text = "Clear Floor 1 for: +12 🪙 & +6 ❤️"
+                        tdBinding.tvTdCurrentLoot.text = if (isModern) "Secured: 0 · +0 Bond" else "Safe: 0 🪙 · +0 ❤️"
+                        tdBinding.tvTdNextLoot.text = if (isModern) "Next vault: +12 Coins & +6 Affection" else "Clear Floor 1 for: +12 🪙 & +6 ❤️"
                         tdBinding.tvTdMessage.text = "Pick a chest!"
                         tdBinding.btnTdCashout.isEnabled = false
                         tdBinding.btnTdDiveAgain.visibility = View.GONE
@@ -1126,6 +1381,70 @@ class PetFragment : Fragment() {
     private fun renderTreasureDiveFloorDots(container: LinearLayout, state: LocalTreasureDiveUiState) {
         val ctx = requireContext()
         val density = resources.displayMetrics.density
+        container.removeAllViews()
+        val isActiveFloorPhase = state.phase in setOf(DivePhase.IDLE, DivePhase.REVEAL_SAFE, DivePhase.CLOSING)
+
+        if (ctx.isModernTheme()) {
+            val tiers = listOf(12, 22, 38, 65)
+            val jadeColor = ContextCompat.getColor(ctx, R.color.modern_jade)
+            val ivoryColor = ContextCompat.getColor(ctx, R.color.modern_accent_ivory)
+            val mutedColor = ContextCompat.getColor(ctx, R.color.modern_text_muted)
+            val surfaceCleared = ColorUtils.setAlphaComponent(jadeColor, 34)
+            val surfaceCurrent = ColorUtils.setAlphaComponent(ivoryColor, 30)
+            val surfaceIdle = ContextCompat.getColor(ctx, R.color.modern_surface_pill)
+            val hairline = ContextCompat.getColor(ctx, R.color.modern_hairline)
+            val strokePx = (1.2f * density).toInt().coerceAtLeast(1)
+            val gapPx = (6 * density).toInt()
+
+            tiers.forEachIndexed { idx, coinTier ->
+                val floorIdx = idx + 1
+                val isCleared = floorIdx <= state.clearedFloors
+                val isCurrent = isActiveFloorPhase && floorIdx == state.floor && !isCleared
+                val pillBg = GradientDrawable().apply {
+                    cornerRadius = 12f * density
+                    when {
+                        isCleared -> {
+                            setColor(surfaceCleared)
+                            setStroke(strokePx, jadeColor)
+                        }
+                        isCurrent -> {
+                            setColor(surfaceCurrent)
+                            setStroke(strokePx, ivoryColor)
+                        }
+                        else -> {
+                            setColor(surfaceIdle)
+                            setStroke(strokePx, hairline)
+                        }
+                    }
+                }
+                val stepTv = TextView(ctx).apply {
+                    text = "F$floorIdx · +$coinTier"
+                    gravity = Gravity.CENTER
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                    typeface = Typeface.DEFAULT_BOLD
+                    includeFontPadding = false
+                    setPadding(0, (6 * density).toInt(), 0, (6 * density).toInt())
+                    setTextColor(
+                        when {
+                            isCleared -> jadeColor
+                            isCurrent -> ivoryColor
+                            else -> mutedColor
+                        }
+                    )
+                    background = pillBg
+                    layoutParams = LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1f,
+                    ).apply {
+                        marginEnd = if (idx < tiers.lastIndex) gapPx else 0
+                    }
+                }
+                container.addView(stepTv)
+            }
+            return
+        }
+
         val sizePx = (10 * density).toInt()
         val gapPx = (6 * density).toInt()
         val strokePx = (2 * density).toInt().coerceAtLeast(1)
@@ -1133,8 +1452,6 @@ class PetFragment : Fragment() {
         val surfaceColor = ContextCompat.getColor(ctx, R.color.hq_surface)
         val strokeColor = ContextCompat.getColor(ctx, R.color.hq_stroke)
 
-        container.removeAllViews()
-        val isActiveFloorPhase = state.phase in setOf(DivePhase.IDLE, DivePhase.REVEAL_SAFE, DivePhase.CLOSING)
         for (floorIdx in 1..state.maxFloors) {
             val isCleared = floorIdx <= state.clearedFloors
             val isCurrent = isActiveFloorPhase && floorIdx == state.floor && !isCleared
@@ -1165,34 +1482,66 @@ class PetFragment : Fragment() {
         isNewTransition: Boolean,
     ) {
         val ctx = requireContext()
+        val isModern = ctx.isModernTheme()
         val settings = appContainer.engineSettingsManager
         val reducedMotion = settings.reducedMotionEnabled.value
         val density = resources.displayMetrics.density
 
-        tdBinding.tvTdCoins.text = "🪙 %,d".format(state.remainingCoins)
+        tdBinding.tvTdCoins.text = if (isModern) "%,d".format(state.remainingCoins) else "🪙 %,d".format(state.remainingCoins)
         tdBinding.tvTdFloorBadge.text = "Floor ${state.floor} / ${state.maxFloors}"
         renderTreasureDiveFloorDots(tdBinding.layoutTdFloorDots, state)
-        tdBinding.tvTdCurrentLoot.text =
+        tdBinding.tvTdCurrentLoot.text = if (isModern) {
+            "Secured: ${state.currentPayoutCoins} · +${state.currentAffectionReward.toInt()} Bond"
+        } else {
             "Safe: ${state.currentPayoutCoins} 🪙 · +${state.currentAffectionReward.toInt()} ❤️"
+        }
         tdBinding.tvTdNextLoot.text = when (state.phase) {
-            DivePhase.IDLE, DivePhase.REVEAL_SAFE, DivePhase.CLOSING ->
+            DivePhase.IDLE, DivePhase.REVEAL_SAFE, DivePhase.CLOSING -> if (isModern) {
+                "Floor ${state.floor} reward: +${state.nextPayoutCoins} Coins & +${state.nextAffectionReward.toInt()} Affection"
+            } else {
                 "Clear Floor ${state.floor} for: +${state.nextPayoutCoins} 🪙 & +${state.nextAffectionReward.toInt()} ❤️ (1 Trap hidden!)"
-            DivePhase.JACKPOT -> "👑 Cleared all ${state.maxFloors} floors!"
-            DivePhase.CASHED_OUT -> "💰 Escaped safely with your treasure!"
-            DivePhase.TRAPPED -> "💥 The Dragon's Trap snapped!"
+            }
+            DivePhase.JACKPOT -> if (isModern) "Cleared all ${state.maxFloors} dragon vaults." else "👑 Cleared all ${state.maxFloors} floors!"
+            DivePhase.CASHED_OUT -> if (isModern) "Escaped safely with your treasure." else "💰 Escaped safely with your treasure!"
+            DivePhase.TRAPPED -> if (isModern) "The dragon's trap sprung." else "💥 The Dragon's Trap snapped!"
         }
         tdBinding.tvTdMessage.text = state.message
 
         val msgColor = when (state.phase) {
-            DivePhase.JACKPOT, DivePhase.CASHED_OUT, DivePhase.REVEAL_SAFE -> R.color.hq_jade
-            DivePhase.TRAPPED -> R.color.hq_crimson
-            DivePhase.IDLE, DivePhase.CLOSING -> R.color.hq_text_primary
+            DivePhase.JACKPOT, DivePhase.CASHED_OUT, DivePhase.REVEAL_SAFE ->
+                if (isModern) R.color.modern_jade else R.color.hq_jade
+            DivePhase.TRAPPED ->
+                if (isModern) R.color.modern_crimson else R.color.hq_crimson
+            DivePhase.IDLE, DivePhase.CLOSING ->
+                if (isModern) R.color.modern_text_primary else R.color.hq_text_primary
         }
         tdBinding.tvTdMessage.setTextColor(ContextCompat.getColor(ctx, msgColor))
 
         val chestCards = listOf(tdBinding.btnTdChest0, tdBinding.btnTdChest1, tdBinding.btnTdChest2)
         val chestIcons = listOf(tdBinding.tvTdChestIcon0, tdBinding.tvTdChestIcon1, tdBinding.tvTdChestIcon2)
+        val chestArts = if (isModern) {
+            listOf(
+                tdBinding.root.findViewById<ImageView>(R.id.iv_td_chest_art_0),
+                tdBinding.root.findViewById<ImageView>(R.id.iv_td_chest_art_1),
+                tdBinding.root.findViewById<ImageView>(R.id.iv_td_chest_art_2),
+            )
+        } else {
+            emptyList()
+        }
         val isFinal = state.phase in setOf(DivePhase.TRAPPED, DivePhase.CASHED_OUT, DivePhase.JACKPOT)
+        val optIdleBg = if (isModern) R.drawable.bg_td_chest_card_idle else ctx.resolveAttrRes(R.attr.hqOptionIdleBg, R.drawable.bg_option_idle)
+        val optCorrectBg = if (isModern) R.drawable.bg_td_chest_card_safe else ctx.resolveAttrRes(R.attr.hqOptionCorrectBg, R.drawable.bg_option_correct)
+        val optWrongBg = if (isModern) R.drawable.bg_td_chest_card_trap else ctx.resolveAttrRes(R.attr.hqOptionWrongBg, R.drawable.bg_option_wrong)
+        val statPillBg = ctx.resolveAttrRes(R.attr.hqStatPillBg, R.drawable.bg_stat_box)
+
+        fun applyChestVisual(idx: Int, emoji: String, modernArtRes: Int, bgRes: Int) {
+            if (isModern) {
+                chestArts.getOrNull(idx)?.setImageResource(modernArtRes)
+            } else {
+                chestIcons[idx].text = emoji
+            }
+            chestCards[idx].setBackgroundResource(bgRes)
+        }
 
         when (state.phase) {
             DivePhase.IDLE -> {
@@ -1202,15 +1551,14 @@ class PetFragment : Fragment() {
                     card.scaleY = 1f
                     card.alpha = 1f
                     card.isEnabled = true
-                    chestIcons[idx].text = "🎁"
-                    card.setBackgroundResource(R.drawable.bg_option_idle)
+                    applyChestVisual(idx, "🎁", R.drawable.art_td_chest_closed, optIdleBg)
                 }
                 if (isNewTransition && !reducedMotion) {
                     stopTreasureDiveIdleAnimations(tdBinding)
                     chestCards.forEachIndexed { idx, card ->
-                        card.rotation = -2.5f
-                        val anim = ObjectAnimator.ofFloat(card, View.ROTATION, -2.5f, 2.5f).apply {
-                            duration = 900L
+                        card.rotation = -2.0f
+                        val anim = ObjectAnimator.ofFloat(card, View.ROTATION, -2.0f, 2.0f).apply {
+                            duration = 950L
                             repeatMode = ValueAnimator.REVERSE
                             repeatCount = ValueAnimator.INFINITE
                             startDelay = idx * 150L
@@ -1232,18 +1580,17 @@ class PetFragment : Fragment() {
                     card.scaleY = 1f
                     when (idx) {
                         state.pickedChestIndex -> {
-                            chestIcons[idx].text = "💎"
-                            card.setBackgroundResource(R.drawable.bg_option_correct)
+                            applyChestVisual(idx, "💎", R.drawable.art_td_chest_open_gem, optCorrectBg)
                             card.alpha = 1f
                             if (isNewTransition && !reducedMotion) {
                                 card.animate()
-                                    .scaleX(0.88f)
-                                    .scaleY(0.88f)
+                                    .scaleX(0.9f)
+                                    .scaleY(0.9f)
                                     .setDuration(80L)
                                     .withEndAction {
                                         card.animate()
-                                            .scaleX(1.18f)
-                                            .scaleY(1.18f)
+                                            .scaleX(1.14f)
+                                            .scaleY(1.14f)
                                             .setDuration(160L)
                                             .setInterpolator(OvershootInterpolator(2f))
                                             .withEndAction {
@@ -1259,14 +1606,12 @@ class PetFragment : Fragment() {
                             }
                         }
                         state.revealedTrapIndex -> {
-                            chestIcons[idx].text = "💣"
-                            card.setBackgroundResource(R.drawable.bg_option_wrong)
-                            card.alpha = 0.6f
+                            applyChestVisual(idx, "💣", R.drawable.art_td_chest_open_trap, optWrongBg)
+                            card.alpha = 0.62f
                         }
                         else -> {
-                            chestIcons[idx].text = "💎"
-                            card.setBackgroundResource(R.drawable.bg_option_idle)
-                            card.alpha = 0.6f
+                            applyChestVisual(idx, "💎", R.drawable.art_td_chest_open_gem, optIdleBg)
+                            card.alpha = 0.62f
                         }
                     }
                 }
@@ -1303,8 +1648,7 @@ class PetFragment : Fragment() {
                             .scaleX(0f)
                             .setDuration(110L)
                             .withEndAction {
-                                chestIcons[idx].text = "🎁"
-                                card.setBackgroundResource(R.drawable.bg_option_idle)
+                                applyChestVisual(idx, "🎁", R.drawable.art_td_chest_closed, optIdleBg)
                                 card.alpha = 1f
                                 card.animate()
                                     .scaleX(1f)
@@ -1313,8 +1657,7 @@ class PetFragment : Fragment() {
                             }
                             .start()
                     } else {
-                        chestIcons[idx].text = "🎁"
-                        card.setBackgroundResource(R.drawable.bg_option_idle)
+                        applyChestVisual(idx, "🎁", R.drawable.art_td_chest_closed, optIdleBg)
                         card.alpha = 1f
                         card.scaleX = 1f
                         card.scaleY = 1f
@@ -1330,13 +1673,12 @@ class PetFragment : Fragment() {
                     card.scaleX = 1f
                     card.scaleY = 1f
                     if (idx == state.pickedChestIndex || idx == state.revealedTrapIndex) {
-                        chestIcons[idx].text = "💥"
-                        card.setBackgroundResource(R.drawable.bg_option_wrong)
+                        applyChestVisual(idx, "💥", R.drawable.art_td_chest_open_trap, optWrongBg)
                         card.alpha = 1f
                         if (isNewTransition && !reducedMotion) {
                             card.animate()
-                                .scaleX(1.35f)
-                                .scaleY(1.35f)
+                                .scaleX(1.26f)
+                                .scaleY(1.26f)
                                 .setDuration(130L)
                                 .withEndAction {
                                     card.animate()
@@ -1348,8 +1690,7 @@ class PetFragment : Fragment() {
                                 .start()
                         }
                     } else {
-                        chestIcons[idx].text = "💎"
-                        card.setBackgroundResource(R.drawable.bg_option_idle)
+                        applyChestVisual(idx, "💎", R.drawable.art_td_chest_open_gem, optIdleBg)
                         card.alpha = 0.6f
                     }
                 }
@@ -1365,10 +1706,10 @@ class PetFragment : Fragment() {
                             duration = 380L
                             start()
                         }
-                        tdBinding.tvTdMessage.setBackgroundResource(R.drawable.bg_option_wrong)
+                        tdBinding.tvTdMessage.setBackgroundResource(optWrongBg)
                         tdBinding.tvTdMessage.postDelayed({
                             if (treasureDiveBottomSheet?.isShowing == true) {
-                                tdBinding.tvTdMessage.setBackgroundResource(R.drawable.bg_stat_box)
+                                tdBinding.tvTdMessage.setBackgroundResource(statPillBg)
                             }
                         }, 200L)
                     }
@@ -1384,18 +1725,15 @@ class PetFragment : Fragment() {
                     card.scaleY = 1f
                     when (idx) {
                         state.revealedTrapIndex -> {
-                            chestIcons[idx].text = "💣"
-                            card.setBackgroundResource(R.drawable.bg_option_wrong)
-                            card.alpha = 0.6f
+                            applyChestVisual(idx, "💣", R.drawable.art_td_chest_open_trap, optWrongBg)
+                            card.alpha = 0.62f
                         }
                         state.pickedChestIndex -> {
-                            chestIcons[idx].text = "💎"
-                            card.setBackgroundResource(R.drawable.bg_option_correct)
+                            applyChestVisual(idx, "💎", R.drawable.art_td_chest_open_gem, optCorrectBg)
                             card.alpha = 1f
                         }
                         else -> {
-                            chestIcons[idx].text = "💎"
-                            card.setBackgroundResource(R.drawable.bg_option_idle)
+                            applyChestVisual(idx, "💎", R.drawable.art_td_chest_open_gem, optIdleBg)
                             card.alpha = 0.8f
                         }
                     }
@@ -1413,10 +1751,12 @@ class PetFragment : Fragment() {
             tdBinding.btnTdCashout.visibility = View.VISIBLE
             tdBinding.btnTdCashout.isEnabled =
                 state.clearedFloors > 0 && state.phase in setOf(DivePhase.IDLE, DivePhase.REVEAL_SAFE)
-            tdBinding.btnTdCashout.text = if (state.currentPayoutCoins > 0) {
-                "💰 Cash Out (+${state.currentPayoutCoins} 🪙 & +${state.currentAffectionReward.toInt()} ❤️)"
-            } else {
-                "Open a Floor 1 chest first"
+            tdBinding.btnTdCashout.text = when {
+                isModern && state.currentPayoutCoins > 0 ->
+                    "Cash Out (+${state.currentPayoutCoins} Coins & +${state.currentAffectionReward.toInt()} Bond)"
+                state.currentPayoutCoins > 0 ->
+                    "💰 Cash Out (+${state.currentPayoutCoins} 🪙 & +${state.currentAffectionReward.toInt()} ❤️)"
+                else -> "Open a Floor 1 chest first"
             }
             tdBinding.btnTdDiveAgain.visibility = View.GONE
             tdBinding.btnTdClose.text = if (state.currentPayoutCoins > 0) "Leave" else "Cancel"
@@ -1425,7 +1765,12 @@ class PetFragment : Fragment() {
             tdBinding.btnTdDiveAgain.visibility = View.VISIBLE
             val canAfford = state.remainingCoins >= state.stakeCoins
             tdBinding.btnTdDiveAgain.isEnabled = canAfford
-            tdBinding.btnTdDiveAgain.text = if (canAfford) "🔄 Dive Again (10 🪙)" else "Need 10 🪙"
+            tdBinding.btnTdDiveAgain.text = when {
+                isModern && canAfford -> "Dive Again (10 Coins)"
+                isModern -> "Need 10 Coins"
+                canAfford -> "🔄 Dive Again (10 🪙)"
+                else -> "Need 10 🪙"
+            }
             tdBinding.btnTdClose.text = "Close"
         }
     }
@@ -1433,8 +1778,15 @@ class PetFragment : Fragment() {
     private fun showPetInventorySheet() {
         petInventoryBottomSheet?.dismiss()
         val sheet = BottomSheetDialog(requireContext())
-        val sheetBinding = SheetPetInventoryBinding.inflate(layoutInflater)
+        sheet.applyModernSheetChrome()
+        val sheetRoot = layoutInflater.inflate(
+            if (requireContext().isModernTheme()) R.layout.sheet_pet_inventory_modern else R.layout.sheet_pet_inventory,
+            null,
+            false,
+        )
+        val sheetBinding = SheetPetInventoryBinding.bind(sheetRoot)
         sheet.setContentView(sheetBinding.root)
+        sheetBinding.btnClosePetInventory.attachSpringPress(appContainer.engineSettingsManager)
 
         val adapter = PetAdapter { selectedPet ->
             viewModel.equipPet(selectedPet.id)
@@ -1477,6 +1829,8 @@ class PetFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        petFloatAnimator?.cancel()
+        petFloatAnimator = null
         actionAnimJob?.cancel()
         actionAnimJob = null
         isPlayingActionRow = false
@@ -1488,6 +1842,8 @@ class PetFragment : Fragment() {
         inventorySheetCountView = null
         playPickerBottomSheet?.dismiss()
         playPickerBottomSheet = null
+        bjDealerPetAnimator?.stop()
+        bjDealerPetAnimator = null
         blackjackBottomSheet?.dismiss()
         blackjackBottomSheet = null
         tdIdleAnimators.forEach { it.cancel() }

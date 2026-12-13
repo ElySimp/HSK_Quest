@@ -1,0 +1,1033 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/battle_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="18dp">
+
+    <!-- 1. Floating Studio Top Bar (Barrier prevents badge clipping) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_flee"
+        style="@style/HqButton.Outlined.Compact"
+        android:layout_width="wrap_content"
+        android:layout_height="38dp"
+        android:minHeight="38dp"
+        android:paddingHorizontal="13dp"
+        android:text="Retreat"
+        android:textAllCaps="false"
+        android:textColor="@color/modern_crimson"
+        android:textSize="12sp"
+        app:cornerRadius="19dp"
+        app:icon="@drawable/ic_modern_close"
+        app:iconGravity="textStart"
+        app:iconPadding="5dp"
+        app:iconSize="13dp"
+        app:iconTint="@color/modern_crimson"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:strokeColor="@color/modern_hairline_strong" />
+
+    <LinearLayout
+        android:id="@+id/layout_battle_header_info"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        app:layout_constraintEnd_toStartOf="@id/tv_combo"
+        app:layout_constraintStart_toEndOf="@id/btn_flee"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/tv_stage_label"
+            style="@style/HqText.Subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_modern_pill"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:textColor="@color/modern_text_secondary"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            tools:text="HSK 1 · Normal 1" />
+
+        <TextView
+            android:id="@+id/tv_engine_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_modern_pill"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="2dp"
+            android:singleLine="true"
+            android:textColor="@color/modern_accent_ivory"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:text="Engine B · ML"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_combo"
+        style="@style/HqText.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_modern_pill"
+        android:includeFontPadding="false"
+        android:paddingHorizontal="11dp"
+        android:paddingVertical="5dp"
+        android:textColor="@color/modern_accent_ivory"
+        android:textSize="12.5sp"
+        android:visibility="invisible"
+        app:layout_constraintBottom_toBottomOf="@id/btn_flee"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/btn_flee"
+        tools:text="3×"
+        tools:visibility="visible" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrier_battle_top"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="btn_flee,layout_battle_header_info,tv_combo" />
+
+    <!-- 2. Borderless Open-Stage Combat Horizon -->
+    <LinearLayout
+        android:id="@+id/card_monster"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@android:color/transparent"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        app:layout_constraintTop_toBottomOf="@id/barrier_battle_top">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_monster_name"
+                style="@style/HqText.Title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="13.5sp"
+                tools:text="Bamboo Slime (竹灵)" />
+
+            <TextView
+                android:id="@+id/tv_monster_hp_numeric"
+                style="@style/HqText.PixelStat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/modern_crimson"
+                android:textSize="12.5sp"
+                tools:text="50/50" />
+        </LinearLayout>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress_monster_hp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:max="100"
+            android:progress="100"
+            app:indicatorColor="@color/modern_crimson"
+            app:trackColor="@color/modern_progress_track"
+            app:trackCornerRadius="3dp"
+            app:trackThickness="4dp" />
+
+        <TextView
+            android:id="@+id/tv_boss_enrage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:background="@drawable/bg_modern_pill"
+            android:includeFontPadding="false"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="3dp"
+            android:text="Enraged · +35% DMG"
+            android:textColor="@color/modern_crimson"
+            android:textSize="10.5sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <LinearLayout
+            android:id="@+id/layout_duel_stage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Left: Companion -->
+            <LinearLayout
+                android:id="@+id/layout_battle_pet_box"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
+
+                    <ImageView
+                        android:id="@+id/iv_battle_pet_sprite"
+                        android:layout_width="58dp"
+                        android:layout_height="46dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="Equipped Companion"
+                        android:scaleType="fitCenter" />
+
+                    <ImageView
+                        android:id="@+id/iv_pet_shield_vfx"
+                        android:layout_width="58dp"
+                        android:layout_height="46dp"
+                        android:layout_gravity="center"
+                        android:alpha="0"
+                        android:contentDescription="Shield Aura"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_vfx_shield_aura" />
+
+                    <TextView
+                        android:id="@+id/tv_pet_damage_popup"
+                        style="@style/HqText.PixelStat"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:alpha="0"
+                        android:textColor="@color/modern_crimson"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        tools:text="BLOCKED" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_battle_pet_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:maxWidth="84dp"
+                        android:singleLine="true"
+                        android:text="Spirit Beast"
+                        android:textColor="@color/modern_text_secondary"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_battle_pet_buff"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:textColor="@color/modern_jade"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold"
+                        tools:text="Shield" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_duel_vs"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="6dp"
+                android:alpha="0.4"
+                android:text="·"
+                android:textColor="@color/modern_text_muted"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <!-- Right: Enemy -->
+            <LinearLayout
+                android:id="@+id/layout_monster_fighter"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
+
+                    <ImageView
+                        android:id="@+id/iv_monster_sprite"
+                        android:layout_width="64dp"
+                        android:layout_height="46dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="Monster Sprite"
+                        android:scaleType="fitCenter" />
+
+                    <ImageView
+                        android:id="@+id/iv_slash_vfx"
+                        android:layout_width="64dp"
+                        android:layout_height="46dp"
+                        android:layout_gravity="center"
+                        android:alpha="0"
+                        android:contentDescription="Slash VFX"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_vfx_slash" />
+
+                    <TextView
+                        android:id="@+id/tv_damage_popup"
+                        style="@style/HqText.PixelStat"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:alpha="0"
+                        android:textColor="@color/modern_accent_ivory"
+                        android:textSize="19sp"
+                        android:textStyle="bold"
+                        tools:text="-15" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tv_monster_role_tag"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:text="Encounter"
+                    android:textColor="@color/modern_text_muted"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 3. Slim Frosted Vitality Pill + Satchel -->
+    <LinearLayout
+        android:id="@+id/card_player_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_modern_pill"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="8dp"
+        app:layout_constraintTop_toBottomOf="@id/card_monster">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_player_label"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:text="Vitality"
+                    android:textColor="@color/modern_text_secondary"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_player_hp_numeric"
+                    style="@style/HqText.PixelStat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="100/100"
+                    android:textColor="@color/modern_jade"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progress_player_hp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:max="100"
+                android:progress="100"
+                app:indicatorColor="@color/modern_jade"
+                app:trackColor="@color/modern_progress_track"
+                app:trackCornerRadius="3dp"
+                app:trackThickness="4dp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_quick_elixir"
+            style="@style/HqButton.Outlined.Compact"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginStart="10dp"
+            android:minHeight="34dp"
+            android:paddingHorizontal="12dp"
+            android:text="Bag (0)"
+            android:textAllCaps="false"
+            android:textColor="@color/modern_accent_ivory"
+            android:textSize="11.5sp"
+            app:cornerRadius="17dp"
+            app:icon="@drawable/ic_modern_bag"
+            app:iconGravity="textStart"
+            app:iconPadding="5dp"
+            app:iconSize="14dp"
+            app:iconTint="@color/modern_accent_ivory"
+            app:strokeColor="@color/modern_hairline_strong" />
+    </LinearLayout>
+
+    <!-- 4. Lyrics-Style Editorial Question Stage -->
+    <LinearLayout
+        android:id="@+id/card_question"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginVertical="6dp"
+        android:background="@android:color/transparent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="8dp"
+        app:layout_constraintBottom_toTopOf="@id/layout_timer_row"
+        app:layout_constraintTop_toBottomOf="@id/card_player_status">
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fadeScrollbars="false"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/tv_question_type"
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_modern_pill"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:letterSpacing="0.12"
+                    android:maxLines="1"
+                    android:paddingHorizontal="13dp"
+                    android:paddingVertical="5dp"
+                    android:singleLine="true"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    tools:text="HANZI TO ENGLISH" />
+
+                <LinearLayout
+                    android:id="@+id/layout_boss_scene_banner"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <ImageView
+                        android:id="@+id/iv_prompt_scene"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:contentDescription="Boss Speaking Scene"
+                        android:scaleType="fitCenter"
+                        tools:src="@drawable/ic_scene_apple" />
+
+                    <TextView
+                        android:id="@+id/tv_required_word_chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:background="@drawable/bg_modern_pill"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/modern_accent_ivory"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        tools:text="Must use: 甜" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_prompt_primary"
+                    style="@style/HqText.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:lineSpacingMultiplier="1.15"
+                    android:maxLines="4"
+                    android:textColor="@color/modern_text_primary"
+                    android:textSize="26sp"
+                    tools:text="喜欢" />
+
+                <TextView
+                    android:id="@+id/tv_prompt_sub"
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:textColor="@color/modern_text_secondary"
+                    android:textSize="14sp"
+                    tools:text="Choose the closest English meaning" />
+
+                <LinearLayout
+                    android:id="@+id/layout_multimodal_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_replay_audio"
+                        style="@style/HqButton.Outlined.Compact"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minHeight="38dp"
+                        android:paddingHorizontal="15dp"
+                        android:singleLine="true"
+                        android:text="Listen"
+                        android:textAllCaps="false"
+                        android:textColor="@color/modern_accent_ivory"
+                        android:textSize="12sp"
+                        android:visibility="gone"
+                        app:cornerRadius="19dp"
+                        app:icon="@drawable/ic_modern_volume"
+                        app:iconGravity="textStart"
+                        app:iconPadding="6dp"
+                        app:iconSize="15dp"
+                        app:iconTint="@color/modern_accent_ivory"
+                        tools:visibility="visible" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_skip_listening_tts"
+                        style="@style/HqButton.Outlined.Compact"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="8dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minHeight="38dp"
+                        android:paddingHorizontal="14dp"
+                        android:singleLine="true"
+                        android:text="Skip Audio"
+                        android:textAllCaps="false"
+                        android:textColor="@color/modern_text_secondary"
+                        android:textSize="12sp"
+                        android:visibility="gone"
+                        app:cornerRadius="19dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_show_pinyin_hint"
+                        style="@style/HqButton.Outlined.Compact"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="8dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minHeight="38dp"
+                        android:paddingHorizontal="15dp"
+                        android:singleLine="true"
+                        android:text="Pinyin (-50%)"
+                        android:textAllCaps="false"
+                        android:textColor="@color/modern_accent_ivory"
+                        android:textSize="12sp"
+                        android:visibility="gone"
+                        app:cornerRadius="19dp"
+                        app:icon="@drawable/ic_modern_sparkle"
+                        app:iconGravity="textStart"
+                        app:iconPadding="6dp"
+                        app:iconSize="14dp"
+                        app:iconTint="@color/modern_accent_ivory"
+                        tools:visibility="visible" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_speech_feedback"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_modern_card"
+                    android:gravity="center"
+                    android:lineSpacingExtra="2dp"
+                    android:maxLines="4"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="10dp"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="13sp"
+                    android:visibility="gone"
+                    tools:text="Tap Speak and pronounce 喜欢"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/tv_speech_noise_warning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_modern_pill"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="11.5sp"
+                    android:visibility="gone"
+                    tools:text="High background noise detected." />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
+
+    <!-- 5. Hairline Timer Strip -->
+    <LinearLayout
+        android:id="@+id/layout_timer_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toTopOf="@id/grid_options">
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress_timer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:max="1000"
+            android:progress="1000"
+            app:indicatorColor="@color/modern_accent_ivory"
+            app:trackColor="@color/modern_progress_track"
+            app:trackCornerRadius="3dp"
+            app:trackThickness="4dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_skip_delay"
+            style="@style/HqButton.Outlined.Compact"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginStart="10dp"
+            android:minHeight="34dp"
+            android:paddingHorizontal="14dp"
+            android:text="Next ›"
+            android:textAllCaps="false"
+            android:textColor="@color/modern_accent_ivory"
+            android:textSize="12sp"
+            android:visibility="gone"
+            app:cornerRadius="17dp"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <!-- 6. Tactile Glass Keycap Answer Deck -->
+    <LinearLayout
+        android:id="@+id/grid_options"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <TextView
+            android:id="@+id/btn_option_0"
+            style="@style/HqText.BattleOption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_modern_option_idle"
+            android:clickable="true"
+            android:drawablePadding="14dp"
+            android:drawableStart="@drawable/ic_modern_keycap_a"
+            android:ellipsize="end"
+            android:focusable="true"
+            android:gravity="start|center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="2"
+            android:minHeight="58dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
+            android:textColor="@color/modern_text_primary"
+            android:textSize="16sp"
+            tools:text="To like; to be fond of" />
+
+        <TextView
+            android:id="@+id/btn_option_1"
+            style="@style/HqText.BattleOption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/bg_modern_option_idle"
+            android:clickable="true"
+            android:drawablePadding="14dp"
+            android:drawableStart="@drawable/ic_modern_keycap_b"
+            android:ellipsize="end"
+            android:focusable="true"
+            android:gravity="start|center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="2"
+            android:minHeight="58dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
+            android:textColor="@color/modern_text_primary"
+            android:textSize="16sp"
+            tools:text="To learn" />
+
+        <TextView
+            android:id="@+id/btn_option_2"
+            style="@style/HqText.BattleOption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/bg_modern_option_idle"
+            android:clickable="true"
+            android:drawablePadding="14dp"
+            android:drawableStart="@drawable/ic_modern_keycap_c"
+            android:ellipsize="end"
+            android:focusable="true"
+            android:gravity="start|center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="2"
+            android:minHeight="58dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
+            android:textColor="@color/modern_text_primary"
+            android:textSize="16sp"
+            tools:text="Friend" />
+
+        <TextView
+            android:id="@+id/btn_option_3"
+            style="@style/HqText.BattleOption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/bg_modern_option_idle"
+            android:clickable="true"
+            android:drawablePadding="14dp"
+            android:drawableStart="@drawable/ic_modern_keycap_d"
+            android:ellipsize="end"
+            android:focusable="true"
+            android:gravity="start|center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="2"
+            android:minHeight="58dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
+            android:textColor="@color/modern_text_primary"
+            android:textSize="16sp"
+            tools:text="Teacher" />
+
+        <!-- Speaking Challenge Controls -->
+        <LinearLayout
+            android:id="@+id/layout_speaking_actions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_speak_mandarin"
+                style="@style/HqButton.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:minHeight="64dp"
+                android:text="Tap to Speak"
+                android:textAllCaps="false"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="32dp"
+                app:icon="@drawable/ic_modern_mic"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="20dp"
+                app:iconTint="@color/modern_accent_on" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_cant_speak"
+                style="@style/HqButton.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="10dp"
+                android:minHeight="46dp"
+                android:text="Can't speak right now (Mute 15m)"
+                android:textAllCaps="false"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="13sp"
+                app:cornerRadius="23dp" />
+        </LinearLayout>
+
+        <!-- Writing Challenge Controls -->
+        <LinearLayout
+            android:id="@+id/layout_writing_actions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <TextView
+                android:id="@+id/tv_writing_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:gravity="center"
+                android:text="Draw Hanzi strokes below"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+
+            <com.faldo.hsk_quest.ui.battle.CanvasWritingView
+                android:id="@+id/canvas_battle_writing"
+                android:layout_width="216dp"
+                android:layout_height="216dp"
+                android:background="@drawable/bg_modern_card_raised" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_writing_undo"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:minHeight="44dp"
+                    android:text="Undo"
+                    android:textAllCaps="false"
+                    android:textSize="12.5sp"
+                    app:cornerRadius="22dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_writing_clear"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:minHeight="44dp"
+                    android:text="Clear"
+                    android:textAllCaps="false"
+                    android:textSize="12.5sp"
+                    app:cornerRadius="22dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_writing_submit"
+                    style="@style/HqButton.Primary.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1.5"
+                    android:minHeight="44dp"
+                    android:text="Submit"
+                    android:textAllCaps="false"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="22dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- In-Battle Inventory Overlay -->
+    <LinearLayout
+        android:id="@+id/layout_battle_inventory_panel"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_modern_card_raised"
+        android:clickable="true"
+        android:elevation="8dp"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:padding="18dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/card_question"
+        tools:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/HqText.Title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Battle Satchel · Paused"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="16sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_close_battle_bag"
+                style="@style/HqButton.Outlined.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:minHeight="34dp"
+                android:paddingHorizontal="12dp"
+                android:text="Resume"
+                android:textAllCaps="false"
+                android:textColor="@color/modern_crimson"
+                android:textSize="11.5sp"
+                app:cornerRadius="17dp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/HqText.Subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Drink a Healing Potion for instant % Max HP recovery:"
+            android:textColor="@color/modern_text_muted"
+            android:textSize="12sp" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:id="@+id/ll_battle_bag_items"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
+    </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Atmospheric Focus Loading Overlay -->
+    <LinearLayout
+        android:id="@+id/layout_battle_loading"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/modern_bg_obsidian"
+        android:clickable="true"
+        android:elevation="12dp"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_loading_stage_title"
+            style="@style/HqText.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Preparing Encounter..."
+            android:textColor="@color/modern_text_primary"
+            android:textSize="22sp" />
+
+        <ProgressBar
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginTop="18dp"
+            android:indeterminateTint="@color/modern_accent_ivory" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_modern_card_raised"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.10"
+                android:text="STUDY TIP"
+                android:textColor="@color/modern_text_muted"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_battle_tip"
+                style="@style/HqText.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:lineSpacingExtra="3dp"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="13.5sp"
+                tools:text="Tip: Eat Human Food from your Satchel outside battle for extra HP recovery." />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_loading_tap_hint"
+            style="@style/HqText.Subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Tap anywhere to begin ›"
+            android:textColor="@color/modern_text_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_modern_sheet"
+    android:fillViewport="true"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:id="@+id/td_sheet_root"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="24dp">
+
+        <View
+            android:layout_width="42dp"
+            android:layout_height="4dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_modern_pill" />
+
+        <!-- Editorial Header + Minted Coin Pill -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_modern_circle_btn">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/art_td_chest_closed" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/HqText.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Dragon's Treasure Dive"
+                    android:textColor="@color/modern_text_primary"
+                    android:textSize="18sp" />
+
+                <TextView
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Stake 10 · 1 hidden trap per vault floor"
+                    android:textColor="@color/modern_text_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_td_coins"
+                style="@style/HqText.PixelStat"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_modern_pill"
+                android:drawablePadding="6dp"
+                android:drawableStart="@drawable/ic_modern_coin_minted"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="13sp"
+                tools:text="125" />
+        </LinearLayout>
+
+        <!-- Vault Multiplier Ladder & Status Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_modern_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_td_floor_badge"
+                    style="@style/HqText.Title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Floor 1 / 4"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="14.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_td_current_loot"
+                    style="@style/HqText.PixelStat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Secured: 0 · +0 Bond"
+                    android:textColor="@color/modern_jade"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- 4-Step Vault Multiplier Ladder (bound via layout_td_floor_dots) -->
+            <LinearLayout
+                android:id="@+id/layout_td_floor_dots"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+
+            <TextView
+                android:id="@+id/tv_td_next_loot"
+                style="@style/HqText.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Next vault: +12 Coins &amp; +6 Affection"
+                android:textColor="@color/modern_sky"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Dragon Vault Cavern Stage + 3 Sculpted Vector Chests -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/art_td_cavern_stage"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="16dp">
+
+            <LinearLayout
+                android:id="@+id/layout_td_chests"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/btn_td_chest_0"
+                    android:layout_width="0dp"
+                    android:layout_height="122dp"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_td_chest_card_idle"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <TextView
+                        android:id="@+id/tv_td_chest_icon_0"
+                        android:layout_width="1dp"
+                        android:layout_height="1dp"
+                        android:visibility="gone" />
+
+                    <ImageView
+                        android:id="@+id/iv_td_chest_art_0"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="Chest 1"
+                        android:src="@drawable/art_td_chest_closed" />
+
+                    <TextView
+                        android:id="@+id/tv_td_chest_label_0"
+                        style="@style/HqText.Subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Vault I"
+                        android:textColor="@color/modern_text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/btn_td_chest_1"
+                    android:layout_width="0dp"
+                    android:layout_height="122dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_td_chest_card_idle"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <TextView
+                        android:id="@+id/tv_td_chest_icon_1"
+                        android:layout_width="1dp"
+                        android:layout_height="1dp"
+                        android:visibility="gone" />
+
+                    <ImageView
+                        android:id="@+id/iv_td_chest_art_1"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="Chest 2"
+                        android:src="@drawable/art_td_chest_closed" />
+
+                    <TextView
+                        android:id="@+id/tv_td_chest_label_1"
+                        style="@style/HqText.Subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Vault II"
+                        android:textColor="@color/modern_text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/btn_td_chest_2"
+                    android:layout_width="0dp"
+                    android:layout_height="122dp"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_td_chest_card_idle"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <TextView
+                        android:id="@+id/tv_td_chest_icon_2"
+                        android:layout_width="1dp"
+                        android:layout_height="1dp"
+                        android:visibility="gone" />
+
+                    <ImageView
+                        android:id="@+id/iv_td_chest_art_2"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="Chest 3"
+                        android:src="@drawable/art_td_chest_closed" />
+
+                    <TextView
+                        android:id="@+id/tv_td_chest_label_2"
+                        style="@style/HqText.Subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Vault III"
+                        android:textColor="@color/modern_text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_td_reward_popup"
+                style="@style/HqText.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:alpha="0"
+                android:elevation="6dp"
+                android:textColor="@color/modern_jade"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="+12 Coins · +6" />
+        </FrameLayout>
+
+        <!-- Result / Status Pill Banner -->
+        <TextView
+            android:id="@+id/tv_td_message"
+            style="@style/HqText.Subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_modern_pill"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="11dp"
+            android:text="Select one of the three dragon vaults."
+            android:textColor="@color/modern_text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <!-- Cash Out / Dive Again / Close Pill Controls -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_td_cashout"
+            style="@style/HqButton.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="14dp"
+            android:enabled="false"
+            android:minHeight="48dp"
+            android:text="Open a Floor 1 chest first"
+            android:textAllCaps="false"
+            android:textSize="13.5sp"
+            android:textStyle="bold"
+            app:cornerRadius="24dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_td_dive_again"
+            style="@style/HqButton.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="48dp"
+            android:text="Dive Again (10 Coins)"
+            android:textAllCaps="false"
+            android:textSize="13.5sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:cornerRadius="24dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_td_close"
+            style="@style/HqButton.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="46dp"
+            android:text="Close"
+            android:textAllCaps="false"
+            android:textColor="@color/modern_text_secondary"
+            android:textSize="13.5sp"
+            app:cornerRadius="23dp" />
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

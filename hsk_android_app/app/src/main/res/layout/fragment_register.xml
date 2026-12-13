@@ -4,7 +4,7 @@
     android:id="@+id/register_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_screen"
+    android:background="?attr/hqScreenBg"
     android:fillViewport="true">
 
     <LinearLayout
@@ -33,7 +33,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            android:background="@drawable/bg_card"
+            android:background="?attr/hqCardBg"
             android:orientation="vertical"
             android:padding="20dp">
 

@@ -1,6 +1,7 @@
 package com.faldo.hsk_quest.data.remote
 
 import com.faldo.hsk_quest.data.model.AllocateStatRequest
+import com.faldo.hsk_quest.data.model.AllocateStatsBatchRequest
 import com.faldo.hsk_quest.data.model.BattleResultRequest
 import com.faldo.hsk_quest.data.model.BattleResultResponse
 import com.faldo.hsk_quest.data.model.DailyClaimResponse
@@ -16,11 +17,15 @@ import com.faldo.hsk_quest.data.model.RegisterResponse
 import com.faldo.hsk_quest.data.model.TokenResponse
 import com.faldo.hsk_quest.data.model.UpdateProfileRequest
 import com.faldo.hsk_quest.data.model.WeeklyLeaderboardResponse
+import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Query
 
 /**
@@ -40,11 +45,21 @@ interface ApiService {
     @PUT("api/player/profile")
     suspend fun updateProfile(@Body request: UpdateProfileRequest): Response<PlayerProfileResponse>
 
+    @Multipart
+    @POST("api/player/avatar")
+    suspend fun uploadAvatar(@Part file: MultipartBody.Part): Response<PlayerProfileResponse>
+
+    @DELETE("api/player/avatar")
+    suspend fun deleteAvatar(): Response<PlayerProfileResponse>
+
     @POST("api/player/dev-mode/verify")
     suspend fun verifyDevMode(@Body body: DevModeVerifyRequest): Response<DevModeVerifyResponse>
 
     @POST("api/player/allocate-stat")
     suspend fun allocateStat(@Body body: AllocateStatRequest): Response<PlayerStats>
+
+    @POST("api/player/allocate-stats-batch")
+    suspend fun allocateStatsBatch(@Body body: AllocateStatsBatchRequest): Response<PlayerStats>
 
     @GET("api/player/daily")
     suspend fun getDailyStatus(): Response<DailyStatusResponse>
@@ -54,6 +69,11 @@ interface ApiService {
 
     @POST("api/battle/result")
     suspend fun submitBattleResult(@Body body: BattleResultRequest): Response<BattleResultResponse>
+
+    @POST("api/battle/evaluate-sentence")
+    suspend fun evaluateBossSentence(
+        @Body body: com.faldo.hsk_quest.data.model.SentenceEvalRequest,
+    ): Response<com.faldo.hsk_quest.data.model.SentenceEvalResponse>
 
     @GET("api/pet/active")
     suspend fun getActivePet(): Response<com.faldo.hsk_quest.data.model.PetItem?>
@@ -136,4 +156,14 @@ interface ApiService {
     suspend fun getWeeklyLeaderboard(
         @Query("league") league: String? = null,
     ): Response<WeeklyLeaderboardResponse>
+
+    @POST("api/translate/text")
+    suspend fun translateText(
+        @Body body: com.faldo.hsk_quest.data.model.TextTranslateRequest,
+    ): Response<com.faldo.hsk_quest.data.model.TranslateResponse>
+
+    @POST("api/translate/voice")
+    suspend fun translateVoice(
+        @Body body: com.faldo.hsk_quest.data.model.VoiceTranslateRequest,
+    ): Response<com.faldo.hsk_quest.data.model.TranslateResponse>
 }

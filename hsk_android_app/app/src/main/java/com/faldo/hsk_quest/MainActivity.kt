@@ -1,17 +1,23 @@
 package com.faldo.hsk_quest
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.view.animation.OvershootInterpolator
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
@@ -27,11 +33,20 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.RecyclerView
+import com.faldo.hsk_quest.data.local.UiThemeMode
+import com.faldo.hsk_quest.data.model.Player
 import com.faldo.hsk_quest.data.remote.SessionEventBus
 import com.faldo.hsk_quest.databinding.ActivityMainBinding
+import com.faldo.hsk_quest.databinding.SheetModernLauncherBinding
+import com.faldo.hsk_quest.ui.theme.ModernDialogHelper
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernSheetChrome
+import com.faldo.hsk_quest.util.AvatarLoader
 import com.faldo.hsk_quest.util.DisplayScaleNormalizer
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
@@ -54,8 +69,19 @@ class MainActivity : AppCompatActivity() {
     )
 
     private var currentTabIndex: Int = 0
+    private var currentDestinationId: Int? = null
     private var isImmersiveScreen: Boolean = false
+    private var isModernUi: Boolean = false
+    private var isShowingModernTopBar: Boolean = false
+    private var systemTopInsetPx: Int = 0
+    private var systemBottomInsetPx: Int = 0
+    private var systemLeftInsetPx: Int = 0
+    private var systemRightInsetPx: Int = 0
+    private var imeBottomInsetPx: Int = 0
     private val activeNotifUsername = MutableStateFlow("guest")
+    private var latestPlayer: Player? = null
+    private var latestUnreadCount: Int = 0
+    private var modernLauncherSheet: BottomSheetDialog? = null
 
     private fun clearBottomNavSelection() {
         val menu = binding.bottomNav.menu
@@ -115,6 +141,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val appContainer = (application as HskQuestApp).container
+        isModernUi = appContainer.engineSettingsManager.uiThemeMode.value == UiThemeMode.MODERN
+        setTheme(
+            if (isModernUi) R.style.Theme_Hsk_android_app_Modern
+            else R.style.Theme_Hsk_android_app_Legacy,
+        )
         DisplayScaleNormalizer.applyInPlace(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -122,6 +154,9 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setupWindowInsets()
+        if (isModernUi) {
+            setupModernChrome()
+        }
 
         val navHostFragment = supportFragmentManager
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
@@ -138,6 +173,7 @@ class MainActivity : AppCompatActivity() {
             R.id.gachaFragment,
             R.id.leaderboardFragment,
             R.id.practiceFragment,
+            R.id.translatorFragment,
             R.id.notificationsFragment,
             R.id.settingsFragment,
         )
@@ -151,16 +187,14 @@ class MainActivity : AppCompatActivity() {
         val notifActionView = binding.toolbar.menu.findItem(R.id.action_notifications)?.actionView
         notifActionView?.setOnClickListener {
             if (navController.currentDestination?.id != R.id.notificationsFragment) {
-                val navOptions = NavOptions.Builder()
-                    .setLaunchSingleTop(true)
-                    .setPopUpTo(R.id.homeFragment, false)
-                    .setEnterAnim(R.anim.screen_enter)
-                    .setExitAnim(R.anim.screen_exit)
-                    .setPopEnterAnim(R.anim.screen_pop_enter)
-                    .setPopExitAnim(R.anim.screen_pop_exit)
-                    .build()
+                val navOptions = buildScreenNavOptions(popUpToHome = true)
                 navController.navigate(R.id.notificationsFragment, null, navOptions)
             }
+        }
+        if (isModernUi && notifActionView != null) {
+            notifActionView.setBackgroundResource(R.drawable.bg_modern_circle_btn)
+            notifActionView.findViewById<ImageView>(R.id.iv_toolbar_bell)
+                ?.setColorFilter(ContextCompat.getColor(this, R.color.modern_text_primary))
         }
 
         // Setup 5-Tab BottomNavigationView with directional slide + fade animations
@@ -212,14 +246,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 else -> {
                     if (navController.currentDestination?.id != menuItem.itemId) {
-                        val navOptions = NavOptions.Builder()
-                            .setLaunchSingleTop(true)
-                            .setPopUpTo(R.id.homeFragment, false)
-                            .setEnterAnim(R.anim.screen_enter)
-                            .setExitAnim(R.anim.screen_exit)
-                            .setPopEnterAnim(R.anim.screen_pop_enter)
-                            .setPopExitAnim(R.anim.screen_pop_exit)
-                            .build()
+                        val navOptions = buildScreenNavOptions(popUpToHome = true)
                         navController.navigate(menuItem.itemId, null, navOptions)
                     }
                     true
@@ -244,15 +271,55 @@ class MainActivity : AppCompatActivity() {
                 else -> false
             }
             isImmersiveScreen = isImmersive
+            currentDestinationId = destination.id
+            updateSnowfallOverlay()
 
-            if (isImmersive) {
+            val isImeVisible = ViewCompat.getRootWindowInsets(binding.mainContentContainer)
+                ?.isVisible(WindowInsetsCompat.Type.ime()) == true
+
+            if (isModernUi) {
+                binding.toolbar.visibility = View.GONE
+                binding.bottomNav.visibility = View.GONE
+                binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
+
+                val showChrome = !isImmersive
+                val showTopBar = showChrome && destination.id != R.id.homeFragment
+                isShowingModernTopBar = showTopBar
+                binding.modernTopBar.visibility = if (showTopBar) View.VISIBLE else View.GONE
+                if (showTopBar) {
+                    binding.tvModernScreenTitle.text = modernTitleFor(destination.id)
+                    binding.btnModernTopBell.visibility =
+                        if (destination.id == R.id.notificationsFragment) View.GONE else View.VISIBLE
+                    binding.btnModernTopSettings.visibility =
+                        if (destination.id == R.id.settingsFragment) View.GONE else View.VISIBLE
+                }
+
+                binding.modernFloatingDockContainer.visibility =
+                    if (showChrome && !isImeVisible) View.VISIBLE else View.GONE
+
+                val navLp = binding.navHostFragment.layoutParams as? ConstraintLayout.LayoutParams
+                if (navLp != null) {
+                    if (showTopBar) {
+                        navLp.topToTop = ConstraintLayout.LayoutParams.UNSET
+                        navLp.topToBottom = R.id.modern_top_bar
+                    } else {
+                        navLp.topToBottom = ConstraintLayout.LayoutParams.UNSET
+                        navLp.topToTop = ConstraintLayout.LayoutParams.PARENT_ID
+                    }
+                    navLp.bottomToTop = ConstraintLayout.LayoutParams.UNSET
+                    navLp.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
+                    binding.navHostFragment.layoutParams = navLp
+                }
+
+                applyModernEdgeToEdgeInsets()
+                val accent = (application as HskQuestApp).container.ambientMoodStore.palette.value.accentColor
+                updateModernDockSelection(destination.id, accent)
+            } else if (isImmersive) {
                 binding.toolbar.visibility = View.GONE
                 binding.bottomNav.visibility = View.GONE
                 binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
             } else {
                 binding.toolbar.visibility = View.VISIBLE
-                val isImeVisible = ViewCompat.getRootWindowInsets(binding.mainContentContainer)
-                    ?.isVisible(WindowInsetsCompat.Type.ime()) == true
                 binding.bottomNav.visibility = if (isImeVisible) View.GONE else View.VISIBLE
                 binding.bottomNav.translationY = 0f
                 binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED)
@@ -273,6 +340,24 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
+                    val container = (application as HskQuestApp).container
+                    if (isModernUi) {
+                        container.ambientMoodStore.palette.collect { palette ->
+                            val reduced = container.engineSettingsManager.reducedMotionEnabled.value
+                            binding.ambientBackdrop.setAmbientPalette(palette, reduced)
+                            updateModernDockSelection(navController.currentDestination?.id, palette.accentColor)
+                        }
+                    }
+                }
+                launch {
+                    val settings = (application as HskQuestApp).container.engineSettingsManager
+                    combine(settings.snowfallEnabled, settings.reducedMotionEnabled) { _, _ -> Unit }
+                        .collect {
+                            updateSnowfallOverlay()
+                        }
+                }
+                launch {
+                    val container = (application as HskQuestApp).container
                     SessionEventBus.sessionExpired.collect {
                         performFullLogoutAndRedirectToLogin(showExpiredToast = true)
                     }
@@ -280,6 +365,7 @@ class MainActivity : AppCompatActivity() {
                 launch {
                     val container = (application as HskQuestApp).container
                     container.playerRepository.observeLocalPlayer().collect { player ->
+                        latestPlayer = player
                         val headerView = binding.navView.getHeaderView(0) ?: return@collect
                         val tvUser = headerView.findViewById<TextView>(R.id.tv_nav_username)
                         val tvSub = headerView.findViewById<TextView>(R.id.tv_nav_level_target)
@@ -298,6 +384,12 @@ class MainActivity : AppCompatActivity() {
                     activeNotifUsername
                         .flatMapLatest { uname -> container.appNotificationDao.observeUnreadCount(uname) }
                         .collect { unread ->
+                            latestUnreadCount = unread
+                            if (isModernUi) {
+                                val dotVis = if (unread > 0) View.VISIBLE else View.GONE
+                                binding.viewModernTopBellDot.visibility = dotVis
+                                binding.viewModernLauncherDot.visibility = dotVis
+                            }
                             val bellBadge = binding.toolbar.menu
                                 .findItem(R.id.action_notifications)
                                 ?.actionView
@@ -354,10 +446,31 @@ class MainActivity : AppCompatActivity() {
         val targetIndex = tabOrder.indexOf(targetId).coerceAtLeast(0)
         val currentDestId = navController.currentDestination?.id
         val fromIndex = tabOrder.indexOf(currentDestId).takeIf { it >= 0 } ?: currentTabIndex
+        val reducedMotion = (application as HskQuestApp).container.engineSettingsManager.reducedMotionEnabled.value
 
         val movingRight = targetIndex > fromIndex
-        val enterAnim = if (movingRight) R.anim.slide_in_right_fade else R.anim.slide_in_left_fade
-        val exitAnim = if (movingRight) R.anim.slide_out_left_fade else R.anim.slide_out_right_fade
+        val enterAnim = when {
+            reducedMotion -> 0
+            isModernUi -> R.anim.modern_enter
+            movingRight -> R.anim.slide_in_right_fade
+            else -> R.anim.slide_in_left_fade
+        }
+        val exitAnim = when {
+            reducedMotion -> 0
+            isModernUi -> R.anim.modern_exit
+            movingRight -> R.anim.slide_out_left_fade
+            else -> R.anim.slide_out_right_fade
+        }
+        val popEnter = when {
+            reducedMotion -> 0
+            isModernUi -> R.anim.modern_pop_enter
+            else -> R.anim.slide_in_left_fade
+        }
+        val popExit = when {
+            reducedMotion -> 0
+            isModernUi -> R.anim.modern_pop_exit
+            else -> R.anim.slide_out_right_fade
+        }
 
         currentTabIndex = targetIndex
 
@@ -366,17 +479,287 @@ class MainActivity : AppCompatActivity() {
             .setPopUpTo(R.id.homeFragment, inclusive = false)
             .setEnterAnim(enterAnim)
             .setExitAnim(exitAnim)
-            .setPopEnterAnim(R.anim.slide_in_left_fade)
-            .setPopExitAnim(R.anim.slide_out_right_fade)
+            .setPopEnterAnim(popEnter)
+            .setPopExitAnim(popExit)
             .build()
 
         navController.navigate(targetId, null, navOptions)
+    }
+
+    private fun buildScreenNavOptions(popUpToHome: Boolean): NavOptions {
+        val reducedMotion = (application as HskQuestApp).container.engineSettingsManager.reducedMotionEnabled.value
+        val enterAnim = when {
+            reducedMotion -> 0
+            isModernUi -> R.anim.modern_enter
+            else -> R.anim.screen_enter
+        }
+        val exitAnim = when {
+            reducedMotion -> 0
+            isModernUi -> R.anim.modern_exit
+            else -> R.anim.screen_exit
+        }
+        val popEnterAnim = when {
+            reducedMotion -> 0
+            isModernUi -> R.anim.modern_pop_enter
+            else -> R.anim.screen_pop_enter
+        }
+        val popExitAnim = when {
+            reducedMotion -> 0
+            isModernUi -> R.anim.modern_pop_exit
+            else -> R.anim.screen_pop_exit
+        }
+        return NavOptions.Builder()
+            .setLaunchSingleTop(true)
+            .apply {
+                if (popUpToHome) {
+                    setPopUpTo(R.id.homeFragment, false)
+                }
+            }
+            .setEnterAnim(enterAnim)
+            .setExitAnim(exitAnim)
+            .setPopEnterAnim(popEnterAnim)
+            .setPopExitAnim(popExitAnim)
+            .build()
+    }
+
+    /**
+     * Transforms the chrome into a genuine dark-first frosted navigation shell:
+     * no MaterialToolbar or classic drawer, floating 4-tab capsule dock + Explore launcher orb.
+     */
+    private fun setupModernChrome() {
+        val settings = (application as HskQuestApp).container.engineSettingsManager
+        binding.ambientBackdrop.visibility = View.VISIBLE
+        binding.drawerLayout.setBackgroundColor(ContextCompat.getColor(this, R.color.modern_bg_obsidian))
+        binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
+        binding.toolbar.visibility = View.GONE
+        binding.bottomNav.visibility = View.GONE
+
+        // Extend NavHost edge-to-edge behind the floating dock
+        val navLp = binding.navHostFragment.layoutParams as? ConstraintLayout.LayoutParams
+        if (navLp != null) {
+            navLp.bottomToTop = ConstraintLayout.LayoutParams.UNSET
+            navLp.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
+            binding.navHostFragment.layoutParams = navLp
+        }
+
+        val dockMap = listOf(
+            binding.tabModernHome to R.id.homeFragment,
+            binding.tabModernRealms to R.id.worldMapFragment,
+            binding.tabModernLab to R.id.practiceFragment,
+            binding.tabModernSanctuary to R.id.petFragment,
+        )
+        dockMap.forEach { (tabView, destId) ->
+            tabView.attachSpringPress(settings)
+            tabView.setOnClickListener {
+                if (navController.currentDestination?.id != destId) {
+                    navigateToModernDestination(destId, isTab = true)
+                }
+            }
+        }
+
+        binding.btnModernLauncher.attachSpringPress(settings)
+        binding.btnModernLauncher.setOnClickListener {
+            showModernLauncherSheet()
+        }
+
+        binding.btnModernBack.attachSpringPress(settings)
+        binding.btnModernBack.setOnClickListener {
+            if (!navController.popBackStack()) {
+                navigateToModernDestination(R.id.homeFragment, isTab = true)
+            }
+        }
+
+        binding.btnModernTopBell.attachSpringPress(settings)
+        binding.btnModernTopBell.setOnClickListener {
+            if (navController.currentDestination?.id != R.id.notificationsFragment) {
+                navigateToModernDestination(R.id.notificationsFragment, isTab = false)
+            }
+        }
+
+        binding.btnModernTopSettings.attachSpringPress(settings)
+        binding.btnModernTopSettings.setOnClickListener {
+            if (navController.currentDestination?.id != R.id.settingsFragment) {
+                navigateToModernDestination(R.id.settingsFragment, isTab = false)
+            }
+        }
+    }
+
+    private fun navigateToModernDestination(destId: Int, isTab: Boolean) {
+        val navOptions = buildScreenNavOptions(popUpToHome = true)
+        if (isTab) {
+            currentTabIndex = tabOrder.indexOf(destId).coerceAtLeast(0)
+        }
+        navController.navigate(destId, null, navOptions)
+    }
+
+    private fun updateModernDockSelection(destinationId: Int?, accentColor: Int) {
+        if (!isModernUi) return
+        val secondary = ContextCompat.getColor(this, R.color.modern_text_secondary)
+        val primary = ContextCompat.getColor(this, R.color.modern_text_primary)
+        val activeBgTint = ColorStateList.valueOf(ColorUtils.setAlphaComponent(accentColor, 44))
+
+        val tabs = listOf(
+            Triple(binding.tabModernHome, binding.ivDockHome to binding.tvDockHome, R.id.homeFragment),
+            Triple(binding.tabModernRealms, binding.ivDockRealms to binding.tvDockRealms, R.id.worldMapFragment),
+            Triple(binding.tabModernLab, binding.ivDockLab to binding.tvDockLab, R.id.practiceFragment),
+            Triple(binding.tabModernSanctuary, binding.ivDockSanctuary to binding.tvDockSanctuary, R.id.petFragment),
+        )
+
+        var matchedDockTab = false
+        tabs.forEach { (container, pair, destId) ->
+            val (iconView, textView) = pair
+            val selected = (destinationId == destId)
+            if (selected) {
+                matchedDockTab = true
+                container.setBackgroundResource(R.drawable.bg_modern_dock_active_pill)
+                container.backgroundTintList = activeBgTint
+                iconView.imageTintList = ColorStateList.valueOf(accentColor)
+                textView.setTextColor(primary)
+                textView.setTypeface(null, Typeface.BOLD)
+            } else {
+                container.background = null
+                container.backgroundTintList = null
+                iconView.imageTintList = ColorStateList.valueOf(secondary)
+                textView.setTextColor(secondary)
+                textView.setTypeface(null, Typeface.NORMAL)
+            }
+        }
+
+        binding.ivModernLauncher.imageTintList = ColorStateList.valueOf(
+            if (!matchedDockTab && destinationId != null && destinationId != R.id.homeFragment) accentColor else primary
+        )
+    }
+
+    private fun updateSnowfallOverlay() {
+        val settings = (application as HskQuestApp).container.engineSettingsManager
+        val shouldShow = isModernUi &&
+            settings.snowfallEnabled.value &&
+            !settings.reducedMotionEnabled.value &&
+            currentDestinationId in SNOWFALL_DESTINATIONS
+        binding.snowfallOverlay.setSnowActive(shouldShow)
+    }
+
+    companion object {
+        private val SNOWFALL_DESTINATIONS = setOf(
+            R.id.homeFragment,
+            R.id.worldMapFragment,
+            R.id.petFragment,
+            R.id.gachaFragment,
+            R.id.shopFragment,
+            R.id.characterFragment,
+            R.id.questFragment,
+            R.id.leaderboardFragment,
+            R.id.translatorFragment,
+        )
+    }
+
+    private fun modernTitleFor(destinationId: Int): String = when (destinationId) {
+        R.id.worldMapFragment -> "Realms"
+        R.id.practiceFragment -> "Study Studio"
+        R.id.translatorFragment -> "AI Translator"
+        R.id.petFragment -> "Sanctuary"
+        R.id.questFragment -> "Daily Quests"
+        R.id.gachaFragment -> "Celestial Summon"
+        R.id.shopFragment -> "Market"
+        R.id.leaderboardFragment -> "Weekly League"
+        R.id.characterFragment -> "Hero Profile"
+        R.id.notificationsFragment -> "Alerts"
+        R.id.settingsFragment -> "Settings"
+        else -> getString(R.string.app_name)
+    }
+
+    private fun showModernLauncherSheet() {
+        modernLauncherSheet?.dismiss()
+        val settings = (application as HskQuestApp).container.engineSettingsManager
+        val sheet = BottomSheetDialog(this)
+        val sb = SheetModernLauncherBinding.inflate(layoutInflater)
+
+        val player = latestPlayer
+        if (player != null) {
+            sb.tvLauncherUsername.text = player.username
+            sb.tvLauncherMeta.text = "Lv. ${player.stats.level} · HSK ${player.hskTarget} · ${
+                player.stats.league.replaceFirstChar { it.uppercase() }
+            }"
+            val activePet = (application as HskQuestApp).container.petRepository.cachedActivePet
+            AvatarLoader.loadAvatar(
+                imageView = sb.ivLauncherAvatar,
+                fallbackView = sb.ivLauncherAvatarFallback,
+                avatarUrl = player.avatarUrl,
+                userId = player.userId,
+                fallbackPetType = activePet?.petType,
+                fallbackPetSpriteKey = activePet?.spriteKey,
+            )
+        } else {
+            sb.tvLauncherUsername.text = getString(R.string.app_name)
+            sb.tvLauncherMeta.text = getString(R.string.nav_header_tagline)
+            sb.ivLauncherAvatar.visibility = View.GONE
+            sb.ivLauncherAvatarFallback.visibility = View.VISIBLE
+        }
+        sb.tvLauncherNotifSub.text = if (latestUnreadCount > 0) {
+            "$latestUnreadCount unread"
+        } else {
+            "All caught up"
+        }
+
+        val destinations = listOf(
+            sb.cardLauncherProfile to R.id.characterFragment,
+            sb.tileLauncherQuests to R.id.questFragment,
+            sb.tileLauncherGacha to R.id.gachaFragment,
+            sb.tileLauncherShop to R.id.shopFragment,
+            sb.tileLauncherLens to R.id.cameraOcrFragment,
+            sb.tileLauncherTranslator to R.id.translatorFragment,
+            sb.tileLauncherLeaderboard to R.id.leaderboardFragment,
+            sb.tileLauncherNotifications to R.id.notificationsFragment,
+            sb.tileLauncherProfile to R.id.characterFragment,
+            sb.tileLauncherSettings to R.id.settingsFragment,
+        )
+        destinations.forEach { (view, destId) ->
+            view.attachSpringPress(settings)
+            view.setOnClickListener {
+                sheet.dismiss()
+                if (navController.currentDestination?.id != destId) {
+                    navigateToModernDestination(destId, isTab = false)
+                }
+            }
+        }
+
+        sb.btnLauncherLogout.attachSpringPress(settings)
+        sb.btnLauncherLogout.setOnClickListener {
+            sheet.dismiss()
+            ModernDialogHelper.createConfirmDialog(
+                context = this,
+                title = "Sign Out?",
+                message = "Are you sure you want to sign out of MaoCAT?",
+                positiveText = "Sign Out",
+                negativeText = "Cancel",
+                iconRes = R.drawable.ic_modern_retreat_crest,
+                isDestructive = true,
+                onPositive = {
+                    lifecycleScope.launch {
+                        performFullLogoutAndRedirectToLogin(showExpiredToast = false)
+                    }
+                },
+            ).show()
+        }
+
+        sheet.setOnDismissListener {
+            if (modernLauncherSheet === sheet) {
+                modernLauncherSheet = null
+            }
+        }
+        modernLauncherSheet = sheet
+        sheet.setContentView(sb.root)
+        sheet.applyModernSheetChrome()
+        sheet.show()
     }
 
     /**
      * Plays a tactile spring pop animation on the selected BottomNavigationView tab item.
      */
     private fun animateBottomTabSelection(itemId: Int) {
+        if ((application as HskQuestApp).container.engineSettingsManager.reducedMotionEnabled.value) {
+            return
+        }
         val itemView = binding.bottomNav.findViewById<View>(itemId) ?: return
         itemView.animate().cancel()
         itemView.scaleX = 0.90f
@@ -390,8 +773,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun setBottomNavVisible(visible: Boolean) {
-        binding.bottomNav.translationY = 0f
-        binding.bottomNav.visibility = if (visible) View.VISIBLE else View.GONE
+        if (isModernUi) {
+            binding.bottomNav.visibility = View.GONE
+            binding.modernFloatingDockContainer.visibility =
+                if (visible && !isImmersiveScreen) View.VISIBLE else View.GONE
+        } else {
+            binding.bottomNav.translationY = 0f
+            binding.bottomNav.visibility = if (visible) View.VISIBLE else View.GONE
+        }
     }
 
     fun slideHideBottomNav() {
@@ -418,21 +807,41 @@ class MainActivity : AppCompatActivity() {
         val extraTopBufferPx = (resources.displayMetrics.density * 4).toInt()
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.mainContentContainer) { view, insets ->
-            val bars = insets.getInsets(
+            val sysBars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
-                    WindowInsetsCompat.Type.displayCutout() or
-                    WindowInsetsCompat.Type.ime()
+                    WindowInsetsCompat.Type.displayCutout()
             )
+            val imeBars = insets.getInsets(WindowInsetsCompat.Type.ime())
             val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+
+            systemTopInsetPx = sysBars.top + extraTopBufferPx
+            systemBottomInsetPx = sysBars.bottom
+            systemLeftInsetPx = sysBars.left
+            systemRightInsetPx = sysBars.right
+            imeBottomInsetPx = imeBars.bottom
+
             if (!isImmersiveScreen) {
-                binding.bottomNav.visibility = if (imeVisible) View.GONE else View.VISIBLE
+                if (isModernUi) {
+                    binding.bottomNav.visibility = View.GONE
+                    binding.modernFloatingDockContainer.visibility = if (imeVisible) View.GONE else View.VISIBLE
+                } else {
+                    binding.bottomNav.visibility = if (imeVisible) View.GONE else View.VISIBLE
+                }
             }
-            view.updatePadding(
-                left = bars.left,
-                top = bars.top + extraTopBufferPx,
-                right = bars.right,
-                bottom = bars.bottom,
-            )
+
+            if (isModernUi) {
+                // True edge-to-edge: let AmbientBackdropView render full-bleed behind status & gesture bars
+                view.updatePadding(0, 0, 0, 0)
+                applyModernEdgeToEdgeInsets()
+            } else {
+                val bottomPad = maxOf(sysBars.bottom, imeBars.bottom)
+                view.updatePadding(
+                    left = sysBars.left,
+                    top = sysBars.top + extraTopBufferPx,
+                    right = sysBars.right,
+                    bottom = bottomPad,
+                )
+            }
             insets
         }
 
@@ -452,5 +861,40 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNav) { _, insets ->
             insets
         }
+    }
+
+    private fun applyModernEdgeToEdgeInsets() {
+        if (!isModernUi) return
+        (binding.modernTopBar.layoutParams as? ConstraintLayout.LayoutParams)?.let { lp ->
+            if (lp.topMargin != systemTopInsetPx) {
+                lp.topMargin = systemTopInsetPx
+                binding.modernTopBar.layoutParams = lp
+            }
+        }
+        val dockBottomMargin = (12 * resources.displayMetrics.density).toInt() + systemBottomInsetPx
+        (binding.modernFloatingDockContainer.layoutParams as? ConstraintLayout.LayoutParams)?.let { lp ->
+            if (lp.bottomMargin != dockBottomMargin) {
+                lp.bottomMargin = dockBottomMargin
+                binding.modernFloatingDockContainer.layoutParams = lp
+            }
+        }
+        val navTopPad = if (isShowingModernTopBar) 0 else systemTopInsetPx
+        val navBottomPad = when {
+            imeBottomInsetPx > 0 -> imeBottomInsetPx
+            isImmersiveScreen -> systemBottomInsetPx
+            else -> 0
+        }
+        binding.navHostFragment.updatePadding(
+            left = systemLeftInsetPx,
+            top = navTopPad,
+            right = systemRightInsetPx,
+            bottom = navBottomPad,
+        )
+    }
+
+    override fun onDestroy() {
+        modernLauncherSheet?.dismiss()
+        modernLauncherSheet = null
+        super.onDestroy()
     }
 }

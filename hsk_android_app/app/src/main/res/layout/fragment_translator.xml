@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/translator_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/hqScreenBg"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="12dp">
+
+    <!-- 2-Language Pair Selector Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/hqCardBg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="8dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_select_lang_a"
+            style="@style/HqButton.Outlined.Compact"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:minHeight="40dp"
+            android:paddingHorizontal="10dp"
+            android:text="Mandarin (中文)"
+            android:textColor="@color/hq_sky"
+            android:textSize="12sp"
+            app:cornerRadius="10dp"
+            app:strokeColor="@color/hq_stroke_light" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_swap_langs"
+            style="@style/HqButton.Outlined.Compact"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginHorizontal="6dp"
+            android:contentDescription="Swap languages"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="40dp"
+            android:minHeight="40dp"
+            android:padding="0dp"
+            android:text="⇄"
+            android:textColor="@color/hq_gold"
+            android:textSize="16sp"
+            app:cornerRadius="10dp"
+            app:strokeColor="@color/hq_stroke_gold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_select_lang_b"
+            style="@style/HqButton.Outlined.Compact"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:minHeight="40dp"
+            android:paddingHorizontal="10dp"
+            android:text="Indonesian"
+            android:textColor="@color/hq_jade"
+            android:textSize="12sp"
+            app:cornerRadius="10dp"
+            app:strokeColor="@color/hq_stroke_light" />
+    </LinearLayout>
+
+    <!-- Mode Switcher: Voice Conversation vs Text-to-Text -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_mode_voice"
+            style="@style/HqButton.Primary.Compact"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:minHeight="38dp"
+            android:text="🎙 Voice Live"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_mode_text"
+            style="@style/HqButton.Outlined.Compact"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:minHeight="38dp"
+            android:text="🌐 Text Translate"
+            android:textColor="@color/hq_text_secondary"
+            android:textSize="12sp"
+            app:strokeColor="@color/hq_stroke_gold" />
+    </LinearLayout>
+
+    <!-- VOICE MODE PANEL -->
+    <LinearLayout
+        android:id="@+id/layout_voice_mode"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/hqCardBg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
+
+            <TextView
+                android:id="@+id/tv_voice_turn_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/hq_gold"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                tools:text="Auto-detect: Mandarin ⇄ Indonesian" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switch_auto_speak"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Auto TTS"
+                android:textColor="@color/hq_text_secondary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/btn_clear_voice_history"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="4dp"
+                android:text="Clear"
+                android:textColor="@color/hq_crimson"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_voice_bubbles"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="6dp" />
+
+            <LinearLayout
+                android:id="@+id/layout_voice_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:background="?attr/hqCardBg"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="22dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🌐"
+                    android:textSize="32sp" />
+
+                <TextView
+                    style="@style/HqText.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Two-Way AI Voice Interpreter"
+                    android:textColor="@color/hq_gold"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Tap Auto Mic to let AI detect which of your two selected languages is spoken, or tap either side mic directly during turn-taking."
+                    android:textColor="@color/hq_text_secondary"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Mic Status + Live Volume -->
+        <TextView
+            android:id="@+id/tv_voice_recording_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="Tap a mic to speak · Tap again when finished"
+            android:textColor="@color/hq_text_secondary"
+            android:textSize="11.5sp" />
+
+        <ProgressBar
+            android:id="@+id/progress_voice_level"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="5dp"
+            android:layout_marginTop="4dp"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="@color/hq_jade" />
+
+        <!-- Bottom 3-Mic Turn-Taking Dock -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_mic_lang_a"
+                style="@style/HqButton.Outlined.Compact"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="🎙 中文"
+                android:textColor="@color/hq_sky"
+                android:textSize="12.5sp"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/hq_stroke_sky" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_mic_auto"
+                style="@style/HqButton.Primary"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginHorizontal="8dp"
+                android:layout_weight="1.35"
+                android:minHeight="52dp"
+                android:text="🎙 Auto ⇄"
+                android:textSize="13.5sp"
+                app:cornerRadius="14dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_mic_lang_b"
+                style="@style/HqButton.Outlined.Compact"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="🎙 ID"
+                android:textColor="@color/hq_jade"
+                android:textSize="12.5sp"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/hq_stroke_jade" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- TEXT MODE PANEL -->
+    <ScrollView
+        android:id="@+id/layout_text_mode"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/hqCardBg"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <EditText
+                    android:id="@+id/et_translate_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@android:color/transparent"
+                    android:gravity="top|start"
+                    android:hint="Type in either selected language (auto-detected)..."
+                    android:importantForAutofill="no"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:minLines="4"
+                    android:textColor="@color/hq_text_primary"
+                    android:textColorHint="@color/hq_text_muted"
+                    android:textSize="15sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_clear_text"
+                        style="@style/HqButton.Outlined.Compact"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="8dp"
+                        android:minHeight="38dp"
+                        android:text="Clear"
+                        android:textColor="@color/hq_text_secondary"
+                        android:textSize="12sp" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <ProgressBar
+                        android:id="@+id/progress_text_translate"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="10dp"
+                        android:indeterminateTint="@color/hq_gold"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_run_text_translate"
+                        style="@style/HqButton.Primary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:minHeight="40dp"
+                        android:paddingHorizontal="18dp"
+                        android:text="Translate"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/card_text_result"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="?attr/hqCardFeaturedBg"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    android:id="@+id/tv_text_result_lang"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/hqStatPillBg"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:textColor="@color/hq_jade"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    tools:text="Indonesian → Mandarin (中文)" />
+
+                <TextView
+                    android:id="@+id/tv_text_source_pinyin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textColor="@color/hq_text_secondary"
+                    android:textSize="12.5sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tv_text_result_output"
+                    style="@style/HqText.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/hq_text_primary"
+                    android:textSize="20sp"
+                    tools:text="请问地铁站在哪里？" />
+
+                <TextView
+                    android:id="@+id/tv_text_result_pinyin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/hq_jade"
+                    android:textSize="14sp"
+                    android:visibility="gone"
+                    tools:text="Qǐngwèn dìtiězhàn zài nǎlǐ?"
+                    tools:visibility="visible" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_text_speak"
+                        style="@style/HqButton.Outlined.Compact"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:minHeight="38dp"
+                        android:text="🔊 Listen"
+                        android:textColor="@color/hq_gold"
+                        android:textSize="12.5sp"
+                        app:strokeColor="@color/hq_stroke_gold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_text_copy"
+                        style="@style/HqButton.Outlined.Compact"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_weight="1"
+                        android:minHeight="38dp"
+                        android:text="Copy"
+                        android:textColor="@color/hq_text_secondary"
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

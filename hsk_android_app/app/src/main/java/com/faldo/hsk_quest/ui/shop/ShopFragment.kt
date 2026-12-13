@@ -29,8 +29,15 @@ import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.data.model.InventoryItem
 import com.faldo.hsk_quest.data.model.ShopItem
 import com.faldo.hsk_quest.databinding.FragmentShopBinding
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernSheetChrome
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrColor
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrRes
 import com.faldo.hsk_quest.util.Sfx
 import com.faldo.hsk_quest.util.SpriteAnimator
+import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.readableError
 import com.faldo.hsk_quest.util.showHqToast
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -59,6 +66,7 @@ class ShopFragment : Fragment() {
     private var detailSheet: BottomSheetDialog? = null
     private var detailAnimator: SpriteAnimator? = null
     private val checkoutRowAnimators = mutableListOf<SpriteAnimator>()
+    private var lastRenderedMode: ShopScreenMode? = null
 
     private val loadingTips = listOf(
         "💡 Economy Tip: Higher-tier dishes like Peking Roast Duck restore 10.0 HP per Coin — 2.5x more efficient than Warm Rice Balls!",
@@ -73,7 +81,13 @@ class ShopFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentShopBinding.inflate(inflater, container, false)
+        val layoutRes = if (requireContext().isModernTheme()) {
+            R.layout.fragment_shop_modern
+        } else {
+            R.layout.fragment_shop
+        }
+        val root = inflater.inflate(layoutRes, container, false)
+        _binding = FragmentShopBinding.bind(root)
         return binding.root
     }
 
@@ -86,6 +100,20 @@ class ShopFragment : Fragment() {
         observeViewModel()
 
         (activity as? MainActivity)?.attachScrollListener(binding.layoutShopHub)
+        binding.layoutShopHub.applyModernFloatingDockPadding()
+        binding.rvShopItems.applyModernFloatingDockPadding()
+        if (requireContext().isModernTheme()) {
+            (binding.cardFloatingCheckoutBar.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+                lp.bottomMargin = dp(80)
+                binding.cardFloatingCheckoutBar.layoutParams = lp
+            }
+            (binding.btnConfirmCheckout.parent as? ViewGroup)?.let { row ->
+                (row.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+                    lp.bottomMargin = dp(80)
+                    row.layoutParams = lp
+                }
+            }
+        }
     }
 
     private fun setupHubAndNavigation() {
@@ -116,6 +144,21 @@ class ShopFragment : Fragment() {
         binding.cardStoreBag.setOnClickListener {
             viewModel.openStore(ShopFilter.BAG)
         }
+
+        val settings = appContainer.engineSettingsManager
+        listOf(
+            binding.btnShopBack,
+            binding.btnShopRetry,
+            binding.btnShopCart,
+            binding.cardStorePotions,
+            binding.cardStoreFood,
+            binding.cardStorePetFood,
+            binding.cardStoreBag,
+            binding.btnFeedInSanctuary,
+            binding.btnProceedCheckout,
+            binding.btnClearCart,
+            binding.btnConfirmCheckout,
+        ).forEach { it.attachSpringPress(settings) }
 
         binding.btnFeedInSanctuary.setOnClickListener {
             val navOptions = androidx.navigation.NavOptions.Builder()
@@ -191,6 +234,7 @@ class ShopFragment : Fragment() {
             },
         )
         binding.rvShopItems.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvShopItems.itemAnimator = null
         binding.rvShopItems.adapter = adapter
     }
 
@@ -198,43 +242,40 @@ class ShopFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
+                    val isModern = requireContext().isModernTheme()
                     viewModel.coins.collect { coins ->
-                        binding.tvShopCoins.text = "🪙 %,d".format(coins)
+                        binding.tvShopCoins.text = if (isModern) "%,d".format(coins) else "🪙 %,d".format(coins)
                         renderCartAndCheckoutUi()
                     }
                 }
 
                 launch {
+                    val isModern = requireContext().isModernTheme()
                     viewModel.diamonds.collect { diamonds ->
-                        binding.tvShopDiamonds.text = "💎 %,d".format(diamonds)
+                        binding.tvShopDiamonds.text = if (isModern) "%,d".format(diamonds) else "💎 %,d".format(diamonds)
                         renderCartAndCheckoutUi()
                     }
                 }
 
                 launch {
+                    val isModern = requireContext().isModernTheme()
                     viewModel.hp.collect { hp ->
                         val maxHp = viewModel.maxHp.value
-                        binding.tvShopHp.text = "❤️ $hp/$maxHp"
+                        binding.tvShopHp.text = if (isModern) "$hp/$maxHp" else "❤️ $hp/$maxHp"
                     }
                 }
 
                 launch {
+                    val isModern = requireContext().isModernTheme()
                     viewModel.maxHp.collect { maxHp ->
                         val hp = viewModel.hp.value
-                        binding.tvShopHp.text = "❤️ $hp/$maxHp"
+                        binding.tvShopHp.text = if (isModern) "$hp/$maxHp" else "❤️ $hp/$maxHp"
                     }
                 }
 
                 launch {
-                    viewModel.screenMode.collect { mode ->
-                        updateScreenModeUi(mode)
-                    }
-                }
-
-                launch {
-                    viewModel.filter.collect { filter ->
-                        updateStoreHeader(filter)
-                        renderCartAndCheckoutUi()
+                    viewModel.screenState.collect { state ->
+                        renderScreenState(state)
                     }
                 }
 
@@ -251,26 +292,15 @@ class ShopFragment : Fragment() {
                 }
 
                 launch {
+                    val isModern = requireContext().isModernTheme()
                     viewModel.inventoryItems.collect { inv ->
                         val totalOwned = inv.sumOf { it.quantity }
-                        binding.tvHubBagCount.text = if (totalOwned > 0) {
-                            "$totalOwned Owned →"
-                        } else {
-                            "Empty →"
+                        binding.tvHubBagCount.text = when {
+                            isModern && totalOwned > 0 -> "$totalOwned Owned"
+                            isModern -> "Empty"
+                            totalOwned > 0 -> "$totalOwned Owned →"
+                            else -> "Empty →"
                         }
-                    }
-                }
-
-                launch {
-                    viewModel.uiItems.collect { items ->
-                        adapter.submitList(items)
-                        renderEmptyOrErrorState(items, viewModel.filter.value, viewModel.catalogError.value)
-                    }
-                }
-
-                launch {
-                    viewModel.catalogError.collect { err ->
-                        renderEmptyOrErrorState(viewModel.uiItems.value, viewModel.filter.value, err)
                     }
                 }
 
@@ -295,39 +325,62 @@ class ShopFragment : Fragment() {
         }
     }
 
-    private fun updateScreenModeUi(mode: ShopScreenMode) {
-        when (mode) {
+    private fun renderScreenState(state: ShopScreenState) {
+        val isModeTransition = lastRenderedMode != null && lastRenderedMode != state.mode
+        lastRenderedMode = state.mode
+        when (state.mode) {
             ShopScreenMode.HUB -> {
                 binding.btnShopBack.visibility = View.GONE
-                binding.layoutShopHub.visibility = View.VISIBLE
                 binding.layoutShopCatalog.visibility = View.GONE
                 binding.layoutShopCheckout.visibility = View.GONE
-                animateShopContainer(binding.layoutShopHub)
                 adapter.submitList(emptyList())
+                binding.layoutShopHub.visibility = View.VISIBLE
+                if (isModeTransition) {
+                    animateShopContainer(binding.layoutShopHub)
+                }
             }
             ShopScreenMode.STORE_CATALOG -> {
+                val isModern = requireContext().isModernTheme()
                 binding.btnShopBack.visibility = View.VISIBLE
-                binding.btnShopBack.text = "← Hub"
+                binding.btnShopBack.text = if (isModern) "Back to Wings" else "← Hub"
                 binding.layoutShopHub.visibility = View.GONE
-                binding.layoutShopCatalog.visibility = View.VISIBLE
                 binding.layoutShopCheckout.visibility = View.GONE
-                binding.rvShopItems.scrollToPosition(0)
-                updateStoreHeader(viewModel.filter.value)
-                animateShopContainer(binding.layoutShopCatalog)
+                updateStoreHeader(state.filter)
+
+                // Apply rows synchronously before revealing container so old store rows never flash
+                adapter.submitList(state.items)
+                renderEmptyOrErrorState(state.items, state.filter, state.catalogError)
+
+                val wasHidden = binding.layoutShopCatalog.visibility != View.VISIBLE
+                if (wasHidden) {
+                    binding.rvShopItems.scrollToPosition(0)
+                    binding.layoutShopCatalog.visibility = View.VISIBLE
+                    if (isModeTransition) {
+                        animateShopContainer(binding.layoutShopCatalog)
+                    }
+                }
             }
             ShopScreenMode.CHECKOUT -> {
+                val isModern = requireContext().isModernTheme()
                 binding.btnShopBack.visibility = View.VISIBLE
-                binding.btnShopBack.text = "← Back"
+                binding.btnShopBack.text = if (isModern) "Back" else "← Back"
                 binding.layoutShopHub.visibility = View.GONE
                 binding.layoutShopCatalog.visibility = View.GONE
                 binding.layoutShopCheckout.visibility = View.VISIBLE
-                animateShopContainer(binding.layoutShopCheckout)
+                if (isModeTransition) {
+                    animateShopContainer(binding.layoutShopCheckout)
+                }
             }
         }
         renderCartAndCheckoutUi()
     }
 
     private fun animateShopContainer(target: View) {
+        if (appContainer.engineSettingsManager.reducedMotionEnabled.value) {
+            target.alpha = 1f
+            target.translationY = 0f
+            return
+        }
         target.alpha = 0f
         target.translationY = 14f
         target.animate()
@@ -338,29 +391,30 @@ class ShopFragment : Fragment() {
     }
 
     private fun updateStoreHeader(filter: ShopFilter) {
+        val isModern = requireContext().isModernTheme()
         when (filter) {
             ShopFilter.ELIXIR -> {
-                binding.tvStoreTitle.text = "🧪 Crimson Apothecary (万灵丹坊)"
+                binding.tvStoreTitle.text = if (isModern) "Crimson Apothecary · 万灵丹坊" else "🧪 Crimson Apothecary (万灵丹坊)"
                 binding.tvStoreSubtitle.text =
                     "Tap any potion for full stats & lore · Restores 25%–100% Max HP in battle"
             }
             ShopFilter.FOOD -> {
-                binding.tvStoreTitle.text = "🍜 Imperial Pavilion Tavern (御膳酒楼)"
+                binding.tvStoreTitle.text = if (isModern) "Imperial Pavilion Tavern · 御膳酒楼" else "🍜 Imperial Pavilion Tavern (御膳酒楼)"
                 binding.tvStoreSubtitle.text =
                     "Tap any dish for full stats & lore · Higher-tier dishes give up to 10.0 HP/Coin!"
             }
             ShopFilter.PET_FOOD -> {
-                binding.tvStoreTitle.text = "🐾 Spirit Beast Menagerie (灵兽仙苑)"
+                binding.tvStoreTitle.text = if (isModern) "Spirit Beast Menagerie · 灵兽仙苑" else "🐾 Spirit Beast Menagerie (灵兽仙苑)"
                 binding.tvStoreSubtitle.text =
-                    "Tap any delicacy for full stats & lore · Higher-tier treats give more ❤️/Coin!"
+                    "Tap any delicacy for full stats & lore · Higher-tier treats give more Bond/Coin!"
             }
             ShopFilter.BAG -> {
-                binding.tvStoreTitle.text = "🎒 Adventurer's Satchel (行囊背包)"
+                binding.tvStoreTitle.text = if (isModern) "Adventurer's Satchel · 行囊背包" else "🎒 Adventurer's Satchel (行囊背包)"
                 binding.tvStoreSubtitle.text =
                     "Consume owned meals or potions to restore Hero HP before your next battle"
             }
             ShopFilter.ALL -> {
-                binding.tvStoreTitle.text = "⛩️ Imperial Market Catalog"
+                binding.tvStoreTitle.text = if (isModern) "Imperial Market Catalog" else "⛩️ Imperial Market Catalog"
                 binding.tvStoreSubtitle.text =
                     "Tap any item for full stats & lore · Use (−) 1 (+) to add to cart"
             }
@@ -368,11 +422,12 @@ class ShopFragment : Fragment() {
     }
 
     private fun renderCartAndCheckoutUi() {
+        val isModern = requireContext().isModernTheme()
         val cartMap = viewModel.cart.value
         val catalogById = viewModel.catalogItems.value.associateBy { it.id }
 
         val totalQty = cartMap.values.sum()
-        binding.btnShopCart.text = "🛒 $totalQty"
+        binding.btnShopCart.text = if (isModern) "$totalQty" else "🛒 $totalQty"
 
         var totalCoins = 0
         var totalDiamonds = 0
@@ -390,16 +445,16 @@ class ShopFragment : Fragment() {
         }
 
         val costParts = mutableListOf<String>()
-        if (totalCoins > 0) costParts.add("%,d 🪙".format(totalCoins))
-        if (totalDiamonds > 0) costParts.add("%,d 💎".format(totalDiamonds))
-        val costText = if (costParts.isEmpty()) "0 🪙" else costParts.joinToString(" + ")
+        if (totalCoins > 0) costParts.add(if (isModern) "%,d Coins".format(totalCoins) else "%,d 🪙".format(totalCoins))
+        if (totalDiamonds > 0) costParts.add(if (isModern) "%,d Gems".format(totalDiamonds) else "%,d 💎".format(totalDiamonds))
+        val costText = if (costParts.isEmpty()) (if (isModern) "0 Coins" else "0 🪙") else costParts.joinToString(" + ")
 
         // Floating checkout bar in Store Catalog
         val showFloatingBar = viewModel.screenMode.value == ShopScreenMode.STORE_CATALOG &&
             viewModel.filter.value != ShopFilter.BAG &&
             totalQty > 0
         binding.cardFloatingCheckoutBar.visibility = if (showFloatingBar) View.VISIBLE else View.GONE
-        binding.tvFloatingCartSummary.text = "🛒 $totalQty Item(s) · $costText"
+        binding.tvFloatingCartSummary.text = if (isModern) "$totalQty Item(s) · $costText" else "🛒 $totalQty Item(s) · $costText"
 
         // Populate Checkout Screen if visible
         if (viewModel.screenMode.value == ShopScreenMode.CHECKOUT) {
@@ -409,7 +464,7 @@ class ShopFragment : Fragment() {
             val benefitParts = mutableListOf<String>()
             if (totalFlatHp > 0) benefitParts.add("+$totalFlatHp Hero HP")
             if (totalPotionsCount > 0) benefitParts.add("${totalPotionsCount}x % Max HP Battle Potion(s)")
-            if (totalAffection > 0) benefitParts.add("+$totalAffection ❤️ Pet Affection")
+            if (totalAffection > 0) benefitParts.add(if (isModern) "+$totalAffection Pet Bond" else "+$totalAffection ❤️ Pet Affection")
             binding.tvCheckoutTotalHeal.text = if (benefitParts.isNotEmpty()) {
                 "Total Value: ${benefitParts.joinToString(" · ")}"
             } else {
@@ -421,15 +476,21 @@ class ShopFragment : Fragment() {
             val remCoins = viewModel.coins.value - totalCoins
             val remDiamonds = viewModel.diamonds.value - totalDiamonds
             val canAfford = remCoins >= 0 && remDiamonds >= 0
-            binding.tvCheckoutBalanceAfter.text = if (canAfford) {
-                "Balance After Payment: %,d 🪙 · %,d 💎".format(remCoins, remDiamonds)
-            } else {
-                "⚠️ Insufficient Funds! Balance After: %,d 🪙 · %,d 💎".format(remCoins, remDiamonds)
+            binding.tvCheckoutBalanceAfter.text = when {
+                isModern && canAfford -> "Balance After: %,d Coins · %,d Gems".format(remCoins, remDiamonds)
+                isModern -> "Insufficient Funds · Balance After: %,d Coins · %,d Gems".format(remCoins, remDiamonds)
+                canAfford -> "Balance After Payment: %,d 🪙 · %,d 💎".format(remCoins, remDiamonds)
+                else -> "⚠️ Insufficient Funds! Balance After: %,d 🪙 · %,d 💎".format(remCoins, remDiamonds)
             }
             binding.tvCheckoutBalanceAfter.setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    if (canAfford) R.color.hq_text_secondary else R.color.hq_crimson,
+                    when {
+                        canAfford && isModern -> R.color.modern_text_secondary
+                        canAfford -> R.color.hq_text_secondary
+                        isModern -> R.color.modern_crimson
+                        else -> R.color.hq_crimson
+                    },
                 ),
             )
             binding.btnConfirmCheckout.isEnabled = canAfford && totalQty > 0
@@ -446,13 +507,16 @@ class ShopFragment : Fragment() {
         val container = binding.llCheckoutItems
         container.removeAllViews()
         val ctx = requireContext()
+        val settings = appContainer.engineSettingsManager
+        val cardBgRes = ctx.resolveAttrRes(R.attr.hqCardBg, R.drawable.bg_card)
+        val statBgRes = ctx.resolveAttrRes(R.attr.hqStatPillBg, R.drawable.bg_stat_box)
 
         for ((itemId, qty) in cartMap) {
             val item = catalogById[itemId] ?: continue
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setBackgroundResource(R.drawable.bg_card)
+                setBackgroundResource(cardBgRes)
                 val pad = dp(10)
                 setPadding(pad, pad, pad, pad)
                 layoutParams = LinearLayout.LayoutParams(
@@ -464,7 +528,7 @@ class ShopFragment : Fragment() {
             }
 
             val iconBox = FrameLayout(ctx).apply {
-                setBackgroundResource(R.drawable.bg_stat_box)
+                setBackgroundResource(statBgRes)
                 layoutParams = LinearLayout.LayoutParams(dp(42), dp(42))
             }
             val spriteMeta = SpriteAnimator.resolveShopItemSprite(ctx, item.spriteRes, item.id)
@@ -545,8 +609,9 @@ class ShopFragment : Fragment() {
                 textSize = 15f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
-                setBackgroundResource(R.drawable.bg_stat_box)
+                setBackgroundResource(statBgRes)
                 layoutParams = LinearLayout.LayoutParams(dp(28), dp(28))
+                attachSpringPress(settings)
                 setOnClickListener { viewModel.updateCartQuantity(item.id, -1) }
             }
             val tvQty = TextView(ctx).apply {
@@ -563,8 +628,9 @@ class ShopFragment : Fragment() {
                 textSize = 15f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
-                setBackgroundResource(R.drawable.bg_stat_box)
+                setBackgroundResource(statBgRes)
                 layoutParams = LinearLayout.LayoutParams(dp(28), dp(28))
+                attachSpringPress(settings)
                 setOnClickListener { viewModel.updateCartQuantity(item.id, 1) }
             }
 
@@ -602,11 +668,15 @@ class ShopFragment : Fragment() {
         detailAnimator = null
 
         val ctx = requireContext()
+        val isModern = ctx.isModernTheme()
+        val settings = appContainer.engineSettingsManager
+        val sheetBgRes = ctx.resolveAttrRes(R.attr.hqSheetBg, R.drawable.bg_card_gold_border)
+        val statBgRes = ctx.resolveAttrRes(R.attr.hqStatPillBg, R.drawable.bg_stat_box)
         val sheet = BottomSheetDialog(ctx)
 
         val root = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_card_gold_border)
+            setBackgroundResource(sheetBgRes)
             val pad = dp(18)
             setPadding(pad, pad, pad, pad)
         }
@@ -618,7 +688,7 @@ class ShopFragment : Fragment() {
         }
 
         val iconBox = FrameLayout(ctx).apply {
-            setBackgroundResource(R.drawable.bg_stat_box)
+            setBackgroundResource(statBgRes)
             layoutParams = LinearLayout.LayoutParams(dp(60), dp(60))
         }
 
@@ -734,7 +804,7 @@ class ShopFragment : Fragment() {
         // Stats Breakdown Card
         val statsBox = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_stat_box)
+            setBackgroundResource(statBgRes)
             val pad = dp(12)
             setPadding(pad, pad, pad, pad)
             layoutParams = LinearLayout.LayoutParams(
@@ -843,8 +913,9 @@ class ShopFragment : Fragment() {
             textSize = 18f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
-            setBackgroundResource(R.drawable.bg_stat_box)
+            setBackgroundResource(statBgRes)
             layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+            attachSpringPress(settings)
             setOnClickListener {
                 viewModel.updateCartQuantity(item.id, -1)
                 tvPopupQty.text = "${viewModel.cart.value[item.id] ?: 0}"
@@ -857,8 +928,9 @@ class ShopFragment : Fragment() {
             textSize = 18f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_gold))
-            setBackgroundResource(R.drawable.bg_stat_box)
+            setBackgroundResource(statBgRes)
             layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+            attachSpringPress(settings)
             setOnClickListener {
                 viewModel.updateCartQuantity(item.id, 1)
                 tvPopupQty.text = "${viewModel.cart.value[item.id] ?: 0}"
@@ -885,25 +957,31 @@ class ShopFragment : Fragment() {
             textSize = 12f
             insetTop = 0
             insetBottom = 0
+            if (isModern) cornerRadius = dp(18)
             setPadding(dp(8), 0, dp(8), 0)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_primary))
             layoutParams = LinearLayout.LayoutParams(0, dp(42), 1f).apply {
                 marginEnd = dp(6)
             }
+            attachSpringPress(settings)
             setOnClickListener { sheet.dismiss() }
         }
 
         val btnCheckoutNow = MaterialButton(ctx).apply {
-            text = "Checkout 🛒"
+            text = if (isModern) "Checkout ›" else "Checkout 🛒"
             textSize = 12f
             insetTop = 0
             insetBottom = 0
+            if (isModern) cornerRadius = dp(18)
             setPadding(dp(8), 0, dp(8), 0)
-            setBackgroundColor(ContextCompat.getColor(ctx, R.color.hq_gold))
+            setBackgroundColor(
+                if (isModern) ctx.resolveAttrColor(R.attr.hqAccentColor) else ContextCompat.getColor(ctx, R.color.hq_gold)
+            )
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_bg_deep))
             layoutParams = LinearLayout.LayoutParams(0, dp(42), 1f).apply {
                 marginStart = dp(6)
             }
+            attachSpringPress(settings)
             setOnClickListener {
                 if ((viewModel.cart.value[item.id] ?: 0) == 0) {
                     viewModel.updateCartQuantity(item.id, 1)
@@ -927,6 +1005,7 @@ class ShopFragment : Fragment() {
 
         detailSheet = sheet
         sheet.setContentView(root)
+        sheet.applyModernSheetChrome()
         sheet.show()
     }
 
@@ -988,6 +1067,7 @@ class ShopFragment : Fragment() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             _binding?.shopMainContent?.setRenderEffect(null)
         }
+        lastRenderedMode = null
         super.onDestroyView()
         _binding = null
     }

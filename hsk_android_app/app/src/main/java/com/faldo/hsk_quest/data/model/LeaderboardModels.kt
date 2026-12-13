@@ -11,6 +11,9 @@ data class LeaderboardEntry(
     @SerializedName("highest_area_cleared") val highestAreaCleared: Int = 0,
     @SerializedName("weekly_damage") val weeklyDamage: Int,
     @SerializedName("is_me") val isMe: Boolean = false,
+    @SerializedName("avatar_url") val avatarUrl: String? = null,
+    @SerializedName("active_pet_type") val activePetType: String? = null,
+    @SerializedName("active_pet_sprite_key") val activePetSpriteKey: String? = null,
 )
 
 data class WeeklyLeaderboardResponse(

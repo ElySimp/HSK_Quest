@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="132dp"
+    android:height="132dp"
+    android:viewportWidth="132"
+    android:viewportHeight="132">
+    <!-- Apothecary elixir flask & botanical leaf curves for Satchel tile -->
+    <path
+        android:fillColor="#34D399"
+        android:fillAlpha="0.11"
+        android:pathData="M90,54 L102,54 L102,68 L116,92 C119,98 115,108 106,108 L86,108 C77,108 73,98 76,92 L90,68 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M88,54 L104,54 M90,54 L90,68 L76,92 C73,98 77,108 86,108 L106,108 C115,108 119,98 116,92 L102,68 L102,54"
+        android:strokeAlpha="0.22"
+        android:strokeColor="#6EE7B7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.4" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M82,92 Q96,86 110,92"
+        android:strokeAlpha="0.22"
+        android:strokeColor="#A7F3D0"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.5" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M62,112 C62,92 72,78 86,74"
+        android:strokeAlpha="0.12"
+        android:strokeColor="#5EEAD4"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.2" />
+</vector>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="132dp"
+    android:height="132dp"
+    android:viewportWidth="132"
+    android:viewportHeight="132">
+    <!-- Ornate imperial lantern & minted coin arcs for Market tile -->
+    <path
+        android:fillColor="#F4E8D4"
+        android:fillAlpha="0.10"
+        android:pathData="M86,58 C74,64 72,96 86,106 L106,106 C120,96 118,64 106,58 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M96,42 L96,58 M82,58 L110,58 M82,106 L110,106 M96,106 L96,120 M96,60 C86,68 86,96 96,104 M96,60 C106,68 106,96 96,104"
+        android:strokeAlpha="0.24"
+        android:strokeColor="#FDE68A"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.4" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M114,96 m-14,0 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0"
+        android:strokeAlpha="0.14"
+        android:strokeColor="#F4E8D4"
+        android:strokeWidth="1.2" />
+</vector>

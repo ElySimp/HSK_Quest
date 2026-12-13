@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Multi-facet sapphire/cyan gem -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M6.8,4 L17.2,4 L21.5,9.6 L12,20.8 L2.5,9.6 Z" />
+    <!-- Top crown specular facet -->
+    <path
+        android:fillColor="#BAE6FD"
+        android:pathData="M6.8,4 L17.2,4 L15.2,9.6 L8.8,9.6 Z" />
+    <!-- Left pavilion shadow -->
+    <path
+        android:fillColor="#0284C7"
+        android:pathData="M2.5,9.6 L8.8,9.6 L12,20.8 Z" />
+    <!-- Right pavilion mid -->
+    <path
+        android:fillColor="#0EA5E9"
+        android:pathData="M15.2,9.6 L21.5,9.6 L12,20.8 Z" />
+    <!-- Center prism highlight -->
+    <path
+        android:fillColor="#7DD3FC"
+        android:pathData="M8.8,9.6 L15.2,9.6 L12,20.8 Z" />
+    <!-- Specular glint -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.65"
+        android:pathData="M6.8,4 L8.8,9.6 L2.5,9.6 Z" />
+</vector>

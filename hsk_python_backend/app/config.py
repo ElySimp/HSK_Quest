@@ -17,7 +17,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # --- Database (Aiven PostgreSQL) ---
+    # --- Database (PostgreSQL: Docker local or Aiven SSL) ---
     DATABASE_URL: str
     DATABASE_NAME: str = "defaultdb"
     DATABASE_HOST: str = ""
@@ -40,7 +40,7 @@ class Settings(BaseSettings):
 
     @property
     def ca_cert_path(self) -> Path:
-        """Path to the Aiven CA certificate."""
+        """Path to optional external PostgreSQL CA certificate (e.g., Aiven ca.pem)."""
         return Path(__file__).resolve().parent.parent / "ca.pem"
 
 

@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_card_raised"
+    android:background="?attr/hqSheetBg"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -30,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:background="@drawable/bg_stat_box"
+            android:background="?attr/hqStatPillBg"
             android:paddingHorizontal="10dp"
             android:paddingVertical="4dp"
             android:textColor="@color/hq_crimson"
@@ -44,9 +44,39 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="Eat Human Meals here to restore HP before battle, or check your Potions &amp; Pet Treats."
+        android:text="Eat Human Meals to restore HP before battle, or switch to Pet Treats. Potions are for inside battle."
         android:textColor="@color/hq_text_secondary"
         android:textSize="12sp" />
+
+    <!-- Category Pill Tabs (Meals / Treats) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_bag_tab_meals"
+            style="@style/HqButton.Primary.Compact"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:text="🍲 Meals"
+            android:textAllCaps="false"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_bag_tab_treats"
+            style="@style/HqButton.Outlined.Compact"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="🦴 Pet Treats"
+            android:textAllCaps="false"
+            android:textSize="12sp" />
+    </LinearLayout>
 
     <!-- Constrained RecyclerView for Owned Items -->
     <androidx.constraintlayout.widget.ConstraintLayout

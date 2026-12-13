@@ -15,8 +15,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.databinding.FragmentLoginBinding
+import com.faldo.hsk_quest.ui.theme.ModernDialogHelper
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.util.appContainer
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 class LoginFragment : Fragment() {
@@ -34,13 +36,20 @@ class LoginFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentLoginBinding.inflate(inflater, container, false)
+        val layoutRes = if (requireContext().isModernTheme()) {
+            R.layout.fragment_login_modern
+        } else {
+            R.layout.fragment_login
+        }
+        val view = inflater.inflate(layoutRes, container, false)
+        _binding = FragmentLoginBinding.bind(view)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.btnLogin.attachSpringPress(appContainer.engineSettingsManager)
         binding.btnLogin.setOnClickListener { submit() }
         binding.etUsername.doAfterTextChanged { binding.tvError.visibility = View.GONE }
         binding.etPassword.doAfterTextChanged { binding.tvError.visibility = View.GONE }
@@ -78,11 +87,15 @@ class LoginFragment : Fragment() {
     private fun submit() {
         if (!appContainer.networkMonitor.isOnline()) {
             offlineDialog?.dismiss()
-            offlineDialog = MaterialAlertDialogBuilder(requireContext())
-                .setTitle("No Internet Connection")
-                .setMessage("Please connect to the internet to log in.")
-                .setPositiveButton("OK", null)
-                .show()
+            offlineDialog = ModernDialogHelper.createConfirmDialog(
+                context = requireContext(),
+                title = "No Internet Connection",
+                message = "Please connect to the internet to log in.",
+                positiveText = "OK",
+                negativeText = null,
+                iconRes = R.drawable.ic_modern_info,
+                iconTintRes = R.color.modern_sky,
+            ).also { it.show() }
             return
         }
         viewModel.login(

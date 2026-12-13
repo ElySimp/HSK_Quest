@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mochy-inspired dark-first obsidian glass palette -->
+    <color name="modern_bg_obsidian">#FF08090D</color>
+    <color name="modern_surface_glass">#A8141621</color>
+    <color name="modern_surface_raised">#D41B1E2B</color>
+    <color name="modern_surface_sheet">#F512141E</color>
+    <color name="modern_surface_dock">#E812141F</color>
+    <color name="modern_surface_pill">#9C1F2231</color>
+
+    <color name="modern_hairline">#18FFFFFF</color>
+    <color name="modern_hairline_strong">#29FFFFFF</color>
+    <color name="modern_ripple">#24FFFFFF</color>
+
+    <color name="modern_accent_ivory">#FFF4E8D4</color>
+    <color name="modern_accent_on">#FF0C0E14</color>
+    <color name="modern_accent_soft">#26FFFFFF</color>
+
+    <color name="modern_text_primary">#FFF6F7FB</color>
+    <color name="modern_text_secondary">#FFA9AEC0</color>
+    <color name="modern_text_muted">#FF72778B</color>
+
+    <color name="modern_jade">#FF5EEAD4</color>
+    <color name="modern_crimson">#FFFF6B7A</color>
+    <color name="modern_sky">#FF60A5FA</color>
+    <color name="modern_violet">#FFC084FC</color>
+    <color name="modern_progress_track">#22FFFFFF</color>
+</resources>

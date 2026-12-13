@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="132dp"
+    android:height="132dp"
+    android:viewportWidth="132"
+    android:viewportHeight="132">
+    <!-- Subtle imperial scroll & celestial star arcs for Quests tile -->
+    <path
+        android:fillColor="#60A5FA"
+        android:fillAlpha="0.10"
+        android:pathData="M74,64 L118,54 C122,68 122,94 118,114 L74,124 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M74,64 L118,54 M82,78 L112,71 M82,91 L108,85 M82,104 L104,99"
+        android:strokeAlpha="0.22"
+        android:strokeColor="#93C5FD"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.5" />
+    <path
+        android:fillColor="#93C5FD"
+        android:fillAlpha="0.22"
+        android:pathData="M104,34 L106.5,41 L113.5,43.5 L106.5,46 L104,53 L101.5,46 L94.5,43.5 L101.5,41 Z" />
+    <path
+        android:fillColor="#60A5FA"
+        android:fillAlpha="0.14"
+        android:pathData="M70,42 L71.5,46 L75.5,47.5 L71.5,49 L70,53 L68.5,49 L64.5,47.5 L68.5,46 Z" />
+</vector>

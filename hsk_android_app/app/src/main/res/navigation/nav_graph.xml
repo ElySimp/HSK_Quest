@@ -116,6 +116,13 @@
             app:popEnterAnim="@anim/screen_pop_enter"
             app:popExitAnim="@anim/screen_pop_exit" />
         <action
+            android:id="@+id/action_home_to_translator"
+            app:destination="@id/translatorFragment"
+            app:enterAnim="@anim/screen_enter"
+            app:exitAnim="@anim/screen_exit"
+            app:popEnterAnim="@anim/screen_pop_enter"
+            app:popExitAnim="@anim/screen_pop_exit" />
+        <action
             android:id="@+id/action_home_to_login"
             app:destination="@id/loginFragment"
             app:enterAnim="@anim/screen_enter"
@@ -213,7 +220,20 @@
             app:exitAnim="@anim/screen_exit"
             app:popEnterAnim="@anim/screen_pop_enter"
             app:popExitAnim="@anim/screen_pop_exit" />
+        <action
+            android:id="@+id/action_practice_to_translator"
+            app:destination="@id/translatorFragment"
+            app:enterAnim="@anim/screen_enter"
+            app:exitAnim="@anim/screen_exit"
+            app:popEnterAnim="@anim/screen_pop_enter"
+            app:popExitAnim="@anim/screen_pop_exit" />
     </fragment>
+
+    <fragment
+        android:id="@+id/translatorFragment"
+        android:name="com.faldo.hsk_quest.ui.translator.TranslatorFragment"
+        android:label="AI Translator"
+        tools:layout="@layout/fragment_translator" />
 
     <fragment
         android:id="@+id/cameraOcrFragment"

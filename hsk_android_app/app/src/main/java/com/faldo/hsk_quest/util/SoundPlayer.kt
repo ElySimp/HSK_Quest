@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
 /** Short retro sound effects bundled in res/raw or synthesized cleanly into cache. */
-enum class Sfx(@RawRes val resId: Int? = null, val synthesizedKey: String? = null) {
+enum class Sfx(@param:RawRes val resId: Int? = null, val synthesizedKey: String? = null) {
     CORRECT(resId = R.raw.sfx_correct),
     WRONG(resId = R.raw.sfx_wrong),
     HIT(resId = R.raw.sfx_hit),

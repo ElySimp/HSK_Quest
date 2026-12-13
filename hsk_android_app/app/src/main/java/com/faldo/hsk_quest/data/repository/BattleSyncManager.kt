@@ -3,33 +3,48 @@ package com.faldo.hsk_quest.data.repository
 import com.faldo.hsk_quest.data.local.TokenManager
 import com.faldo.hsk_quest.data.local.dao.AppNotificationDao
 import com.faldo.hsk_quest.data.local.dao.PendingBattleSyncDao
+import com.faldo.hsk_quest.data.local.dao.PendingSyncActionDao
 import com.faldo.hsk_quest.data.local.entity.AppNotificationEntity
 import com.faldo.hsk_quest.data.local.entity.PendingBattleSyncEntity
+import com.faldo.hsk_quest.data.local.entity.PendingSyncActionEntity
 import com.faldo.hsk_quest.data.model.BattleResultRequest
 import com.faldo.hsk_quest.data.model.BattleResultResponse
 import com.faldo.hsk_quest.data.repository.BattleRepository.BattleSubmitOutcome
+import com.faldo.hsk_quest.data.repository.BattleRepository.OptimisticBattleOutcome
 import com.faldo.hsk_quest.util.NetworkMonitor
 import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 
 /**
- * Coordinates local-first optimistic battle saving, queued background verification
- * on reconnect, and rollback notifications when the backend invalidates a session.
+ * Coordinates local-first optimistic saving for battles, pet equipment, and quest claims,
+ * sequential background verification on reconnect, and rollback notifications on rejection.
  */
 class BattleSyncManager(
     private val outboxStore: OutboxStore,
     private val notificationStore: NotificationStore,
     private val syncGateway: SyncGateway,
+    private val actionOutboxStore: ActionOutboxStore? = null,
+    private val backgroundScope: CoroutineScope? = null,
     private val gson: Gson = Gson(),
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) {
+
+    data class CloudSyncResult(
+        val success: Boolean,
+        val syncedCount: Int,
+        val rejectedCount: Int,
+        val remainingPending: Int,
+        val message: String,
+    )
 
     constructor(
         pendingBattleSyncDao: PendingBattleSyncDao,
@@ -39,6 +54,9 @@ class BattleSyncManager(
         petRepository: PetRepository,
         tokenManager: TokenManager,
         networkMonitor: NetworkMonitor,
+        pendingSyncActionDao: PendingSyncActionDao? = null,
+        questRepository: QuestRepository? = null,
+        backgroundScope: CoroutineScope? = null,
     ) : this(
         outboxStore = object : OutboxStore {
             override suspend fun upsert(entry: PendingBattleSyncEntity) =
@@ -46,6 +64,9 @@ class BattleSyncManager(
 
             override suspend fun getPendingForUser(username: String) =
                 pendingBattleSyncDao.getPendingForUser(username)
+
+            override fun observePendingCount(username: String): Flow<Int> =
+                pendingBattleSyncDao.observePendingCount(username)
 
             override suspend fun deleteById(clientBattleId: String) =
                 pendingBattleSyncDao.deleteById(clientBattleId)
@@ -87,7 +108,23 @@ class BattleSyncManager(
                 estimatedXp: Int,
                 estimatedCoins: Int,
                 survivalHp: Int,
-            ) = battleRepository.applyOptimisticLocalRewards(
+            ) {
+                battleRepository.applyOptimisticLocalRewards(
+                    username = username,
+                    request = request,
+                    estimatedXp = estimatedXp,
+                    estimatedCoins = estimatedCoins,
+                    survivalHp = survivalHp,
+                )
+            }
+
+            override suspend fun applyOptimisticLocalRewardsWithOutcome(
+                username: String,
+                request: BattleResultRequest,
+                estimatedXp: Int,
+                estimatedCoins: Int,
+                survivalHp: Int,
+            ): OptimisticBattleOutcome? = battleRepository.applyOptimisticLocalRewardsWithOutcome(
                 username = username,
                 request = request,
                 estimatedXp = estimatedXp,
@@ -95,21 +132,72 @@ class BattleSyncManager(
                 survivalHp = survivalHp,
             )
 
+            override suspend fun applyLocalQuestBattleProgress(
+                request: BattleResultRequest,
+                estimatedCoins: Int,
+            ) {
+                questRepository?.applyLocalBattleProgress(request, estimatedCoins)
+            }
+
             override suspend fun refreshAuthoritativeProfile() {
                 playerRepository.fetchProfile()
+            }
+
+            override suspend fun refreshAuthoritativePets() {
+                petRepository.getPets()
+            }
+
+            override suspend fun refreshAuthoritativeQuests() {
+                questRepository?.refreshAuthoritativeQuests()
             }
 
             override fun updateLocalPetAffection(affection: Float?) {
                 affection?.let { petRepository.updateActivePetAffectionLocal(it) }
             }
+
+            override suspend fun saveLocalPetAffection(affection: Float?) {
+                affection?.let { petRepository.saveActivePetAffectionLocal(it) }
+            }
+
+            override suspend fun syncEquipPet(petId: Int): ActionSyncOutcome =
+                petRepository.syncEquipPetDirect(petId)
+
+            override suspend fun syncClaimQuest(questKey: String): ActionSyncOutcome =
+                questRepository?.syncClaimQuestDirect(questKey) ?: ActionSyncOutcome.Synced
+
+            override suspend fun syncClaimAllQuests(): ActionSyncOutcome =
+                questRepository?.syncClaimAllQuestsDirect() ?: ActionSyncOutcome.Synced
         },
+        actionOutboxStore = pendingSyncActionDao?.let { dao ->
+            object : ActionOutboxStore {
+                override suspend fun getPendingForUser(username: String): List<PendingSyncActionEntity> =
+                    dao.getPendingForUser(username)
+
+                override fun observePendingCount(username: String): Flow<Int> =
+                    dao.observePendingCount(username)
+
+                override suspend fun deleteById(id: Long) = dao.deleteById(id)
+
+                override suspend fun markRetryFailure(id: Long, error: String?) =
+                    dao.markRetryFailure(id, error)
+            }
+        },
+        backgroundScope = backgroundScope,
     )
 
     interface OutboxStore {
         suspend fun upsert(entry: PendingBattleSyncEntity)
         suspend fun getPendingForUser(username: String): List<PendingBattleSyncEntity>
+        fun observePendingCount(username: String): Flow<Int> = flowOf(0)
         suspend fun deleteById(clientBattleId: String)
         suspend fun markRetryFailure(clientBattleId: String, error: String?)
+    }
+
+    interface ActionOutboxStore {
+        suspend fun getPendingForUser(username: String): List<PendingSyncActionEntity>
+        fun observePendingCount(username: String): Flow<Int>
+        suspend fun deleteById(id: Long)
+        suspend fun markRetryFailure(id: Long, error: String?)
     }
 
     interface NotificationStore {
@@ -135,13 +223,42 @@ class BattleSyncManager(
             estimatedCoins: Int,
             survivalHp: Int,
         )
+        suspend fun applyOptimisticLocalRewardsWithOutcome(
+            username: String,
+            request: BattleResultRequest,
+            estimatedXp: Int,
+            estimatedCoins: Int,
+            survivalHp: Int,
+        ): OptimisticBattleOutcome? {
+            applyOptimisticLocalRewards(username, request, estimatedXp, estimatedCoins, survivalHp)
+            return null
+        }
+        suspend fun applyLocalQuestBattleProgress(
+            request: BattleResultRequest,
+            estimatedCoins: Int,
+        ) {}
         suspend fun refreshAuthoritativeProfile()
+        suspend fun refreshAuthoritativePets() {}
+        suspend fun refreshAuthoritativeQuests() {}
         fun updateLocalPetAffection(affection: Float?)
+        suspend fun saveLocalPetAffection(affection: Float?) {
+            updateLocalPetAffection(affection)
+        }
+        suspend fun syncEquipPet(petId: Int): ActionSyncOutcome = ActionSyncOutcome.Synced
+        suspend fun syncClaimQuest(questKey: String): ActionSyncOutcome = ActionSyncOutcome.Synced
+        suspend fun syncClaimAllQuests(): ActionSyncOutcome = ActionSyncOutcome.Synced
     }
 
     private val syncMutex = Mutex()
     @Volatile
     private var autoSyncStarted = false
+
+    fun observeTotalPendingCount(username: String): Flow<Int> {
+        val actionFlow = actionOutboxStore?.observePendingCount(username) ?: flowOf(0)
+        return combine(outboxStore.observePendingCount(username), actionFlow) { battles, actions ->
+            battles + actions
+        }
+    }
 
     fun startAutoSync(scope: CoroutineScope) {
         if (autoSyncStarted) return
@@ -156,9 +273,8 @@ class BattleSyncManager(
     }
 
     /**
-     * Persists the battle payload to the local outbox first, tries immediate server sync
-     * when online, and returns a UI-ready [BattleResultResponse] (verified, optimistic offline,
-     * or invalidated with authoritative rollback).
+     * Persists the battle payload to the local outbox immediately, updates local stats/quests
+     * optimistically when using instant local-first save, and triggers background sync when online.
      */
     suspend fun enqueueAndTrySync(
         request: BattleResultRequest,
@@ -190,14 +306,33 @@ class BattleSyncManager(
                 estimatedCoins = estimatedCoins,
                 survivalHp = survivalHp,
                 reason = "Device offline during battle completion.",
+                recordPendingNotification = true,
             )
+        }
+
+        if (backgroundScope != null) {
+            val instant = saveOptimisticallyWhenUnavailable(
+                username = username,
+                request = normalizedRequest,
+                monsterLabel = monsterLabel,
+                estimatedXp = estimatedXp,
+                estimatedCoins = estimatedCoins,
+                survivalHp = survivalHp,
+                reason = "Verifying battle in background.",
+                recordPendingNotification = false,
+            )
+            backgroundScope.launch {
+                flushPendingQueue(usernameOverride = username)
+            }
+            return instant
         }
 
         return syncMutex.withLock {
             when (val outcome = syncGateway.submitBattleResult(normalizedRequest, applyCacheUpdate = true)) {
                 is BattleSubmitOutcome.Verified -> {
                     outboxStore.deleteById(clientId)
-                    syncGateway.updateLocalPetAffection(outcome.response.petAffection?.toFloat())
+                    syncGateway.saveLocalPetAffection(outcome.response.petAffection?.toFloat())
+                    syncGateway.applyLocalQuestBattleProgress(normalizedRequest, estimatedCoins)
                     outcome.response
                 }
                 is BattleSubmitOutcome.RejectedInvalid -> {
@@ -229,7 +364,6 @@ class BattleSyncManager(
                     )
                 }
                 BattleSubmitOutcome.Unauthorized -> {
-                    // Keep entry in outbox; AuthInterceptor already triggered re-login redirect.
                     BattleResultResponse(
                         result = normalizedRequest.result,
                         xpEarned = 0,
@@ -253,6 +387,7 @@ class BattleSyncManager(
                         estimatedCoins = estimatedCoins,
                         survivalHp = survivalHp,
                         reason = outcome.reason,
+                        recordPendingNotification = true,
                     )
                 }
             }
@@ -260,14 +395,49 @@ class BattleSyncManager(
     }
 
     /**
-     * Drains all pending outbox items for the current (or specified) user in chronological order.
+     * Triggers an immediate sequential cloud sync and authoritative refresh.
      */
-    suspend fun flushPendingQueue(usernameOverride: String? = null) {
-        if (!syncGateway.isOnline()) return
+    suspend fun syncAllNow(usernameOverride: String? = null): CloudSyncResult {
+        if (!syncGateway.isOnline()) {
+            val username = usernameOverride ?: syncGateway.currentUsername()
+            val remaining = outboxStore.getPendingForUser(username).size +
+                (actionOutboxStore?.getPendingForUser(username)?.size ?: 0)
+            return CloudSyncResult(
+                success = false,
+                syncedCount = 0,
+                rejectedCount = 0,
+                remainingPending = remaining,
+                message = "Device offline — $remaining change(s) queued locally.",
+            )
+        }
+        return flushPendingQueue(usernameOverride = usernameOverride, forceRefreshWhenEmpty = true)
+    }
+
+    /**
+     * Drains pending battles first and pending pet/quest mutations second in chronological order.
+     */
+    suspend fun flushPendingQueue(
+        usernameOverride: String? = null,
+        forceRefreshWhenEmpty: Boolean = false,
+    ): CloudSyncResult {
+        if (!syncGateway.isOnline()) {
+            return CloudSyncResult(
+                success = false,
+                syncedCount = 0,
+                rejectedCount = 0,
+                remainingPending = 0,
+                message = "Offline",
+            )
+        }
         val username = usernameOverride ?: syncGateway.currentUsername()
-        syncMutex.withLock {
-            val pendingItems = outboxStore.getPendingForUser(username)
-            for (item in pendingItems) {
+        return syncMutex.withLock {
+            var syncedCount = 0
+            var rejectedCount = 0
+            var haltedOnError = false
+
+            // Phase 1: Drain battle outbox before quest/pet actions so server quest counters catch up.
+            val pendingBattles = outboxStore.getPendingForUser(username)
+            for (item in pendingBattles) {
                 val request = runCatching {
                     gson.fromJson(item.payloadJson, BattleResultRequest::class.java)
                 }.getOrNull()
@@ -279,14 +449,14 @@ class BattleSyncManager(
                 when (val outcome = syncGateway.submitBattleResult(request, applyCacheUpdate = false)) {
                     is BattleSubmitOutcome.Verified -> {
                         outboxStore.deleteById(item.clientBattleId)
-                        syncGateway.refreshAuthoritativeProfile()
-                        syncGateway.updateLocalPetAffection(outcome.response.petAffection?.toFloat())
+                        syncedCount += 1
+                        syncGateway.saveLocalPetAffection(outcome.response.petAffection?.toFloat())
                         notificationStore.insert(
                             AppNotificationEntity(
                                 username = username,
                                 type = TYPE_SYNC_OK,
-                                title = "Offline Battle Verified",
-                                message = "${item.monsterLabel} synced! +${outcome.response.xpEarned} XP, +${outcome.response.coinsEarned} Coins confirmed.",
+                                title = "Battle Synced",
+                                message = "${item.monsterLabel} verified! +${outcome.response.xpEarned} XP, +${outcome.response.coinsEarned} Coins confirmed.",
                                 xpDelta = outcome.response.xpEarned,
                                 coinsDelta = outcome.response.coinsEarned,
                                 isRead = false,
@@ -296,13 +466,13 @@ class BattleSyncManager(
                     }
                     is BattleSubmitOutcome.RejectedInvalid -> {
                         outboxStore.deleteById(item.clientBattleId)
-                        syncGateway.refreshAuthoritativeProfile()
+                        rejectedCount += 1
                         notificationStore.insert(
                             AppNotificationEntity(
                                 username = username,
                                 type = TYPE_SESSION_INVALIDATED,
                                 title = "Offline Battle Invalidated",
-                                message = "${item.monsterLabel} failed verification (${outcome.reason}). ${item.estimatedXp} XP and ${item.estimatedCoins} Coins were forfeited.",
+                                message = "${item.monsterLabel} failed verification (${outcome.reason}). ${item.estimatedXp} XP and ${item.estimatedCoins} Coins were rolled back.",
                                 xpDelta = -item.estimatedXp,
                                 coinsDelta = -item.estimatedCoins,
                                 isRead = false,
@@ -311,15 +481,98 @@ class BattleSyncManager(
                         )
                     }
                     BattleSubmitOutcome.Unauthorized -> {
-                        // Leave queued until user re-authenticates.
+                        haltedOnError = true
                         break
                     }
                     is BattleSubmitOutcome.TransientFailure -> {
                         outboxStore.markRetryFailure(item.clientBattleId, outcome.reason)
+                        haltedOnError = true
                         break
                     }
                 }
             }
+
+            // Phase 2: Drain non-battle queued actions only after battles flushed cleanly.
+            if (!haltedOnError && actionOutboxStore != null) {
+                val pendingActions = actionOutboxStore.getPendingForUser(username)
+                for (action in pendingActions) {
+                    val outcome = when (action.actionType) {
+                        PendingSyncActionEntity.ACTION_EQUIP_PET -> {
+                            val petId = action.targetKey.toIntOrNull()
+                            if (petId == null) {
+                                actionOutboxStore.deleteById(action.id)
+                                continue
+                            }
+                            syncGateway.syncEquipPet(petId)
+                        }
+                        PendingSyncActionEntity.ACTION_CLAIM_QUEST ->
+                            syncGateway.syncClaimQuest(action.targetKey)
+                        PendingSyncActionEntity.ACTION_CLAIM_ALL_QUESTS ->
+                            syncGateway.syncClaimAllQuests()
+                        else -> {
+                            actionOutboxStore.deleteById(action.id)
+                            continue
+                        }
+                    }
+
+                    when (outcome) {
+                        ActionSyncOutcome.Synced -> {
+                            actionOutboxStore.deleteById(action.id)
+                            syncedCount += 1
+                        }
+                        is ActionSyncOutcome.RejectedPermanent -> {
+                            actionOutboxStore.deleteById(action.id)
+                            rejectedCount += 1
+                            notificationStore.insert(
+                                AppNotificationEntity(
+                                    username = username,
+                                    type = TYPE_SESSION_INVALIDATED,
+                                    title = "Offline Action Rolled Back",
+                                    message = "Action ${action.actionType} could not be verified (${outcome.reason}). Local state synced to cloud.",
+                                    xpDelta = 0,
+                                    coinsDelta = 0,
+                                    isRead = false,
+                                    createdAt = clock(),
+                                )
+                            )
+                        }
+                        ActionSyncOutcome.Unauthorized -> {
+                            haltedOnError = true
+                            break
+                        }
+                        is ActionSyncOutcome.TransientFailure -> {
+                            actionOutboxStore.markRetryFailure(action.id, outcome.reason)
+                            haltedOnError = true
+                            break
+                        }
+                    }
+                }
+            }
+
+            val remaining = outboxStore.getPendingForUser(username).size +
+                (actionOutboxStore?.getPendingForUser(username)?.size ?: 0)
+
+            // Phase 3: Only reconcile authoritative server state once outbox is completely drained
+            // so partial syncs never roll back remaining local battles or actions.
+            if (remaining == 0 && (syncedCount > 0 || rejectedCount > 0 || forceRefreshWhenEmpty)) {
+                runCatching { syncGateway.refreshAuthoritativeProfile() }
+                runCatching { syncGateway.refreshAuthoritativePets() }
+                runCatching { syncGateway.refreshAuthoritativeQuests() }
+            }
+
+            val msg = when {
+                haltedOnError -> "Partial sync ($syncedCount synced, $remaining remaining)."
+                rejectedCount > 0 -> "Synced $syncedCount item(s); $rejectedCount rolled back by server."
+                syncedCount > 0 -> "Cloud synced ($syncedCount change(s) verified)."
+                else -> "Cloud already up to date."
+            }
+            CloudSyncResult(
+                success = !haltedOnError,
+                syncedCount = syncedCount,
+                rejectedCount = rejectedCount,
+                remainingPending = remaining,
+                message = msg,
+            )
         }
     }
 
@@ -331,40 +584,44 @@ class BattleSyncManager(
         estimatedCoins: Int,
         survivalHp: Int,
         reason: String,
+        recordPendingNotification: Boolean,
     ): BattleResultResponse {
-        syncGateway.applyOptimisticLocalRewards(
+        val optimistic = syncGateway.applyOptimisticLocalRewardsWithOutcome(
             username = username,
             request = request,
             estimatedXp = estimatedXp,
             estimatedCoins = estimatedCoins,
             survivalHp = survivalHp,
         )
-        notificationStore.insert(
-            AppNotificationEntity(
-                username = username,
-                type = TYPE_SYNC_PENDING,
-                title = "Battle Queued for Sync",
-                message = "$monsterLabel saved locally ($reason). Will auto-verify once online.",
-                xpDelta = estimatedXp,
-                coinsDelta = estimatedCoins,
-                isRead = false,
-                createdAt = clock(),
+        syncGateway.applyLocalQuestBattleProgress(request, estimatedCoins)
+        if (recordPendingNotification) {
+            notificationStore.insert(
+                AppNotificationEntity(
+                    username = username,
+                    type = TYPE_SYNC_PENDING,
+                    title = "Battle Queued for Sync",
+                    message = "$monsterLabel saved locally ($reason). Will auto-verify once online.",
+                    xpDelta = estimatedXp,
+                    coinsDelta = estimatedCoins,
+                    isRead = false,
+                    createdAt = clock(),
+                )
             )
-        )
+        }
         return BattleResultResponse(
             result = request.result,
             xpEarned = estimatedXp,
             coinsEarned = estimatedCoins,
             damageDealt = request.damageDealt,
-            levelUp = false,
-            newLevel = null,
-            statPointsAvailable = 0,
+            levelUp = optimistic?.levelUp ?: false,
+            newLevel = optimistic?.newLevel,
+            statPointsAvailable = optimistic?.statPointsAvailable ?: 0,
             survivalHp = survivalHp,
             lostItem = null,
             message = when (request.result) {
-                "win" -> "Saved offline! Pending background verification."
-                "flee" -> "Tactical retreat saved offline."
-                else -> "Defeat saved offline."
+                "win" -> "Victory saved locally!"
+                "flee" -> "Tactical retreat saved locally."
+                else -> "Defeat saved locally."
             },
         )
     }

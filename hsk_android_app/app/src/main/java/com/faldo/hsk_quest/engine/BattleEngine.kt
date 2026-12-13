@@ -13,6 +13,8 @@ object BattleEngine {
 
     const val DEFAULT_ANSWER_LIMIT_MS = 25_000L
     const val LISTENING_SPEAKING_LIMIT_MS = 15_000L
+    const val BOSS_LISTENING_LIMIT_MS = 35_000L
+    const val BOSS_SPEAKING_LIMIT_MS = 45_000L
     const val ELITE_READING_LIMIT_MS = 45_000L
     const val ELITE_WRITING_LIMIT_MS = 45_000L
     const val LOW_HP_WARNING_THRESHOLD_PERCENT = 20
@@ -56,17 +58,25 @@ object BattleEngine {
                 damageBonusPct = petBuff?.damageBonusPct ?: 0,
                 critDamageBonusPct = petBuff?.critDamageBonusPct ?: 0,
                 firstStrikeBonusPct = openerBonusPct,
+                monsterMaxHp = currentState.monster.maxHp,
             )
             val scaledDealt = if (damageMultiplierOverride != null) {
                 DamageCalculator.roundTenth(max(0.5, baseDealt * damageMultiplierOverride))
             } else {
                 baseDealt
             }
-            val damageDealt = if (usedPinyinHint) {
+            val uncappedDealt = if (usedPinyinHint) {
                 DamageCalculator.roundTenth(max(0.5, scaledDealt * 0.5))
             } else {
                 scaledDealt
             }
+            val hitCap = max(
+                1.0,
+                DamageCalculator.roundTenth(
+                    currentState.monster.maxHp * com.faldo.hsk_quest.util.Constants.PLAYER_HIT_MAX_MONSTER_HP_RATIO
+                )
+            )
+            val damageDealt = minOf(uncappedDealt, hitCap)
             val newMonsterHp = DamageCalculator.roundTenth(max(0.0, currentState.monsterHp - damageDealt))
             val newPhase = if (newMonsterHp <= 0.0) BattleState.Phase.VICTORY else BattleState.Phase.IN_PROGRESS
 

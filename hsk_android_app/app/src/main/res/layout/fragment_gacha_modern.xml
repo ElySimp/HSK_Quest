@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/gacha_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:clipToPadding="false"
+    android:orientation="vertical"
+    android:paddingHorizontal="18dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+
+    <!-- Editorial Header & Glass Action Pills (2 Clean Rows so Title Never Truncates) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/HqText.Title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Celestial Shrine"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/tv_gacha_diamonds"
+                style="@style/HqText.PixelStat"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_modern_pill"
+                android:drawablePadding="6dp"
+                android:drawableStart="@drawable/ic_modern_gem_faceted"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="12dp"
+                android:singleLine="true"
+                android:textColor="@color/modern_sky"
+                android:textSize="13.5sp"
+                tools:text="500" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/HqText.Subtitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Mythical Spirit Summoning"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_gacha_rates"
+                style="@style/HqButton.Outlined"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="Summon Rates"
+                android:insetLeft="0dp"
+                android:insetTop="0dp"
+                android:insetRight="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="36dp"
+                android:minHeight="36dp"
+                android:padding="0dp"
+                android:text=""
+                app:cornerRadius="18dp"
+                app:icon="@drawable/ic_modern_info"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="17dp"
+                app:iconTint="@color/modern_text_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_go_pet_sanctuary"
+                style="@style/HqButton.Outlined"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="48dp"
+                android:minHeight="36dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="0dp"
+                android:singleLine="true"
+                android:text="Sanctuary"
+                android:textAllCaps="false"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="12sp"
+                app:cornerRadius="18dp"
+                app:icon="@drawable/ic_modern_paw"
+                app:iconPadding="5dp"
+                app:iconSize="15dp"
+                app:iconTint="@color/modern_accent_ivory" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Full-Stage Cover-Flow Showcase Card -->
+    <LinearLayout
+        android:id="@+id/card_featured_banner"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="14dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_modern_card_featured"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_modern_pill"
+                android:drawablePadding="5dp"
+                android:drawableStart="@drawable/ic_modern_sparkle"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:singleLine="true"
+                android:text="SPOTLIGHT"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="10.5sp"
+                android:textStyle="bold"
+                app:drawableTint="@color/modern_accent_ivory" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/tv_featured_rarity_pill"
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_modern_pill"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:singleLine="true"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="10.5sp"
+                android:textStyle="bold"
+                tools:text="🟣 EPIC · 4.9%" />
+        </LinearLayout>
+
+        <!-- Carousel Stage -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_prev_featured"
+                style="@style/HqButton.Outlined"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:insetLeft="0dp"
+                android:insetTop="0dp"
+                android:insetRight="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="44dp"
+                android:minHeight="44dp"
+                android:padding="0dp"
+                android:text="‹"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="20sp"
+                app:cornerRadius="22dp" />
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <View
+                    android:layout_width="176dp"
+                    android:layout_height="176dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/art_modern_altar_stage" />
+
+                <View
+                    android:id="@+id/view_altar_aura"
+                    android:layout_width="138dp"
+                    android:layout_height="138dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_modern_sprite_halo" />
+
+                <ImageView
+                    android:id="@+id/iv_altar_preview"
+                    android:layout_width="128dp"
+                    android:layout_height="128dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Featured celestial altar spirit"
+                    android:scaleType="fitCenter" />
+            </FrameLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_next_featured"
+                style="@style/HqButton.Outlined"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:insetLeft="0dp"
+                android:insetTop="0dp"
+                android:insetRight="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="44dp"
+                android:minHeight="44dp"
+                android:padding="0dp"
+                android:text="›"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="20sp"
+                app:cornerRadius="22dp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_featured_name"
+            style="@style/HqText.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="@color/modern_text_primary"
+            android:textSize="20sp"
+            tools:text="Nine-Tail Sky Fox • 九尾天狐" />
+
+        <TextView
+            android:id="@+id/tv_featured_buff_title"
+            style="@style/HqText.Subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="@color/modern_jade"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="Blessing: Lunar Illusion" />
+
+        <TextView
+            android:id="@+id/tv_featured_buff_summary"
+            style="@style/HqText.Subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_modern_card"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="3"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:textColor="@color/modern_text_secondary"
+            android:textSize="12sp"
+            tools:text="+3s Timer, -10% Enemy DMG &amp; +15% XP/Coins" />
+
+        <LinearLayout
+            android:id="@+id/layout_featured_dots"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:id="@+id/layout_summon_ritual"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_modern_pill"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progress_summon"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:indeterminate="true"
+                app:indicatorColor="@color/modern_accent_ivory"
+                app:trackColor="@color/modern_progress_track"
+                app:trackCornerRadius="4dp"
+                app:trackThickness="6dp" />
+
+            <TextView
+                android:id="@+id/tv_summon_status"
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="Channeling Celestial Spirit..."
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Bottom Pill Summon CTAs -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_pull_single"
+            style="@style/HqButton.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="2"
+            android:minHeight="62dp"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="10dp"
+            android:text="1x Summon\n100 Gems"
+            android:textAllCaps="false"
+            android:textColor="@color/modern_text_primary"
+            android:textSize="12.5sp"
+            app:cornerRadius="30dp"
+            app:icon="@drawable/ic_modern_gem_faceted"
+            app:iconPadding="7dp"
+            app:iconSize="16dp"
+            app:iconTint="@null" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_pull_ten"
+            style="@style/HqButton.Primary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="2"
+            android:minHeight="62dp"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="10dp"
+            android:text="10x Summon\n900 Gems"
+            android:textAllCaps="false"
+            android:textSize="12.5sp"
+            app:cornerRadius="30dp"
+            app:icon="@drawable/ic_modern_sparkle"
+            app:iconPadding="7dp"
+            app:iconSize="16dp"
+            app:iconTint="@color/modern_accent_on" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/HqText.Subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="Save 100 Gems with 10x · Tiered duplicate Coins &amp; Gems"
+        android:textColor="@color/modern_text_muted"
+        android:textSize="11sp" />
+
+</LinearLayout>

@@ -14,8 +14,16 @@ from app.database import get_db
 from app.models.player import PlayerStats
 from app.models.pet import Pet
 from app.models.battle import BattleHistory, QuestionAttemptLog, WeaknessLog, UserVocabMastery
-from app.schemas.battle import BattleResultRequest, BattleResultResponse
+from app.schemas.battle import (
+    BattleResultRequest,
+    BattleResultResponse,
+    SentenceEvalRequest,
+    SentenceEvalResponse,
+)
+from app.services.speaking_judge import evaluate_spoken_sentence
 from app.services.combat import (
+    ENDLESS_LEVEL_UP_DIAMONDS,
+    SOFT_COMBAT_LEVEL_CAP,
     xp_to_next_level,
     get_monster_stats,
     diminishing_returns_multiplier,
@@ -82,8 +90,9 @@ def _validate_plausibility(
         else 0.0
     )
 
-    normal_max_hit = max(1.0, round(base_hit * crit_mult * pet_mult, 1) + 1.0)
-    opener_max_hit = max(1.0, round(base_hit * crit_mult * pet_mult * opener_mult, 1) + 1.0)
+    per_hit_cap = max(1.0, round(monster_hp * 0.20, 1))
+    normal_max_hit = min(per_hit_cap, max(1.0, round(base_hit * crit_mult * pet_mult, 1))) + 1.0
+    opener_max_hit = min(per_hit_cap, max(1.0, round(base_hit * crit_mult * pet_mult * opener_mult, 1))) + 1.0
     max_possible_damage = (
         opener_max_hit + normal_max_hit * (request.correct_answers - 1)
         if request.correct_answers > 0
@@ -344,17 +353,22 @@ async def submit_battle_result(
         stats.hp = min(stats.max_hp, max(1, math.ceil(raw_remaining_hp)))
         stats.survival_hp = stats.hp
 
-        # 3. Level up calculation (+5 Max HP, +5 HP heal, +2 stat points per level)
+        # 3. Level up calculation (Lv 1..1000 grants +2 Stat Points & +5 Max HP; Lv 1001+ grants +15 Diamonds)
+        endless_diamonds_awarded = 0
         xp_needed = xp_to_next_level(stats.level)
         while stats.xp >= xp_needed:
             stats.xp -= xp_needed
             stats.level += 1
-            stats.unspent_stat_points += 2
-            updated_max_hp = calculate_max_hp(stats.stat_vit, stats.level)
-            hp_gain = max(5, updated_max_hp - stats.max_hp)
-            stats.max_hp = updated_max_hp
-            stats.hp = min(stats.max_hp, stats.hp + hp_gain)
-            stats.survival_hp = stats.hp
+            if stats.level <= SOFT_COMBAT_LEVEL_CAP:
+                stats.unspent_stat_points += 2
+                updated_max_hp = calculate_max_hp(stats.stat_vit, stats.level)
+                hp_gain = max(5, updated_max_hp - stats.max_hp)
+                stats.max_hp = updated_max_hp
+                stats.hp = min(stats.max_hp, stats.hp + hp_gain)
+                stats.survival_hp = stats.hp
+            else:
+                stats.diamonds += ENDLESS_LEVEL_UP_DIAMONDS
+                endless_diamonds_awarded += ENDLESS_LEVEL_UP_DIAMONDS
             level_up = True
             new_level = stats.level
             xp_needed = xp_to_next_level(stats.level)
@@ -365,11 +379,11 @@ async def submit_battle_result(
         stats.league = league_for_area(stats.highest_area_cleared)
 
     elif request.result == "lose":
-        # Defeat penalty: HP drops to 10% MaxHP, lose 10% coins + wrong/defeat affection loss
+        # Defeat penalty: HP drops to 10% MaxHP, lose 150% of stage coin reward + affection loss
         stats.hp = max(10, int(stats.max_hp * 0.10))
         stats.survival_hp = stats.hp
 
-        coins_lost = min(500, int(stats.coins * 0.10))
+        coins_lost = min(stats.coins, max(0, int(round(monster_stats["coin_reward"] * 1.50))))
         stats.coins = max(0, stats.coins - coins_lost)
 
         lost_parts = [f"{coins_lost} Coins"]
@@ -449,6 +463,8 @@ async def submit_battle_result(
             msg += f" (Farming Diminishing returns: {int(dr_multiplier * 100)}%)"
         if level_up:
             msg += f" Level Up! You are now Level {new_level}!"
+            if endless_diamonds_awarded > 0:
+                msg += f" (+{endless_diamonds_awarded} Prestige Gems!)"
         if pet_affection_delta < 0:
             msg += f" Companion Affection {pet_affection_delta:g} ({wrong_answers} wrong)."
     elif request.result == "lose":
@@ -474,3 +490,13 @@ async def submit_battle_result(
         pet_affection=pet_affection_after,
         message=msg,
     )
+
+
+@router.post("/evaluate-sentence", response_model=SentenceEvalResponse)
+async def evaluate_boss_speaking_sentence(
+    request: SentenceEvalRequest,
+    user_id: int = Depends(get_current_user_id),
+):
+    """Evaluate a Boss full-sentence Mandarin spoken transcript with Hybrid Gemini + fallback."""
+    _ = user_id
+    return await evaluate_spoken_sentence(request)

@@ -1,0 +1,560 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/pet_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_modern_screen"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:overScrollMode="never"
+    android:paddingBottom="0dp"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="12dp">
+
+        <!-- Quiet Vector Status Pill Bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_pet_diamonds"
+                style="@style/HqText.PixelStat"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_modern_pill"
+                android:drawablePadding="6dp"
+                android:drawableStart="@drawable/ic_modern_gem_faceted"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:singleLine="true"
+                android:text="0"
+                android:textColor="@color/modern_sky"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_pet_coins"
+                style="@style/HqText.PixelStat"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginHorizontal="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_modern_pill"
+                android:drawablePadding="6dp"
+                android:drawableStart="@drawable/ic_modern_coin_minted"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:singleLine="true"
+                android:text="0"
+                android:textColor="@color/modern_accent_ivory"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_pet_player_hp"
+                style="@style/HqText.PixelStat"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_modern_pill"
+                android:drawablePadding="6dp"
+                android:drawableStart="@drawable/ic_modern_heart_glow"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:singleLine="true"
+                android:text="100/100"
+                android:textColor="@color/modern_jade"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Clean Vector Navigation Shortcuts -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_go_shop"
+                style="@style/HqButton.Outlined.Compact"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="Market"
+                android:textAllCaps="false"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="12.5sp"
+                app:cornerRadius="20dp"
+                app:icon="@drawable/ic_nav_shop"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="16dp"
+                app:iconTint="@color/modern_accent_ivory" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_go_gacha"
+                style="@style/HqButton.Outlined.Compact"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="Summon Altar"
+                android:textAllCaps="false"
+                android:textColor="@color/modern_sky"
+                android:textSize="12.5sp"
+                app:cornerRadius="20dp"
+                app:icon="@drawable/ic_nav_gacha"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="16dp"
+                app:iconTint="@color/modern_sky" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/pb_pet_loading"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="48dp"
+            android:indeterminateTint="@color/modern_accent_ivory"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/layout_pet_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_modern_card_raised"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="28dp"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:src="@drawable/ic_modern_info"
+                app:tint="@color/modern_crimson" />
+
+            <TextView
+                style="@style/HqText.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="Sanctuary Connection Lost"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="17sp" />
+
+            <TextView
+                android:id="@+id/tv_pet_error_msg"
+                style="@style/HqText.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_pet_retry"
+                style="@style/HqButton.Primary.Compact"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_marginTop="16dp"
+                android:paddingHorizontal="24dp"
+                android:text="Retry Connection"
+                android:textAllCaps="false" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layout_no_pet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_modern_card_featured"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="28dp"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <FrameLayout
+                android:layout_width="96dp"
+                android:layout_height="96dp">
+
+                <View
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:background="@drawable/bg_modern_sprite_halo" />
+
+                <FrameLayout
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_modern_circle_btn">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_modern_sparkle"
+                        app:tint="@color/modern_accent_ivory" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <TextView
+                style="@style/HqText.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="No Companion Summoned"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="18sp" />
+
+            <TextView
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="Visit the Celestial Altar to summon your first guardian spirit."
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_goto_gacha"
+                style="@style/HqButton.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Summon at Celestial Altar"
+                android:textAllCaps="false"
+                app:icon="@drawable/ic_modern_sparkle"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="18dp"
+                app:iconTint="@color/modern_accent_on" />
+        </LinearLayout>
+
+        <!-- Active Pet Editorial Sanctuary Stage -->
+        <LinearLayout
+            android:id="@+id/layout_has_pet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:id="@+id/card_pet_stage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/art_modern_sanctuary_stage"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_pet_name"
+                        style="@style/HqText.Title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textColor="@color/modern_text_primary"
+                        android:textSize="20sp"
+                        tools:text="Azure Dragon (青龙)" />
+
+                    <TextView
+                        android:id="@+id/tv_pet_rarity"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_modern_pill"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="@color/modern_accent_ivory"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        tools:text="🟡 Legendary" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_pet_buff"
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_modern_card"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="8dp"
+                    android:textColor="@color/modern_jade"
+                    android:textSize="12sp"
+                    tools:text="✨ Dragon Scale: +25% DMG, +25% Crit DMG, +2.5s Timer" />
+
+                <!-- Companion Sprite Spotlight -->
+                <FrameLayout
+                    android:layout_width="180dp"
+                    android:layout_height="156dp"
+                    android:layout_marginVertical="10dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
+
+                    <View
+                        android:id="@+id/view_pet_aura"
+                        android:layout_width="164dp"
+                        android:layout_height="164dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_modern_sprite_halo" />
+
+                    <ImageView
+                        android:id="@+id/iv_pet_sprite"
+                        android:layout_width="148dp"
+                        android:layout_height="122dp"
+                        android:layout_gravity="center"
+                        android:clickable="true"
+                        android:contentDescription="Pet Animation"
+                        android:focusable="true"
+                        android:scaleType="fitCenter" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tv_pet_speech"
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_modern_pill"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="8dp"
+                    android:text="Tap companion to pet · Ready to play &gt;:3"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tv_pet_mood"
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/modern_text_secondary"
+                    android:textSize="12.5sp"
+                    tools:text="✨ Feeling energetic and happy!" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/HqText.Subtitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Companion Affection"
+                        android:textColor="@color/modern_text_primary"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:id="@+id/tv_affection_val"
+                        style="@style/HqText.PixelStat"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/modern_accent_ivory"
+                        android:textSize="13sp"
+                        tools:text="75 / 100" />
+                </LinearLayout>
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progress_affection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:max="100"
+                    android:progress="75"
+                    app:indicatorColor="@color/modern_jade"
+                    app:trackColor="@color/modern_progress_track"
+                    app:trackCornerRadius="4dp"
+                    app:trackThickness="7dp" />
+            </LinearLayout>
+
+            <!-- Plush Pill Care & Mini-Games Dock -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_modern_card"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    style="@style/HqText.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sanctuary Care &amp; Play"
+                    android:textColor="@color/modern_text_primary"
+                    android:textSize="16sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_play_pet"
+                        style="@style/HqButton.Primary"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:maxLines="1"
+                        android:minHeight="52dp"
+                        android:text="Play"
+                        android:textAllCaps="false"
+                        android:textSize="14sp"
+                        app:cornerRadius="26dp"
+                        app:icon="@drawable/ic_modern_cards"
+                        app:iconGravity="textStart"
+                        app:iconPadding="7dp"
+                        app:iconSize="18dp"
+                        app:iconTint="@color/modern_accent_on" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_feed_pet"
+                        style="@style/HqButton.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minHeight="52dp"
+                        android:text="Feed"
+                        android:textAllCaps="false"
+                        android:textColor="@color/modern_text_primary"
+                        android:textSize="14sp"
+                        app:cornerRadius="26dp"
+                        app:icon="@drawable/ic_modern_treat"
+                        app:iconGravity="textStart"
+                        app:iconPadding="7dp"
+                        app:iconSize="18dp"
+                        app:iconTint="@color/modern_accent_ivory" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_food_bag_subtitle"
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="Treasure Dive or Blackjack · 0 treats ready"
+                    android:textColor="@color/modern_text_muted"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <!-- Companion Roster Card -->
+            <LinearLayout
+                android:id="@+id/card_pet_inventory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_modern_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/HqText.Title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:drawablePadding="8dp"
+                        android:drawableStart="@drawable/ic_modern_paw"
+                        android:gravity="center_vertical"
+                        android:text="Companion Roster"
+                        android:textColor="@color/modern_text_primary"
+                        android:textSize="16sp"
+                        app:drawableTint="@color/modern_sky" />
+
+                    <TextView
+                        android:id="@+id/tv_roster_count"
+                        style="@style/HqText.Subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_modern_pill"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="@color/modern_sky"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        tools:text="6 Spirits" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_inventory_summary"
+                    style="@style/HqText.Subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="View all owned companions sorted by rarity and swap active buffs."
+                    android:textColor="@color/modern_text_secondary"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_open_pet_inventory"
+                    style="@style/HqButton.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="12dp"
+                    android:minHeight="46dp"
+                    android:text="Open Companion Roster ›"
+                    android:textAllCaps="false"
+                    android:textColor="@color/modern_accent_ivory"
+                    android:textSize="13sp"
+                    app:cornerRadius="23dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

@@ -4,7 +4,7 @@
     android:id="@+id/play_picker_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_card_raised"
+    android:background="?attr/hqSheetBg"
     android:gravity="center_horizontal"
     android:orientation="vertical"
     android:padding="20dp">
@@ -40,7 +40,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:background="@drawable/bg_card_rare_border"
+        android:background="?attr/hqRarityRareBg"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
@@ -50,7 +50,7 @@
         <TextView
             android:layout_width="46dp"
             android:layout_height="46dp"
-            android:background="@drawable/bg_stat_box"
+            android:background="?attr/hqStatPillBg"
             android:gravity="center"
             android:text="🐉"
             android:textSize="22sp" />
@@ -95,7 +95,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:background="@drawable/bg_card_gold_border"
+        android:background="?attr/hqCardFeaturedBg"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
@@ -105,7 +105,7 @@
         <TextView
             android:layout_width="46dp"
             android:layout_height="46dp"
-            android:background="@drawable/bg_stat_box"
+            android:background="?attr/hqStatPillBg"
             android:gravity="center"
             android:text="🃏"
             android:textSize="22sp" />

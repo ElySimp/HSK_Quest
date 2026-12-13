@@ -1,5 +1,7 @@
 package com.faldo.hsk_quest.engine
 
+import com.faldo.hsk_quest.data.local.BossListeningStory
+import com.faldo.hsk_quest.data.local.BossSpeakingPrompt
 import com.faldo.hsk_quest.data.local.ClozeJsonEntry
 import com.faldo.hsk_quest.data.local.entity.VocabMasteryEntity
 import com.faldo.hsk_quest.data.model.HskTerm
@@ -15,13 +17,23 @@ enum class QuestionType(val displayLabel: String) {
     LISTENING_TO_HANZI("🔊 Listening · Listen & Select Hanzi"),
     SPEAKING_CHALLENGE("🎙️ Speaking · Pronounce in Mandarin"),
     WRITING_CHALLENGE("✍️ Writing · Draw the Hanzi"),
-    CLOZE_SENTENCE("📜 Elite Story · Complete the Sentence");
+    CLOZE_SENTENCE("📜 Elite Story · Complete the Sentence"),
+    BOSS_LISTENING_COMPREHENSION("🎧 Boss Listening · Dialogue Comprehension"),
+    BOSS_SPEAKING_SENTENCE("🎙️ Boss Speaking · Build a Sentence");
 
     val isListening: Boolean
-        get() = this == LISTENING_TO_ENGLISH || this == LISTENING_TO_HANZI
+        get() = this == LISTENING_TO_ENGLISH ||
+            this == LISTENING_TO_HANZI ||
+            this == BOSS_LISTENING_COMPREHENSION
+
+    val isBossListening: Boolean
+        get() = this == BOSS_LISTENING_COMPREHENSION
 
     val isSpeaking: Boolean
-        get() = this == SPEAKING_CHALLENGE
+        get() = this == SPEAKING_CHALLENGE || this == BOSS_SPEAKING_SENTENCE
+
+    val isBossSpeaking: Boolean
+        get() = this == BOSS_SPEAKING_SENTENCE
 
     val isWriting: Boolean
         get() = this == WRITING_CHALLENGE
@@ -31,8 +43,8 @@ enum class QuestionType(val displayLabel: String) {
 
     fun toSkillType(): String = when (this) {
         ENGLISH_TO_HANZI, HANZI_TO_PINYIN, HANZI_TO_ENGLISH, CLOZE_SENTENCE -> "reading"
-        LISTENING_TO_ENGLISH, LISTENING_TO_HANZI -> "listening"
-        SPEAKING_CHALLENGE -> "speaking"
+        LISTENING_TO_ENGLISH, LISTENING_TO_HANZI, BOSS_LISTENING_COMPREHENSION -> "listening"
+        SPEAKING_CHALLENGE, BOSS_SPEAKING_SENTENCE -> "speaking"
         WRITING_CHALLENGE -> "writing"
     }
 
@@ -45,6 +57,8 @@ enum class QuestionType(val displayLabel: String) {
         SPEAKING_CHALLENGE -> "speaking"
         WRITING_CHALLENGE -> "writing"
         CLOZE_SENTENCE -> "cloze_sentence"
+        BOSS_LISTENING_COMPREHENSION -> "boss_listening_story"
+        BOSS_SPEAKING_SENTENCE -> "boss_speaking_sentence"
     }
 }
 
@@ -70,6 +84,9 @@ data class BattleQuestion(
     val targetTerm: HskTerm,
     val optionTerms: List<HskTerm> = emptyList(),
     val schedulerReason: String? = null,
+    val bossSpeakingPrompt: BossSpeakingPrompt? = null,
+    val bossListeningStory: BossListeningStory? = null,
+    val clozeEnglishHint: String? = null,
 ) {
     fun isCorrect(selectedIndex: Int): Boolean = selectedIndex == correctIndex
 }
@@ -134,6 +151,8 @@ object QuestionGenerator {
         val sentence: String,
         val pinyin: String,
         val excludedDistractorSlots: Set<SemanticSlot>,
+        val curatedDistractors: List<String> = emptyList(),
+        val englishHint: String? = null,
     )
 
     private val CURATED_CLOZE_BY_HANZI: Map<String, ClozeSpec> by lazy {
@@ -283,11 +302,16 @@ object QuestionGenerator {
         engineMode: QuestionEngineMode = QuestionEngineMode.RULE_BASED,
         catScheduler: TfliteCatQuestionScheduler? = null,
         masteryByHanzi: Map<String, VocabMasteryEntity> = emptyMap(),
+        bossSpeakingPrompts: List<BossSpeakingPrompt> = emptyList(),
+        bossListeningStories: List<BossListeningStory> = emptyList(),
+        usedBossSpeakingIds: Set<String> = emptySet(),
+        usedBossListeningIds: Set<String> = emptySet(),
+        allDictionaryTerms: List<HskTerm> = emptyList(),
     ): BattleQuestion? {
         if (terms.size < 4) return null
 
         val useMlCat = engineMode == QuestionEngineMode.ML_CAT && catScheduler?.isReady == true
-        val type = if (useMlCat) {
+        var type = if (useMlCat) {
             catScheduler.selectNextQuestionType(
                 username = username,
                 areaId = areaId,
@@ -298,6 +322,64 @@ object QuestionGenerator {
             deckManager?.nextQuestionType(monsterType, allowSpeaking)
                 ?: selectQuestionType(monsterType, allowSpeaking)
         }
+
+        if (type == QuestionType.BOSS_LISTENING_COMPREHENSION) {
+            val story = pickBossListeningStory(bossListeningStories, usedBossListeningIds)
+            if (story != null) {
+                val wrongChoices = ((story.distractorPool as? List<String>).orEmpty())
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() && it != story.correctOption.trim() }
+                    .distinct()
+                    .shuffled()
+                    .take(3)
+                if (wrongChoices.size >= 3) {
+                    val allChoices = (wrongChoices + story.correctOption.trim()).shuffled()
+                    val correctIdx = allChoices.indexOf(story.correctOption.trim())
+                    val matchedTerm = findMatchingTerm(story.targetHanzi, terms, allDictionaryTerms)
+                        ?: terms.first()
+                    return BattleQuestion(
+                        type = QuestionType.BOSS_LISTENING_COMPREHENSION,
+                        prompt = story.questionEnglish,
+                        subPrompt = "Listen to the Mandarin dialogue, then select the best answer",
+                        pinyinHint = null,
+                        options = allChoices,
+                        correctIndex = correctIdx,
+                        targetTerm = matchedTerm,
+                        schedulerReason = "boss_listening:${story.id}",
+                        bossListeningStory = story,
+                    )
+                }
+            }
+            type = QuestionType.LISTENING_TO_ENGLISH
+        }
+
+        if (type == QuestionType.BOSS_SPEAKING_SENTENCE) {
+            val promptSpec = pickBossSpeakingPrompt(bossSpeakingPrompts, usedBossSpeakingIds)
+            if (promptSpec != null) {
+                val matchedTerm = findMatchingTerm(promptSpec.requiredWord, terms, allDictionaryTerms)
+                    ?: HskTerm(
+                        number = 0,
+                        simplified = promptSpec.requiredWord,
+                        traditional = promptSpec.requiredWord,
+                        pinyin = promptSpec.requiredPinyin,
+                        english = promptSpec.requiredMeaning,
+                        partOfSpeech = null,
+                    )
+                return BattleQuestion(
+                    type = QuestionType.BOSS_SPEAKING_SENTENCE,
+                    prompt = promptSpec.topicTitle,
+                    subPrompt = promptSpec.promptInstruction,
+                    pinyinHint = "Use '${promptSpec.requiredWord}' (${promptSpec.requiredPinyin}) · ${promptSpec.requiredMeaning}",
+                    options = listOf(promptSpec.sampleSentence),
+                    correctIndex = 0,
+                    targetTerm = matchedTerm,
+                    schedulerReason = "boss_speaking:${promptSpec.id}",
+                    bossSpeakingPrompt = promptSpec,
+                )
+            }
+            type = QuestionType.SPEAKING_CHALLENGE
+        }
+
         val targetPick = selectTargetWithReasonForQuestionType(
             type = type,
             terms = terms,
@@ -375,20 +457,51 @@ object QuestionGenerator {
                     { t: HskTerm -> t.simplified },
                 )
             }
-            QuestionType.WRITING_CHALLENGE -> error("Handled above")
+            QuestionType.WRITING_CHALLENGE,
+            QuestionType.BOSS_LISTENING_COMPREHENSION,
+            QuestionType.BOSS_SPEAKING_SENTENCE -> error("Handled above")
         }
 
         val targetOption = getOptionValue(target)
-        val candidateDistractorTerms = if (type == QuestionType.CLOZE_SENTENCE && activeClozeSpec != null) {
-            selectClozeDistractorPool(target, terms, activeClozeSpec)
+        val distractorTerms = if (
+            type == QuestionType.CLOZE_SENTENCE &&
+            activeClozeSpec != null &&
+            activeClozeSpec.curatedDistractors.size >= 3
+        ) {
+            val sampledHanzi = activeClozeSpec.curatedDistractors
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && it != target.simplified }
+                .distinct()
+                .shuffled()
+                .take(3)
+            if (sampledHanzi.size >= 3) {
+                sampledHanzi.map { hanzi ->
+                    findMatchingTerm(hanzi, terms, allDictionaryTerms) ?: HskTerm(
+                        number = 0,
+                        simplified = hanzi,
+                        traditional = hanzi,
+                        pinyin = "",
+                        english = "",
+                        partOfSpeech = null,
+                    )
+                }
+            } else {
+                selectClozeDistractorPool(target, terms, activeClozeSpec)
+                    .shuffled()
+                    .distinctBy { getOptionValue(it) }
+                    .take(3)
+            }
         } else {
-            terms.filter { getOptionValue(it) != targetOption }
+            val candidateDistractorTerms = if (type == QuestionType.CLOZE_SENTENCE && activeClozeSpec != null) {
+                selectClozeDistractorPool(target, terms, activeClozeSpec)
+            } else {
+                terms.filter { getOptionValue(it) != targetOption }
+            }
+            candidateDistractorTerms
+                .shuffled()
+                .distinctBy { getOptionValue(it) }
+                .take(3)
         }
-
-        val distractorTerms = candidateDistractorTerms
-            .shuffled()
-            .distinctBy { getOptionValue(it) }
-            .take(3)
 
         if (distractorTerms.size < 3) return null
 
@@ -406,7 +519,39 @@ object QuestionGenerator {
             targetTerm = target,
             optionTerms = combinedTerms,
             schedulerReason = targetPick.reason,
+            clozeEnglishHint = activeClozeSpec?.englishHint,
         )
+    }
+
+    private fun pickBossListeningStory(
+        stories: List<BossListeningStory>,
+        usedIds: Set<String>,
+    ): BossListeningStory? {
+        if (stories.isEmpty()) return null
+        val unused = stories.filter { it.id !in usedIds }
+        val pool = unused.ifEmpty { stories }
+        return pool.random()
+    }
+
+    private fun pickBossSpeakingPrompt(
+        prompts: List<BossSpeakingPrompt>,
+        usedIds: Set<String>,
+    ): BossSpeakingPrompt? {
+        if (prompts.isEmpty()) return null
+        val unused = prompts.filter { it.id !in usedIds }
+        val pool = unused.ifEmpty { prompts }
+        return pool.random()
+    }
+
+    private fun findMatchingTerm(
+        hanzi: String,
+        primaryTerms: List<HskTerm>,
+        fallbackDictionaryTerms: List<HskTerm>,
+    ): HskTerm? {
+        val clean = hanzi.trim()
+        if (clean.isEmpty()) return null
+        return primaryTerms.firstOrNull { it.simplified == clean }
+            ?: fallbackDictionaryTerms.firstOrNull { it.simplified == clean }
     }
 
     private fun selectTargetWithReasonForQuestionType(
@@ -502,12 +647,24 @@ object QuestionGenerator {
     private fun isSpecificClozeCandidate(term: HskTerm): Boolean {
         if (CURATED_CLOZE_BY_HANZI.containsKey(term.simplified)) return true
         return when (classifySemanticSlot(term)) {
-            SemanticSlot.NOUN_GENERAL,
-            SemanticSlot.VERB_GENERAL,
-            SemanticSlot.ADJ_GENERAL,
-            SemanticSlot.OTHER,
-            -> false
-            else -> true
+            SemanticSlot.DRINK,
+            SemanticSlot.FOOD,
+            SemanticSlot.VEHICLE,
+            SemanticSlot.PLACE,
+            SemanticSlot.PERSON,
+            SemanticSlot.TIME,
+            SemanticSlot.WEATHER,
+            SemanticSlot.LANGUAGE,
+            SemanticSlot.DEMONSTRATIVE,
+            SemanticSlot.CONJUNCTION,
+            SemanticSlot.NUMBER,
+            SemanticSlot.ADVERB,
+            SemanticSlot.VERB_MOTION,
+            SemanticSlot.VERB_PURCHASE,
+            SemanticSlot.ADJ_WEATHER_TEMP,
+            SemanticSlot.ADJ_EMOTION,
+            -> true
+            else -> false
         }
     }
 
@@ -618,7 +775,7 @@ object QuestionGenerator {
                     else -> QuestionType.HANZI_TO_ENGLISH
                 }
             }
-            MonsterType.ELITE, MonsterType.BOSS -> {
+            MonsterType.ELITE -> {
                 if (allowSpeaking) {
                     when {
                         // 25% Cloze, 20% Writing, 20% Listening->Hanzi, 15% Listening->English, 20% Speaking
@@ -634,6 +791,22 @@ object QuestionGenerator {
                         roll < 60 -> QuestionType.WRITING_CHALLENGE
                         roll < 85 -> QuestionType.LISTENING_TO_HANZI
                         else -> QuestionType.LISTENING_TO_ENGLISH
+                    }
+                }
+            }
+            MonsterType.BOSS -> {
+                if (allowSpeaking) {
+                    when {
+                        roll < 20 -> QuestionType.CLOZE_SENTENCE
+                        roll < 40 -> QuestionType.WRITING_CHALLENGE
+                        roll < 70 -> QuestionType.BOSS_LISTENING_COMPREHENSION
+                        else -> QuestionType.BOSS_SPEAKING_SENTENCE
+                    }
+                } else {
+                    when {
+                        roll < 30 -> QuestionType.CLOZE_SENTENCE
+                        roll < 60 -> QuestionType.WRITING_CHALLENGE
+                        else -> QuestionType.BOSS_LISTENING_COMPREHENSION
                     }
                 }
             }
@@ -710,6 +883,8 @@ object QuestionGenerator {
                 sentence = picked.sentence,
                 pinyin = picked.pinyin,
                 excludedDistractorSlots = excludedSlotsFor(slot),
+                curatedDistractors = (picked.distractors as? List<String>).orEmpty(),
+                englishHint = picked.englishHint,
             )
         }
 
@@ -750,30 +925,6 @@ object QuestionGenerator {
                 ClozeSpec("很多同学都很喜欢学 [ ___ ]。", "Hěn duō tóngxué dōu hěn xǐhuan xué [ ___ ].", ex),
                 ClozeSpec("我每天早上都会读一读 [ ___ ]。", "Wǒ měitiān zǎoshang dōu huì dú yi dú [ ___ ].", ex),
             )
-            SemanticSlot.OBJECT_WEAR -> listOf(
-                ClozeSpec("今天很冷，快穿好这件 [ ___ ]。", "Jīntiān hěn lěng, kuài chuānhǎo zhè jiàn [ ___ ].", ex),
-            )
-            SemanticSlot.OBJECT_READ -> listOf(
-                ClozeSpec("晚上回家后我喜欢看一会儿 [ ___ ]。", "Wǎnshang huí jiā hòu wǒ xǐhuan kàn yíhuìr [ ___ ].", ex),
-            )
-            SemanticSlot.OBJECT_TECH -> listOf(
-                ClozeSpec("桌子上放着一个新买的 [ ___ ]。", "Zhuōzi shàng fàngzhe yí gè xīn mǎi de [ ___ ].", ex),
-            )
-            SemanticSlot.ANIMAL -> listOf(
-                ClozeSpec("家里养着一只非常可爱的 [ ___ ]。", "Jiālǐ yǎngzhe yì zhī fēicháng kě'ài de [ ___ ].", ex),
-            )
-            SemanticSlot.MONEY -> listOf(
-                ClozeSpec("去商店买东西前，先带好 [ ___ ]。", "Qù shāngdiàn mǎi dōngxi qián, xiān dàihǎo [ ___ ].", ex),
-            )
-            SemanticSlot.COLOR -> listOf(
-                ClozeSpec("妹妹特别喜欢这个明亮的 [ ___ ]。", "Mèimei tèbié xǐhuan zhège míngliàng de [ ___ ].", ex),
-            )
-            SemanticSlot.MEASURE -> listOf(
-                ClozeSpec("他在商店买了三 [ ___ ] 东西。", "Tā zài shāngdiàn mǎi le sān [ ___ ] dōngxi.", ex),
-            )
-            SemanticSlot.PRONOUN -> listOf(
-                ClozeSpec("今天上午和老师说话的人是 [ ___ ]。", "Jīntiān shàngwǔ hé lǎoshī shuōhuà de rén shì [ ___ ].", ex),
-            )
             SemanticSlot.DEMONSTRATIVE -> listOf(
                 ClozeSpec("请问，[ ___ ] 本新书是谁的？", "Qǐngwèn, [ ___ ] běn xīn shū shì shéi de?", ex),
                 ClozeSpec("我想买 [ ___ ] 个大苹果。", "Wǒ xiǎng mǎi [ ___ ] gè dà píngguǒ.", ex),
@@ -787,17 +938,8 @@ object QuestionGenerator {
             SemanticSlot.ADVERB -> listOf(
                 ClozeSpec("今天的汉语书他 [ ___ ] 看完了。", "Jīntiān de Hànyǔ shū tā [ ___ ] kàn wán le.", ex),
             )
-            SemanticSlot.VERB_CONSUMPTION -> listOf(
-                ClozeSpec("朋友们来了，请赶快 [ ___ ] 一点吧。", "Péngyoumen lái le, qǐng gǎnkuài [ ___ ] yìdiǎn ba.", ex),
-            )
             SemanticSlot.VERB_MOTION -> listOf(
                 ClozeSpec("时间不早了，我们现在 [ ___ ] 学校吧。", "Shíjiān bù zǎo le, wǒmen xiànzài [ ___ ] xuéxiào ba.", ex),
-            )
-            SemanticSlot.VERB_STUDY_COMM -> listOf(
-                ClozeSpec("每天早上我都会在家认真 [ ___ ] 汉语。", "Měitiān zǎoshang wǒ dōu huì zài jiā rènzhēn [ ___ ] Hànyǔ.", ex),
-            )
-            SemanticSlot.VERB_MENTAL -> listOf(
-                ClozeSpec("我很 [ ___ ] 今天在学校学的新字。", "Wǒ hěn [ ___ ] jīntiān zài xuéxiào xué de xīn zì.", ex),
             )
             SemanticSlot.VERB_PURCHASE -> listOf(
                 ClozeSpec("下午去商店的时候，我想 [ ___ ] 几个苹果。", "Xiàwǔ qù shāngdiàn de shíhou, wǒ xiǎng [ ___ ] jǐ gè píngguǒ.", ex),
@@ -808,15 +950,8 @@ object QuestionGenerator {
             SemanticSlot.ADJ_EMOTION -> listOf(
                 ClozeSpec("今天能见到好朋友，我真 [ ___ ]。", "Jīntiān néng jiàndào hǎo péngyou, wǒ zhēn [ ___ ].", ex),
             )
-            SemanticSlot.ADJ_APPEARANCE, SemanticSlot.ADJ_GENERAL -> listOf(
-                ClozeSpec("我觉得这件新衣服很 [ ___ ]。", "Wǒ juéde zhè jiàn xīn yīfu hěn [ ___ ].", ex),
-                ClozeSpec("妈妈买的苹果看起来很 [ ___ ]。", "Māma mǎi de píngguǒ kàn qǐlái hěn [ ___ ].", ex),
-            )
-            SemanticSlot.VERB_GENERAL -> listOf(
-                ClozeSpec("每天早上大家都可以一起 [ ___ ] 一下。", "Měitiān zǎoshang dàjiā dōu kěyǐ yìqǐ [ ___ ] yíxià.", ex),
-            )
-            SemanticSlot.NOUN_GENERAL, SemanticSlot.PARTICLE, SemanticSlot.OTHER -> listOf(
-                ClozeSpec("老师拿着桌上的那个 [ ___ ] 给大家看。", "Lǎoshī názhe zhuōshàng de nàge [ ___ ] gěi dàjiā kàn.", ex),
+            else -> listOf(
+                ClozeSpec("我们在学习新词 [ ___ ] 的用法。", "Wǒmen zài xuéxí xīncí [ ___ ] de yòngfǎ.", ex),
             )
         }
 
@@ -1082,5 +1217,122 @@ object QuestionGenerator {
             i++
         }
         return sb.toString()
+    }
+
+    private val CONTEXT_DEICTICS = setOf(
+        "这", "那", "它", "这个", "那个", "这些", "那些",
+        "这里", "那里", "这儿", "那儿", "我", "我们",
+        "你", "你们", "他", "她", "今天", "明天", "昨天", "现在",
+    )
+
+    private val CLAUSE_MARKERS = setOf(
+        "是", "有", "很", "太", "真", "非常", "不", "没", "在", "会", "能", "可以",
+        "想", "要", "喜欢", "爱", "吃", "喝", "去", "来", "回", "买", "卖", "看",
+        "听", "说", "读", "写", "学", "做", "给", "让", "把", "被", "比", "觉得",
+        "认为", "以为", "因为", "所以", "虽然", "但是", "如果", "了", "着", "过",
+        "吗", "吧", "呢", "的", "得", "地", "都", "也", "就", "才", "已经", "正在",
+    )
+
+    fun extractCjkChars(input: String): String =
+        buildString {
+            for (ch in input) {
+                if (ch.code in 0x4E00..0x9FFF) append(ch)
+            }
+        }
+
+    fun normalizeSentenceKey(input: String): String =
+        WHITESPACE_PUNCT_REGEX.replace(input.trim(), "")
+
+    /**
+     * Offline fallback evaluator for Boss full-sentence Mandarin speaking prompts.
+     * Validates mandatory word usage, minimum non-repetitive length, topic alignment,
+     * basic clause markers, and in-battle anti-repeat checks.
+     */
+    fun evaluateBossSentenceOffline(
+        candidates: List<String>,
+        prompt: BossSpeakingPrompt,
+        previouslySpokenNormalized: Set<String> = emptySet(),
+    ): SpeechEvalResult {
+        val cleaned = candidates.map { it.trim() }.filter { it.isNotEmpty() }
+        val sampleSuffix = "\nSample: ${prompt.sampleSentence} (${prompt.samplePinyin})"
+        if (cleaned.isEmpty()) {
+            return SpeechEvalResult(
+                grade = SpeechGrade.NO_MATCH,
+                matchedText = "",
+                feedback = "❌ Heard nothing clear. Say a sentence using '${prompt.requiredWord}'.$sampleSuffix",
+            )
+        }
+
+        val req = prompt.requiredWord.trim()
+        val best = cleaned.firstOrNull { it.contains(req) }
+            ?: cleaned.maxByOrNull { extractCjkChars(it).length }
+            ?: cleaned.first()
+        val normalizedKey = normalizeSentenceKey(best)
+        if (normalizedKey.isNotEmpty() && normalizedKey in previouslySpokenNormalized) {
+            return SpeechEvalResult(
+                grade = SpeechGrade.NO_MATCH,
+                matchedText = best,
+                feedback = "❌ You already used '$best' in this battle. Try a fresh sentence!$sampleSuffix",
+            )
+        }
+
+        val cjk = extractCjkChars(best)
+        if (cjk.length < 2) {
+            return SpeechEvalResult(
+                grade = SpeechGrade.NO_MATCH,
+                matchedText = best,
+                feedback = "❌ Heard '$best'. Please speak a full Mandarin sentence.$sampleSuffix",
+            )
+        }
+
+        val reqStripped = stripTones(prompt.requiredPinyin)
+        val hasReqExact = req.isNotEmpty() && best.contains(req)
+        val hasReqHomophone = !hasReqExact &&
+            req.length == 1 &&
+            reqStripped.isNotEmpty() &&
+            best.any { ch -> COMMON_HOMOPHONE_SYLLABLES[ch] == reqStripped }
+
+        if (!hasReqExact && !hasReqHomophone) {
+            return SpeechEvalResult(
+                grade = SpeechGrade.NO_MATCH,
+                matchedText = best,
+                feedback = "❌ Heard '$best' — missing required word '${prompt.requiredWord}'.$sampleSuffix",
+            )
+        }
+
+        val distinctChars = cjk.toSet().size
+        if (cjk.length < prompt.minChars.coerceAtLeast(2) || distinctChars < 3) {
+            return SpeechEvalResult(
+                grade = SpeechGrade.NO_MATCH,
+                matchedText = best,
+                feedback = "❌ Too short/repetitive ('$best'). Say at least ${prompt.minChars} distinct characters.$sampleSuffix",
+            )
+        }
+
+        val keywords = (prompt.topicKeywords as? List<String>).orEmpty()
+        val hasTopic = keywords.any { kw -> kw.isNotBlank() && best.contains(kw) } ||
+            CONTEXT_DEICTICS.any { d -> best.contains(d) }
+        val hasStructure = CLAUSE_MARKERS.any { m -> best.contains(m) } ||
+            cjk.length >= (prompt.minChars + 2)
+
+        return if (hasReqExact && hasTopic && hasStructure) {
+            SpeechEvalResult(
+                grade = SpeechGrade.EXACT_MATCH,
+                matchedText = best,
+                feedback = "🎯 Great Mandarin sentence! Heard: '$best'$sampleSuffix",
+            )
+        } else if (hasTopic || hasStructure) {
+            SpeechEvalResult(
+                grade = SpeechGrade.TONE_LENIENT_MATCH,
+                matchedText = best,
+                feedback = "🎤 Good try! Heard: '$best'$sampleSuffix",
+            )
+        } else {
+            SpeechEvalResult(
+                grade = SpeechGrade.NO_MATCH,
+                matchedText = best,
+                feedback = "❌ Heard '$best' — link '${prompt.requiredWord}' to '${prompt.topicTitle}'.$sampleSuffix",
+            )
+        }
     }
 }

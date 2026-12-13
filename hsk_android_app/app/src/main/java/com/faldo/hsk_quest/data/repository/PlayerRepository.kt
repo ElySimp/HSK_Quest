@@ -3,11 +3,15 @@ package com.faldo.hsk_quest.data.repository
 import com.faldo.hsk_quest.data.local.EngineSettingsManager
 import com.faldo.hsk_quest.data.local.TokenManager
 import com.faldo.hsk_quest.data.local.dao.AppNotificationDao
+import com.faldo.hsk_quest.data.local.dao.CachedDailyQuestDao
+import com.faldo.hsk_quest.data.local.dao.CachedPetDao
 import com.faldo.hsk_quest.data.local.dao.PendingBattleSyncDao
+import com.faldo.hsk_quest.data.local.dao.PendingSyncActionDao
 import com.faldo.hsk_quest.data.local.dao.PlayerDao
 import com.faldo.hsk_quest.data.local.dao.StageProgressDao
 import com.faldo.hsk_quest.data.local.entity.PlayerEntity
 import com.faldo.hsk_quest.data.model.AllocateStatRequest
+import com.faldo.hsk_quest.data.model.AllocateStatsBatchRequest
 import com.faldo.hsk_quest.data.model.DailyClaimResponse
 import com.faldo.hsk_quest.data.model.DailyStatusResponse
 import com.faldo.hsk_quest.data.model.DevModeVerifyRequest
@@ -21,7 +25,12 @@ import com.faldo.hsk_quest.data.remote.ApiService
 import com.faldo.hsk_quest.util.Resource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.File
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Offline-first access to the player profile, stat allocations, and daily rewards.
@@ -33,6 +42,9 @@ class PlayerRepository(
     private val stageProgressDao: StageProgressDao? = null,
     private val pendingBattleSyncDao: PendingBattleSyncDao? = null,
     private val appNotificationDao: AppNotificationDao? = null,
+    private val cachedPetDao: CachedPetDao? = null,
+    private val cachedDailyQuestDao: CachedDailyQuestDao? = null,
+    private val pendingSyncActionDao: PendingSyncActionDao? = null,
     private val engineSettingsManager: EngineSettingsManager? = null,
 ) {
 
@@ -41,6 +53,24 @@ class PlayerRepository(
 
     @Volatile
     var cachedMemoryPlayer: Player? = null
+
+    private val localMutationEpoch = AtomicLong(0L)
+
+    fun markLocalMutation() {
+        localMutationEpoch.incrementAndGet()
+    }
+
+    fun onExternalLocalPlayerUpdated(player: Player) {
+        cachedMemoryPlayer = player
+        localMutationEpoch.incrementAndGet()
+    }
+
+    private suspend fun hasPendingLocalSync(username: String): Boolean {
+        if (pendingBattleSyncDao?.getPendingForUser(username)?.isNotEmpty() == true) {
+            return true
+        }
+        return pendingSyncActionDao?.getPendingForUser(username)?.isNotEmpty() == true
+    }
 
     fun clearMemoryCache() {
         cachedDailyStatus = null
@@ -59,12 +89,23 @@ class PlayerRepository(
         data class Failure(val message: String) : ProfileResult()
     }
 
-    suspend fun fetchProfile(): ProfileResult {
+    suspend fun fetchProfile(forceOverwriteWhenPending: Boolean = false): ProfileResult {
+        val username = tokenManager.getUsername()
+        // Never overwrite optimistic local stats with pre-sync server state while outbox items remain.
+        if (!forceOverwriteWhenPending && username != null && hasPendingLocalSync(username)) {
+            getLocalPlayerSnapshot()?.let { return ProfileResult.Cached(it) }
+        }
+        val epochBefore = localMutationEpoch.get()
         return try {
             val response = api.getMyProfile()
             val body = response.body()
             when {
                 response.isSuccessful && body != null -> {
+                    val mutatedDuringFetch = localMutationEpoch.get() != epochBefore
+                    val pendingAfterFetch = username != null && hasPendingLocalSync(username)
+                    if (!forceOverwriteWhenPending && (mutatedDuringFetch || pendingAfterFetch)) {
+                        getLocalPlayerSnapshot()?.let { return ProfileResult.Cached(it) }
+                    }
                     cachedMemoryPlayer = body
                     playerDao.upsert(PlayerEntity.fromModel(body))
                     engineSettingsManager?.let { mgr ->
@@ -99,9 +140,13 @@ class PlayerRepository(
                     stageProgressDao?.renameUser(oldUsername, body.username)
                     pendingBattleSyncDao?.renameUser(oldUsername, body.username)
                     appNotificationDao?.renameUser(oldUsername, body.username)
+                    cachedPetDao?.renameUser(oldUsername, body.username)
+                    cachedDailyQuestDao?.renameUser(oldUsername, body.username)
+                    pendingSyncActionDao?.renameUser(oldUsername, body.username)
                     engineSettingsManager?.renameDevModeUser(oldUsername, body.username)
                 }
                 cachedMemoryPlayer = body
+                localMutationEpoch.incrementAndGet()
                 playerDao.upsert(PlayerEntity.fromModel(body))
                 tokenManager.updateUsername(body.username)
                 Resource.Success(body)
@@ -130,17 +175,36 @@ class PlayerRepository(
     }
 
     suspend fun allocateStat(statName: String): Resource<PlayerStats> {
+        return applyStatAllocationCall { api.allocateStat(AllocateStatRequest(statName)) }
+    }
+
+    suspend fun allocateStatsBatch(str: Int, dex: Int, def: Int, vit: Int): Resource<PlayerStats> {
+        return applyStatAllocationCall {
+            api.allocateStatsBatch(
+                AllocateStatsBatchRequest(
+                    statStr = str,
+                    statDex = dex,
+                    statDef = def,
+                    statVit = vit,
+                )
+            )
+        }
+    }
+
+    private suspend fun applyStatAllocationCall(
+        call: suspend () -> retrofit2.Response<PlayerStats>,
+    ): Resource<PlayerStats> {
         return try {
-            val response = api.allocateStat(AllocateStatRequest(statName))
+            val response = call()
             val body = response.body()
             if (response.isSuccessful && body != null) {
-                // Update local Room cache with updated stats if profile exists
                 val username = tokenManager.getUsername()
                 if (username != null) {
                     val cached = playerDao.getByUsername(username)
                     if (cached != null) {
                         val updated = cached.toModel().copy(stats = body)
                         cachedMemoryPlayer = updated
+                        localMutationEpoch.incrementAndGet()
                         playerDao.upsert(PlayerEntity.fromModel(updated))
                     }
                 }
@@ -190,6 +254,7 @@ class PlayerRepository(
                         val updatedStats = updated.stats.copy(coins = body.totalCoins)
                         val refreshed = updated.copy(stats = updatedStats)
                         cachedMemoryPlayer = refreshed
+                        localMutationEpoch.incrementAndGet()
                         playerDao.upsert(PlayerEntity.fromModel(refreshed))
                     }
                 }
@@ -228,7 +293,66 @@ class PlayerRepository(
             )
         )
         cachedMemoryPlayer = patched
+        localMutationEpoch.incrementAndGet()
         playerDao.upsert(PlayerEntity.fromModel(patched))
+    }
+
+    suspend fun uploadAvatar(
+        bytes: ByteArray,
+        mimeType: String,
+        localCacheFile: File?,
+    ): Resource<PlayerProfileResponse> {
+        runCatching {
+            localCacheFile?.parentFile?.mkdirs()
+            localCacheFile?.writeBytes(bytes)
+        }
+        return try {
+            val bodyPart = MultipartBody.Part.createFormData(
+                "file",
+                "avatar.jpg",
+                bytes.toRequestBody(mimeType.toMediaType()),
+            )
+            val response = api.uploadAvatar(bodyPart)
+            val body = response.body()
+            if (response.isSuccessful && body != null) {
+                cachedMemoryPlayer = body
+                localMutationEpoch.incrementAndGet()
+                playerDao.upsert(PlayerEntity.fromModel(body))
+                Resource.Success(body)
+            } else if (response.code() == 404) {
+                Resource.Error("Saved preview locally — restart backend server to sync avatar.")
+            } else {
+                Resource.Error(ApiErrorParser.parse(response))
+            }
+        } catch (e: IOException) {
+            Resource.Error("Saved preview locally — will sync when server is reachable.")
+        }
+    }
+
+    suspend fun deleteAvatar(localCacheFile: File?): Resource<PlayerProfileResponse> {
+        runCatching { localCacheFile?.delete() }
+        return try {
+            val response = api.deleteAvatar()
+            val body = response.body()
+            if (response.isSuccessful && body != null) {
+                cachedMemoryPlayer = body
+                localMutationEpoch.incrementAndGet()
+                playerDao.upsert(PlayerEntity.fromModel(body))
+                Resource.Success(body)
+            } else if (response.code() == 404) {
+                val local = getLocalPlayerSnapshot()
+                if (local != null) {
+                    val cleared = local.copy(avatarUrl = null)
+                    cachedMemoryPlayer = cleared
+                    playerDao.upsert(PlayerEntity.fromModel(cleared))
+                }
+                Resource.Error("Removed local avatar — restart backend server to sync removal.")
+            } else {
+                Resource.Error(ApiErrorParser.parse(response))
+            }
+        } catch (e: IOException) {
+            Resource.Error(AuthRepository.NETWORK_ERROR)
+        }
     }
 
     private suspend fun cachedOr(message: String): ProfileResult {

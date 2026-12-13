@@ -10,6 +10,8 @@ import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
+import com.faldo.hsk_quest.util.MandarinToneColorizer
+import kotlin.math.hypot
 import kotlin.math.min
 
 data class DetectedOcrBox(
@@ -18,10 +20,12 @@ data class DetectedOcrBox(
     val hanzi: String,
     val pinyin: String,
     val isSelected: Boolean,
+    val tones: List<Int> = emptyList(),
+    val lineText: String = hanzi,
 )
 
 /**
- * Pleco-style target reticle and real-time object-detection bounding box overlay
+ * Pleco-style target reticle and real-time word-level bounding box overlay
  * positioned above CameraX PreviewView.
  */
 class CameraOcrOverlayView @JvmOverloads constructor(
@@ -67,29 +71,29 @@ class CameraOcrOverlayView @JvmOverloads constructor(
     }
 
     private val unselectedBoxFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#335FBF9F")
+        color = Color.parseColor("#2B5EEAD4")
         style = Paint.Style.FILL
     }
 
     private val unselectedBoxStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#FF5FBF9F")
+        color = Color.parseColor("#CC5EEAD4")
         style = Paint.Style.STROKE
-        strokeWidth = 2f * density
+        strokeWidth = 1.8f * density
     }
 
     private val selectedBoxFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#26D4AF6A")
+        color = Color.parseColor("#29D4AF6A")
         style = Paint.Style.FILL
     }
 
     private val selectedBoxStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#FFD4AF6A")
         style = Paint.Style.STROKE
-        strokeWidth = 4f * density
+        strokeWidth = 3.2f * density
     }
 
     private val pillBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#CC080D16")
+        color = Color.parseColor("#D9080D16")
         style = Paint.Style.FILL
     }
 
@@ -120,8 +124,11 @@ class CameraOcrOverlayView @JvmOverloads constructor(
 
     private var autoBoxMode: Boolean = true
     private var detectedBoxes: List<DetectedOcrBox> = emptyList()
-    private var multiCharMode: Boolean = false
+    private var singleCharBox: RectF? = null
+    private var singleCharPinyin: String = ""
     private var boxScale: Float = 1.0f
+    private var toneColorsEnabled: Boolean = true
+    private var reducedMotionEnabled: Boolean = false
 
     var onBoxTapped: ((DetectedOcrBox) -> Unit)? = null
 
@@ -130,22 +137,63 @@ class CameraOcrOverlayView @JvmOverloads constructor(
             autoBoxMode = enabled
             if (!enabled) {
                 detectedBoxes = emptyList()
+            } else {
+                singleCharBox = null
+                singleCharPinyin = ""
             }
             invalidate()
         }
     }
 
+    fun setToneColorsEnabled(enabled: Boolean) {
+        if (toneColorsEnabled != enabled) {
+            toneColorsEnabled = enabled
+            invalidate()
+        }
+    }
+
+    fun setReducedMotion(reduced: Boolean) {
+        reducedMotionEnabled = reduced
+    }
+
     fun setDetectedBoxes(boxes: List<DetectedOcrBox>) {
-        detectedBoxes = boxes
+        detectedBoxes = if (reducedMotionEnabled || detectedBoxes.isEmpty() || boxes.isEmpty()) {
+            boxes
+        } else {
+            val prevSnapshot = detectedBoxes
+            boxes.map { next ->
+                val match = prevSnapshot.firstOrNull { prev ->
+                    prev.hanzi == next.hanzi &&
+                        hypot(
+                            (prev.rect.centerX() - next.rect.centerX()).toDouble(),
+                            (prev.rect.centerY() - next.rect.centerY()).toDouble(),
+                        ) < 42f * density
+                }
+                if (match == null) {
+                    next
+                } else {
+                    val alpha = 0.50f
+                    next.copy(
+                        rect = RectF(
+                            lerp(match.rect.left, next.rect.left, alpha),
+                            lerp(match.rect.top, next.rect.top, alpha),
+                            lerp(match.rect.right, next.rect.right, alpha),
+                            lerp(match.rect.bottom, next.rect.bottom, alpha),
+                        ),
+                    )
+                }
+            }
+        }
         invalidate()
     }
 
-    fun setMultiCharMode(enabled: Boolean) {
-        if (multiCharMode != enabled) {
-            multiCharMode = enabled
-            recomputeRoi()
-            invalidate()
-        }
+    /**
+     * Highlights the exact recognized character bounding box inside 1 Hanzi square mode.
+     */
+    fun setSingleCharDetection(rect: RectF?, pinyin: String) {
+        singleCharBox = rect
+        singleCharPinyin = pinyin
+        invalidate()
     }
 
     fun setBoxScale(scale: Float) {
@@ -162,11 +210,7 @@ class CameraOcrOverlayView @JvmOverloads constructor(
      */
     fun getNormalizedRoi(): RectF {
         if (width <= 0 || height <= 0) {
-            return if (multiCharMode) {
-                RectF(0.10f, 0.36f, 0.90f, 0.64f)
-            } else {
-                RectF(0.24f, 0.24f, 0.76f, 0.76f)
-            }
+            return RectF(0.24f, 0.24f, 0.76f, 0.76f)
         }
         if (roiRect.isEmpty) recomputeRoi()
         return RectF(
@@ -175,6 +219,16 @@ class CameraOcrOverlayView @JvmOverloads constructor(
             (roiRect.right / width).coerceIn(0f, 1f),
             (roiRect.bottom / height).coerceIn(0f, 1f),
         )
+    }
+
+    /**
+     * Returns the pixel-space ROI bounds within this overlay view.
+     */
+    fun getRoiRectInView(): RectF {
+        if (roiRect.isEmpty && width > 0 && height > 0) {
+            recomputeRoi()
+        }
+        return RectF(roiRect)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -188,30 +242,21 @@ class CameraOcrOverlayView @JvmOverloads constructor(
         if (w <= 0f || h <= 0f) return
 
         val minDim = min(w, h)
-        val boxW: Float
-        val boxH: Float
-        if (multiCharMode) {
-            boxW = (w * 0.78f * boxScale).coerceIn(w * 0.45f, w * 0.92f)
-            boxH = (minDim * 0.30f * boxScale).coerceIn(h * 0.18f, h * 0.48f)
-        } else {
-            val side = (minDim * 0.54f * boxScale).coerceIn(minDim * 0.30f, minDim * 0.84f)
-            boxW = side
-            boxH = side
-        }
+        val side = (minDim * 0.54f * boxScale).coerceIn(minDim * 0.30f, minDim * 0.84f)
 
         val minTop = h * 0.17f
         val maxBottom = h * 0.84f
         val maxAvailH = (maxBottom - minTop).coerceAtLeast(minDim * 0.25f)
-        val clampedH = boxH.coerceAtMost(maxAvailH)
+        val clampedH = side.coerceAtMost(maxAvailH)
 
         val cx = w / 2f
         val desiredCy = h * 0.50f
         val halfH = clampedH / 2f
         val cy = desiredCy.coerceIn(minTop + halfH, maxBottom - halfH)
         roiRect.set(
-            cx - boxW / 2f,
+            cx - side / 2f,
             cy - halfH,
-            cx + boxW / 2f,
+            cx + side / 2f,
             cy + halfH,
         )
     }
@@ -269,12 +314,8 @@ class CameraOcrOverlayView @JvmOverloads constructor(
         canvas.drawRect(roiRect, borderPaint)
         val cx = roiRect.centerX()
         val cy = roiRect.centerY()
-        if (!multiCharMode) {
-            canvas.drawLine(cx, roiRect.top + 12f, cx, roiRect.bottom - 12f, crosshairPaint)
-            canvas.drawLine(roiRect.left + 12f, cy, roiRect.right - 12f, cy, crosshairPaint)
-        } else {
-            canvas.drawLine(roiRect.left + 12f, cy, roiRect.right - 12f, cy, crosshairPaint)
-        }
+        canvas.drawLine(cx, roiRect.top + 12f, cx, roiRect.bottom - 12f, crosshairPaint)
+        canvas.drawLine(roiRect.left + 12f, cy, roiRect.right - 12f, cy, crosshairPaint)
 
         // Gold L-shaped corner brackets
         val cornerLen = min(roiRect.width(), roiRect.height()) * 0.22f
@@ -295,12 +336,18 @@ class CameraOcrOverlayView @JvmOverloads constructor(
         canvas.drawLine(r - cornerLen, b, r, b, cornerPaint)
         canvas.drawLine(r, b - cornerLen, r, b, cornerPaint)
 
-        // Prompt caption above ROI
-        val label = if (multiCharMode) {
-            "Align Hanzi word/phrase inside bar"
-        } else {
-            "Center 1 Hanzi inside the square"
+        // Highlight exact detected single Hanzi character inside the reticle
+        val charBox = singleCharBox
+        if (charBox != null) {
+            canvas.drawRoundRect(charBox, cornerRadiusPx, cornerRadiusPx, selectedBoxFillPaint)
+            canvas.drawRoundRect(charBox, cornerRadiusPx, cornerRadiusPx, selectedBoxStrokePaint)
+            if (singleCharPinyin.isNotBlank()) {
+                drawFloatingPinyinPill(canvas, charBox, singleCharPinyin, w, h)
+            }
         }
+
+        // Prompt caption above ROI
+        val label = "Center 1 Hanzi inside the square"
         val textY = (roiRect.top - 16f).coerceAtLeast(36f)
         canvas.drawText(label, w / 2f, textY, hintPaint)
     }
@@ -314,7 +361,7 @@ class CameraOcrOverlayView @JvmOverloads constructor(
             val fm = autoHintTextPaint.fontMetrics
             val textH = fm.descent - fm.ascent
             val cx = viewW / 2f
-            val cy = viewH * 0.52f
+            val cy = viewH * 0.50f
             pillRect.set(
                 cx - textW / 2f - padH,
                 cy - textH / 2f - padV,
@@ -327,7 +374,7 @@ class CameraOcrOverlayView @JvmOverloads constructor(
             return
         }
 
-        // Draw unselected boxes first, then selected box on top
+        // Draw unselected word boxes first, then selected word box on top
         for (box in detectedBoxes) {
             if (!box.isSelected) {
                 canvas.drawRoundRect(box.rect, cornerRadiusPx, cornerRadiusPx, unselectedBoxFillPaint)
@@ -339,10 +386,20 @@ class CameraOcrOverlayView @JvmOverloads constructor(
         canvas.drawRoundRect(selected.rect, cornerRadiusPx, cornerRadiusPx, selectedBoxFillPaint)
         canvas.drawRoundRect(selected.rect, cornerRadiusPx, cornerRadiusPx, selectedBoxStrokePaint)
 
+        // Render Pinyin-only above the box so long Hanzi words never truncate to ellipses
         val tagText = buildTagLabel(selected)
         if (tagText.isEmpty()) return
+        drawFloatingPinyinPill(canvas, selected.rect, tagText, viewW, viewH)
+    }
 
-        val padH = 8f * density
+    private fun drawFloatingPinyinPill(
+        canvas: Canvas,
+        anchorRect: RectF,
+        tagText: String,
+        viewW: Float,
+        viewH: Float,
+    ) {
+        val padH = 9f * density
         val padV = 4f * density
         val fm = pillTextPaint.fontMetrics
         val textH = fm.descent - fm.ascent
@@ -351,24 +408,44 @@ class CameraOcrOverlayView @JvmOverloads constructor(
         val pillH = textH + padV * 2f
         val gap = 6f * density
 
-        val minTopLimit = 58f * density // Leave room below top floating HUD bar
+        val minTopLimit = 58f * density
         val maxLeft = (viewW - pillW - 8f * density).coerceAtLeast(8f * density)
-        val pillLeft = selected.rect.left.coerceIn(8f * density, maxLeft)
-        val fitsAbove = (selected.rect.top - gap - pillH) >= minTopLimit
+        val pillLeft = (anchorRect.centerX() - pillW / 2f).coerceIn(8f * density, maxLeft)
+        val fitsAbove = (anchorRect.top - gap - pillH) >= minTopLimit
         val pillTop = if (fitsAbove) {
-            selected.rect.top - gap - pillH
+            anchorRect.top - gap - pillH
         } else {
-            (selected.rect.bottom + gap).coerceAtMost((viewH - pillH - 8f * density).coerceAtLeast(8f * density))
+            (anchorRect.bottom + gap).coerceAtMost((viewH - pillH - 8f * density).coerceAtLeast(8f * density))
         }
 
         pillRect.set(pillLeft, pillTop, pillLeft + pillW, pillTop + pillH)
         canvas.drawRoundRect(pillRect, cornerRadiusPx, cornerRadiusPx, pillBgPaint)
         val baseline = pillTop + padV - fm.ascent
-        canvas.drawText(tagText, pillLeft + padH, baseline, pillTextPaint)
+
+        if (!toneColorsEnabled) {
+            pillTextPaint.color = Color.parseColor("#FFD4AF6A")
+            canvas.drawText(tagText, pillLeft + padH, baseline, pillTextPaint)
+            return
+        }
+
+        val tokens = MandarinToneColorizer.splitPinyinTokens(tagText)
+        var cursorX = pillLeft + padH
+        for (token in tokens) {
+            pillTextPaint.color = if (token.isSyllable) {
+                val tone = MandarinToneColorizer.detectSyllableTone(token.text)
+                MandarinToneColorizer.colorForTone(tone)
+            } else {
+                Color.parseColor("#FFA9AEC0")
+            }
+            canvas.drawText(token.text, cursorX, baseline, pillTextPaint)
+            cursorX += pillTextPaint.measureText(token.text)
+        }
     }
 
     private fun buildTagLabel(box: DetectedOcrBox): String {
-        val raw = if (box.pinyin.isNotBlank()) "${box.hanzi} · ${box.pinyin}" else box.hanzi
-        return if (raw.length > 26) "${raw.take(25)}…" else raw
+        val raw = box.pinyin.ifBlank { box.hanzi }
+        return if (raw.length > 28) "${raw.take(27)}…" else raw
     }
+
+    private fun lerp(a: Float, b: Float, t: Float): Float = a + (b - a) * t
 }

@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
-    android:background="@drawable/bg_card"
+    android:background="?attr/hqCardBg"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="12dp">
@@ -13,7 +13,7 @@
     <FrameLayout
         android:layout_width="56dp"
         android:layout_height="56dp"
-        android:background="@drawable/bg_stat_box">
+        android:background="?attr/hqStatPillBg">
 
         <ImageView
             android:id="@+id/iv_item_sprite"
@@ -89,7 +89,7 @@
                 android:id="@+id/tv_hp_badge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:paddingHorizontal="6dp"
@@ -105,7 +105,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:paddingHorizontal="6dp"
@@ -121,7 +121,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:paddingHorizontal="6dp"
@@ -196,7 +196,7 @@
                 android:id="@+id/btn_cart_minus"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
@@ -221,7 +221,7 @@
                 android:id="@+id/btn_cart_plus"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"

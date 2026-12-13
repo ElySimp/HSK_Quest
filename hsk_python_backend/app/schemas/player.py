@@ -30,6 +30,14 @@ class AllocateStatRequest(BaseModel):
     stat_name: str = Field(..., pattern=r"^(str|dex|def|vit)$")
 
 
+class AllocateStatsBatchRequest(BaseModel):
+    """Allocate multiple unspent stat points across STR, DEX, DEF, VIT atomically."""
+    stat_str: int = Field(0, ge=0, le=999)
+    stat_dex: int = Field(0, ge=0, le=999)
+    stat_def: int = Field(0, ge=0, le=999)
+    stat_vit: int = Field(0, ge=0, le=999)
+
+
 class UpdateProfileRequest(BaseModel):
     """Update player username and/or target HSK level."""
     username: Optional[str] = Field(None, min_length=2, max_length=50)
@@ -41,6 +49,7 @@ class PlayerProfileResponse(BaseModel):
     username: str
     hsk_target: int
     is_test_account: bool = False
+    avatar_url: Optional[str] = None
     stats: PlayerStatsResponse
 
     model_config = {"from_attributes": True}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+    <!-- Imperial chalice & laurel trophy crest for Victory -->
+    <path
+        android:fillColor="#F4E8D4"
+        android:pathData="M11,7 L25,7 L24,15 C24,19.4 21.3,22.5 18,22.5 C14.7,22.5 12,19.4 12,15 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M11,9.5 L7.5,9.5 C6.7,9.5 6.3,10.3 6.6,11.2 C7.3,13.6 9.1,15.2 11.4,15.6 M25,9.5 L28.5,9.5 C29.3,9.5 29.7,10.3 29.4,11.2 C28.7,13.6 26.9,15.2 24.6,15.6"
+        android:strokeColor="#FBBF24"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.9" />
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M16.4,22.2 L19.6,22.2 L20.4,26.5 L15.6,26.5 Z M12.5,26.5 L23.5,26.5 C24.3,26.5 24.8,27.1 24.8,27.9 L24.8,29 L11.2,29 L11.2,27.9 C11.2,27.1 11.7,26.5 12.5,26.5 Z" />
+    <path
+        android:fillColor="#92400E"
+        android:fillAlpha="0.38"
+        android:pathData="M18,10.5 L19,13.3 L21.8,13.4 L19.6,15.1 L20.4,17.8 L18,16.2 L15.6,17.8 L16.4,15.1 L14.2,13.4 L17,13.3 Z" />
+</vector>

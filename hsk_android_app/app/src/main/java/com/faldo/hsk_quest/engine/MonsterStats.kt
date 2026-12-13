@@ -19,9 +19,9 @@ object MonsterStats {
         4 to Base(360, 8, 36, 80, 60),
         5 to Base(540, 11, 48, 115, 85),
         6 to Base(780, 15, 64, 160, 120),
-        7 to Base(1080, 20, 85, 220, 165),
-        8 to Base(1450, 26, 115, 300, 225),
-        9 to Base(1950, 34, 155, 420, 320),
+        7 to Base(1080, 20, 85, 300, 165),
+        8 to Base(1450, 26, 115, 450, 225),
+        9 to Base(1950, 34, 155, 650, 320),
     )
 
     private const val ELITE_HP_MULT = 2.2

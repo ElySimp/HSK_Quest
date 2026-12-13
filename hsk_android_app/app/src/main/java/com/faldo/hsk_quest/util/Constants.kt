@@ -11,12 +11,20 @@ object Constants {
     // Splash
     const val SPLASH_MIN_DURATION_MS = 450L
 
-    // Combat
+    // Combat & Leveling
     const val BASE_DAMAGE = 15
-    const val DAMAGE_PER_STR = 2
+    const val DAMAGE_PER_STR = 1
     const val BASE_CRIT_MULTIPLIER = 1.50
-    const val CRIT_PER_DEX = 0.0025
-    const val DEF_REDUCTION_PER_POINT = 0.5
+    const val DEX_CURVE_BONUS = 1.50
+    const val DEX_CURVE_SCALE = 300.0
+    const val CRIT_PER_DEX = 0.0025 // Legacy constant retained for test references
+    const val DEF_CURVE_SCALE = 220.0
+    const val DEF_REDUCTION_PER_POINT = 0.5 // Legacy constant retained for test references
+    const val MONSTER_MIN_DAMAGE = 2.0
+    const val PLAYER_HIT_MAX_MONSTER_HP_RATIO = 0.20
+    const val DEATH_PENALTY_REWARD_MULTIPLIER = 1.50
+    const val SOFT_COMBAT_LEVEL_CAP = 1000
+    const val ENDLESS_LEVEL_UP_DIAMONDS = 15
     const val BASE_MAX_HP = 100
     const val HP_PER_LEVEL = 5
     const val HP_PER_VIT = 5

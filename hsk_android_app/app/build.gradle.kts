@@ -1,7 +1,21 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
 }
+
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) {
+        file.inputStream().use { load(it) }
+    }
+}
+val rawDebugBaseUrl = localProps.getProperty("CATQUEST_DEBUG_BASE_URL")?.trim().orEmpty()
+    .ifEmpty { "https://catquest.duckdns.org/" }
+val normalizedDebugBaseUrl = (if (rawDebugBaseUrl.endsWith("/")) rawDebugBaseUrl else "$rawDebugBaseUrl/")
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
 
 android {
     namespace = "com.faldo.hsk_quest"
@@ -21,11 +35,11 @@ android {
 
     buildTypes {
         debug {
-            // Permanent Ngrok Free Tunnel URL
-            buildConfigField("String", "BASE_URL", "\"https://rememberingly-unobstructed-brittany.ngrok-free.dev/\"")
+            // Production GCP VM URL by default; override via CATQUEST_DEBUG_BASE_URL in local.properties
+            buildConfigField("String", "BASE_URL", "\"$normalizedDebugBaseUrl\"")
         }
         release {
-            buildConfigField("String", "BASE_URL", "\"https://rememberingly-unobstructed-brittany.ngrok-free.dev/\"")
+            buildConfigField("String", "BASE_URL", "\"https://catquest.duckdns.org/\"")
             optimization {
                 enable = false
             }

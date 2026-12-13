@@ -1,6 +1,7 @@
 package com.faldo.hsk_quest.engine
 
 import com.faldo.hsk_quest.data.local.EngineSettingsManager
+import com.faldo.hsk_quest.data.local.UiThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -99,6 +100,7 @@ class EngineSettingsTest {
         assertTrue(manager.autoPlayListening.value)
         assertTrue(manager.hapticsEnabled.value)
         assertFalse(manager.reducedMotionEnabled.value)
+        assertTrue(manager.snowfallEnabled.value)
         assertTrue(manager.keepScreenAwake.value)
 
         manager.setSfxVolume(-0.4f)
@@ -118,6 +120,7 @@ class EngineSettingsTest {
         manager.setAutoPlayListening(false)
         manager.setHapticsEnabled(false)
         manager.setReducedMotionEnabled(true)
+        manager.setSnowfallEnabled(false)
         manager.setKeepScreenAwake(false)
         manager.setTtsSpeechRate(1.2f)
 
@@ -131,6 +134,64 @@ class EngineSettingsTest {
         assertTrue(manager.autoPlayListening.value)
         assertTrue(manager.hapticsEnabled.value)
         assertFalse(manager.reducedMotionEnabled.value)
+        assertTrue(manager.snowfallEnabled.value)
         assertTrue(manager.keepScreenAwake.value)
+        assertTrue(manager.toneColorsEnabled.value)
+    }
+
+    @Test
+    fun uiThemeAndToneColors_defaultValuesSwitchAndResetBehavior() {
+        val manager = EngineSettingsManager(mlModelReadyProvider = { false })
+
+        // Default theme must be MODERN; tone colors default to ON
+        assertEquals(UiThemeMode.MODERN, manager.uiThemeMode.value)
+        assertTrue(manager.toneColorsEnabled.value)
+
+        // Parsing theme IDs falls back safely to MODERN and still recognizes LEGACY
+        assertEquals(UiThemeMode.MODERN, UiThemeMode.fromId(null))
+        assertEquals(UiThemeMode.MODERN, UiThemeMode.fromId("unknown_theme"))
+        assertEquals(UiThemeMode.LEGACY, UiThemeMode.fromId("LEGACY"))
+        assertEquals(UiThemeMode.MODERN, UiThemeMode.fromId("MODERN"))
+
+        manager.setUiThemeMode(UiThemeMode.LEGACY)
+        manager.setToneColorsEnabled(false)
+        assertEquals(UiThemeMode.LEGACY, manager.uiThemeMode.value)
+        assertFalse(manager.toneColorsEnabled.value)
+
+        // Reset restores toneColorsEnabled to true while preserving chosen UI theme
+        manager.resetPlayerPreferences()
+        assertTrue(manager.toneColorsEnabled.value)
+        assertEquals(UiThemeMode.LEGACY, manager.uiThemeMode.value)
+    }
+
+    @Test
+    fun resolvedQuestionEngine_shortBattleBadgeFitsCompactly() {
+        val ruleBased = ResolvedQuestionEngine.resolve(QuestionEngineMode.RULE_BASED, isMlModelReady = false)
+        assertEquals("Engine A · Rules", ruleBased.formatShortBattleBadge())
+
+        val mlReady = ResolvedQuestionEngine.resolve(QuestionEngineMode.ML_CAT, isMlModelReady = true)
+        assertEquals("Engine B · ML", mlReady.formatShortBattleBadge())
+
+        val mlFallback = ResolvedQuestionEngine.resolve(QuestionEngineMode.ML_CAT, isMlModelReady = false)
+        assertEquals("Eng B → A", mlFallback.formatShortBattleBadge())
+
+        assertTrue(ruleBased.formatShortBattleBadge().length <= 16)
+        assertTrue(mlReady.formatShortBattleBadge().length <= 16)
+        assertTrue(mlFallback.formatShortBattleBadge().length <= 16)
+    }
+
+    @Test
+    fun modernHomeGuide_defaultsFalseAndPersistsDismissalInMemory() {
+        val manager = EngineSettingsManager(mlModelReadyProvider = { false })
+        assertFalse(manager.modernHomeGuideDismissed.value)
+
+        manager.setModernHomeGuideDismissed(true)
+        assertTrue(manager.modernHomeGuideDismissed.value)
+
+        manager.resetPlayerPreferences()
+        assertTrue(manager.modernHomeGuideDismissed.value)
+
+        manager.setModernHomeGuideDismissed(false)
+        assertFalse(manager.modernHomeGuideDismissed.value)
     }
 }

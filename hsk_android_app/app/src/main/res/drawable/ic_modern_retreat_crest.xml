@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+    <!-- Tactical wind banner & shield arrow crest for Retreat / Flee -->
+    <path
+        android:fillColor="#A9AEC0"
+        android:fillAlpha="0.22"
+        android:pathData="M18,5 L29,9.5 L29,18.2 C29,24.8 24.2,29.5 18,31.5 C11.8,29.5 7,24.8 7,18.2 L7,9.5 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M18,5 L29,9.5 L29,18.2 C29,24.8 24.2,29.5 18,31.5 C11.8,29.5 7,24.8 7,18.2 L7,9.5 Z"
+        android:strokeColor="#A9AEC0"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.8" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M23,18 L13,18 M16.8,14 L12.6,18 L16.8,22 M19,13 L25,13 M20,23 L24,23"
+        android:strokeColor="#F6F7FB"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.0" />
+</vector>

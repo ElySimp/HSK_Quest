@@ -28,12 +28,14 @@ data class PlayerEntity(
     val diamonds: Int,
     val league: String,
     val highestAreaCleared: Int,
+    val avatarUrl: String? = null,
     val updatedAt: Long = System.currentTimeMillis(),
 ) {
     fun toModel(): Player = Player(
         userId = userId,
         username = username,
         hskTarget = hskTarget,
+        avatarUrl = avatarUrl,
         stats = PlayerStats(
             level = level,
             xp = xp,
@@ -73,6 +75,7 @@ data class PlayerEntity(
             diamonds = p.stats.diamonds,
             league = p.stats.league,
             highestAreaCleared = p.stats.highestAreaCleared,
+            avatarUrl = p.avatarUrl,
         )
     }
 }

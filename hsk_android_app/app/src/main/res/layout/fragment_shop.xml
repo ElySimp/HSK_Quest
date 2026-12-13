@@ -5,7 +5,7 @@
     android:id="@+id/shop_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_screen">
+    android:background="?attr/hqScreenBg">
 
     <!-- Child 1: Main Shop Content (gets 40% blur during checkout) -->
     <LinearLayout
@@ -49,7 +49,7 @@
                 android:layout_height="34dp"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="1"
@@ -66,7 +66,7 @@
                 android:layout_height="34dp"
                 android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="1"
@@ -84,7 +84,7 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="1"
@@ -133,7 +133,7 @@
                     android:id="@+id/card_merchant_npc"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card_gold_border"
+                    android:background="?attr/hqCardFeaturedBg"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="10dp">
@@ -190,7 +190,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
-                    android:background="@drawable/bg_card"
+                    android:background="?attr/hqCardBg"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
@@ -200,7 +200,7 @@
                     <FrameLayout
                         android:layout_width="50dp"
                         android:layout_height="50dp"
-                        android:background="@drawable/bg_stat_box">
+                        android:background="?attr/hqStatPillBg">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -267,7 +267,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
-                    android:background="@drawable/bg_card"
+                    android:background="?attr/hqCardBg"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
@@ -277,7 +277,7 @@
                     <FrameLayout
                         android:layout_width="50dp"
                         android:layout_height="50dp"
-                        android:background="@drawable/bg_stat_box">
+                        android:background="?attr/hqStatPillBg">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -344,7 +344,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
-                    android:background="@drawable/bg_card"
+                    android:background="?attr/hqCardBg"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
@@ -354,7 +354,7 @@
                     <FrameLayout
                         android:layout_width="50dp"
                         android:layout_height="50dp"
-                        android:background="@drawable/bg_stat_box">
+                        android:background="?attr/hqStatPillBg">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -421,7 +421,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
-                    android:background="@drawable/bg_card"
+                    android:background="?attr/hqCardBg"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
@@ -431,7 +431,7 @@
                     <FrameLayout
                         android:layout_width="50dp"
                         android:layout_height="50dp"
-                        android:background="@drawable/bg_stat_box">
+                        android:background="?attr/hqStatPillBg">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -526,7 +526,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card_gold_border"
+                android:background="?attr/hqCardFeaturedBg"
                 android:orientation="vertical"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="8dp">
@@ -634,7 +634,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:background="@drawable/bg_card_gold_border"
+                android:background="?attr/hqCardFeaturedBg"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="12dp"
@@ -684,7 +684,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card_gold_border"
+                android:background="?attr/hqCardFeaturedBg"
                 android:orientation="vertical"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="8dp">
@@ -732,7 +732,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_card"
+                        android:background="?attr/hqCardBg"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -841,7 +841,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginHorizontal="28dp"
-            android:background="@drawable/bg_card_gold_border"
+            android:background="?attr/hqCardFeaturedBg"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="22dp">
@@ -877,7 +877,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="@drawable/bg_stat_box"
+                android:background="?attr/hqStatPillBg"
                 android:gravity="center"
                 android:lineSpacingExtra="2dp"
                 android:padding="10dp"

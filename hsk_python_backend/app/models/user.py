@@ -3,7 +3,7 @@ User model — authentication & profile.
 """
 from datetime import datetime
 
-from sqlalchemy import Boolean, String, Integer, DateTime, func
+from sqlalchemy import Boolean, String, Integer, DateTime, LargeBinary, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -17,6 +17,9 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     hsk_target: Mapped[int] = mapped_column(Integer, default=1)  # Target HSK level 1-9
     is_test_account: Mapped[bool] = mapped_column(Boolean, default=False)
+    avatar_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    avatar_data: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True, deferred=True)
+    avatar_mime: Mapped[str | None] = mapped_column(String(32), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

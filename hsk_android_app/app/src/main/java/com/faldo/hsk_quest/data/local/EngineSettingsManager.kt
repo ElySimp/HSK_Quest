@@ -10,6 +10,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
+enum class UiThemeMode(val id: String) {
+    LEGACY("legacy"),
+    MODERN("modern");
+
+    companion object {
+        fun fromId(raw: String?): UiThemeMode {
+            return entries.firstOrNull { it.id.equals(raw?.trim(), ignoreCase = true) } ?: MODERN
+        }
+    }
+}
+
 /**
  * Persists user-facing engine configuration such as the CAT question scheduler mode
  * ([QuestionEngineMode.RULE_BASED] vs [QuestionEngineMode.ML_CAT]) and checks whether
@@ -96,10 +107,30 @@ class EngineSettingsManager private constructor(
     )
     val reducedMotionEnabled: StateFlow<Boolean> = _reducedMotionEnabled.asStateFlow()
 
+    private val _snowfallEnabled = MutableStateFlow(
+        prefs?.getBoolean(KEY_SNOWFALL_ENABLED, true) ?: true
+    )
+    val snowfallEnabled: StateFlow<Boolean> = _snowfallEnabled.asStateFlow()
+
     private val _keepScreenAwake = MutableStateFlow(
         prefs?.getBoolean(KEY_KEEP_SCREEN_AWAKE, true) ?: true
     )
     val keepScreenAwake: StateFlow<Boolean> = _keepScreenAwake.asStateFlow()
+
+    private val _uiThemeMode = MutableStateFlow(
+        UiThemeMode.fromId(prefs?.getString(KEY_UI_THEME_MODE, UiThemeMode.MODERN.id))
+    )
+    val uiThemeMode: StateFlow<UiThemeMode> = _uiThemeMode.asStateFlow()
+
+    private val _toneColorsEnabled = MutableStateFlow(
+        prefs?.getBoolean(KEY_TONE_COLORS_ENABLED, true) ?: true
+    )
+    val toneColorsEnabled: StateFlow<Boolean> = _toneColorsEnabled.asStateFlow()
+
+    private val _modernHomeGuideDismissed = MutableStateFlow(
+        prefs?.getBoolean(KEY_MODERN_HOME_GUIDE_DISMISSED, false) ?: false
+    )
+    val modernHomeGuideDismissed: StateFlow<Boolean> = _modernHomeGuideDismissed.asStateFlow()
 
     private var activeDevUsername: String = "guest"
     private val _devModeUnlocked = MutableStateFlow(false)
@@ -148,14 +179,34 @@ class EngineSettingsManager private constructor(
         _reducedMotionEnabled.value = enabled
     }
 
+    fun setSnowfallEnabled(enabled: Boolean) {
+        prefs?.edit()?.putBoolean(KEY_SNOWFALL_ENABLED, enabled)?.apply()
+        _snowfallEnabled.value = enabled
+    }
+
     fun setKeepScreenAwake(enabled: Boolean) {
         prefs?.edit()?.putBoolean(KEY_KEEP_SCREEN_AWAKE, enabled)?.apply()
         _keepScreenAwake.value = enabled
     }
 
+    fun setUiThemeMode(mode: UiThemeMode) {
+        prefs?.edit()?.putString(KEY_UI_THEME_MODE, mode.id)?.apply()
+        _uiThemeMode.value = mode
+    }
+
+    fun setToneColorsEnabled(enabled: Boolean) {
+        prefs?.edit()?.putBoolean(KEY_TONE_COLORS_ENABLED, enabled)?.apply()
+        _toneColorsEnabled.value = enabled
+    }
+
+    fun setModernHomeGuideDismissed(dismissed: Boolean) {
+        prefs?.edit()?.putBoolean(KEY_MODERN_HOME_GUIDE_DISMISSED, dismissed)?.apply()
+        _modernHomeGuideDismissed.value = dismissed
+    }
+
     /**
-     * Resets all player-facing audio and comfort preferences to their factory defaults
-     * without disturbing Developer Mode state or custom server URL configuration.
+     * Resets all player-facing audio, tone color, and comfort preferences to defaults
+     * without disturbing Developer Mode state, active UI theme, or custom server URL configuration.
      */
     fun resetPlayerPreferences() {
         setSfxEnabled(true)
@@ -166,7 +217,9 @@ class EngineSettingsManager private constructor(
         setAutoPlayListening(true)
         setHapticsEnabled(true)
         setReducedMotionEnabled(false)
+        setSnowfallEnabled(true)
         setKeepScreenAwake(true)
+        setToneColorsEnabled(true)
     }
 
     private val inMemoryDevUsers = mutableMapOf<String, Boolean>()
@@ -276,7 +329,11 @@ class EngineSettingsManager private constructor(
         private const val KEY_AUTO_PLAY_LISTENING = "auto_play_listening"
         private const val KEY_HAPTICS_ENABLED = "haptics_enabled"
         private const val KEY_REDUCED_MOTION = "reduced_motion_enabled"
+        private const val KEY_SNOWFALL_ENABLED = "snowfall_enabled"
         private const val KEY_KEEP_SCREEN_AWAKE = "keep_screen_awake"
+        private const val KEY_UI_THEME_MODE = "ui_theme_mode"
+        private const val KEY_TONE_COLORS_ENABLED = "tone_colors_enabled"
+        private const val KEY_MODERN_HOME_GUIDE_DISMISSED = "modern_home_guide_dismissed"
         private const val KEY_DEV_MODE_PREFIX = "dev_mode_unlocked_"
         const val DEFAULT_SFX_VOLUME = 0.8f
         const val DEFAULT_TTS_VOLUME = 0.95f

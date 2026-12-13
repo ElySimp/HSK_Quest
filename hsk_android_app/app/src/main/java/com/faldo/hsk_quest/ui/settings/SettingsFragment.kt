@@ -17,17 +17,26 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.faldo.hsk_quest.MainActivity
 import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.data.local.EngineSettingsManager
+import com.faldo.hsk_quest.data.local.UiThemeMode
 import com.faldo.hsk_quest.databinding.FragmentSettingsBinding
 import com.faldo.hsk_quest.engine.QuestionEngineMode
 import com.faldo.hsk_quest.engine.ResolvedQuestionEngine
+import com.faldo.hsk_quest.ui.theme.ModernDialogHelper
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrRes
 import com.faldo.hsk_quest.util.HapticHelper
+import com.faldo.hsk_quest.util.MandarinToneColorizer
 import com.faldo.hsk_quest.util.Resource
 import com.faldo.hsk_quest.util.Sfx
 import com.faldo.hsk_quest.util.TtsHelper
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.readableError
 import com.faldo.hsk_quest.util.showHqToast
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
@@ -54,7 +63,13 @@ class SettingsFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentSettingsBinding.inflate(inflater, container, false)
+        val layoutRes = if (requireContext().isModernTheme()) {
+            R.layout.fragment_settings_modern
+        } else {
+            R.layout.fragment_settings
+        }
+        val view = inflater.inflate(layoutRes, container, false)
+        _binding = FragmentSettingsBinding.bind(view)
         return binding.root
     }
 
@@ -62,12 +77,42 @@ class SettingsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         (activity as? MainActivity)?.attachScrollListener(binding.settingsRoot)
+        binding.settingsRoot.applyModernFloatingDockPadding()
         initPreviewTts()
 
         val settingsManager = appContainer.engineSettingsManager
+        if (requireContext().isModernTheme()) {
+            binding.tvSettingsVersionFooter.text = "MaoCAT · v1.0 · made with <3"
+        }
+        binding.cardThemeLegacy.attachSpringPress(settingsManager)
+        binding.cardThemeModern.attachSpringPress(settingsManager)
+        binding.btnResetSettings.attachSpringPress(settingsManager)
+
         bindPlayerPreferences(settingsManager)
         bindDevModeUnlockFooter(settingsManager)
         bindDevToolsControls(settingsManager)
+
+        val btnSettingsSync = view.findViewById<MaterialButton>(R.id.btn_settings_cloud_sync_now)
+        val tvSettingsSync = view.findViewById<TextView>(R.id.tv_settings_cloud_sync_status)
+        btnSettingsSync?.apply {
+            attachSpringPress(settingsManager)
+            setOnClickListener {
+                isEnabled = false
+                text = "Syncing..."
+                tvSettingsSync?.text = "Syncing local saves with cloud..."
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val res = appContainer.battleSyncManager.syncAllNow()
+                    showHqToast(res.message)
+                    text = "Sync Now"
+                    isEnabled = true
+                    tvSettingsSync?.text = if (res.remainingPending > 0) {
+                        "${res.remainingPending} pending change(s) waiting to sync"
+                    } else {
+                        "All local saves synced"
+                    }
+                }
+            }
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             val username = appContainer.tokenManager.getUsername() ?: "guest"
@@ -76,6 +121,29 @@ class SettingsFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    val username = appContainer.tokenManager.getUsername() ?: "guest"
+                    appContainer.battleSyncManager.observeTotalPendingCount(username).collect { count ->
+                        tvSettingsSync?.text = if (count > 0) {
+                            "$count pending change(s) waiting to sync"
+                        } else {
+                            "All local saves synced"
+                        }
+                    }
+                }
+                launch {
+                    settingsManager.uiThemeMode.collect { mode ->
+                        renderThemePicker(mode)
+                    }
+                }
+                launch {
+                    settingsManager.toneColorsEnabled.collect { enabled ->
+                        if (binding.switchToneColors.isChecked != enabled) {
+                            binding.switchToneColors.isChecked = enabled
+                        }
+                        renderToneColorPreview(enabled)
+                    }
+                }
                 launch {
                     settingsManager.sfxEnabled.collect { enabled ->
                         if (binding.switchSfx.isChecked != enabled) {
@@ -138,6 +206,14 @@ class SettingsFragment : Fragment() {
                     }
                 }
                 launch {
+                    val switchSnowfall = _binding?.root?.findViewById<SwitchMaterial>(R.id.switch_ambient_snowfall)
+                    settingsManager.snowfallEnabled.collect { enabled ->
+                        if (switchSnowfall != null && switchSnowfall.isChecked != enabled) {
+                            switchSnowfall.isChecked = enabled
+                        }
+                    }
+                }
+                launch {
                     settingsManager.keepScreenAwake.collect { enabled ->
                         if (binding.switchKeepScreenAwake.isChecked != enabled) {
                             binding.switchKeepScreenAwake.isChecked = enabled
@@ -178,6 +254,26 @@ class SettingsFragment : Fragment() {
     }
 
     private fun bindPlayerPreferences(settingsManager: EngineSettingsManager) {
+        binding.cardThemeLegacy.setOnClickListener {
+            if (settingsManager.uiThemeMode.value != UiThemeMode.LEGACY) {
+                HapticHelper.light(it, settingsManager)
+                settingsManager.setUiThemeMode(UiThemeMode.LEGACY)
+                requireActivity().recreate()
+            }
+        }
+        binding.cardThemeModern.setOnClickListener {
+            if (settingsManager.uiThemeMode.value != UiThemeMode.MODERN) {
+                HapticHelper.light(it, settingsManager)
+                settingsManager.setUiThemeMode(UiThemeMode.MODERN)
+                requireActivity().recreate()
+            }
+        }
+        binding.switchToneColors.setOnCheckedChangeListener { _, isChecked ->
+            if (settingsManager.toneColorsEnabled.value != isChecked) {
+                settingsManager.setToneColorsEnabled(isChecked)
+            }
+        }
+
         binding.switchSfx.setOnCheckedChangeListener { _, isChecked ->
             if (settingsManager.sfxEnabled.value != isChecked) {
                 settingsManager.setSfxEnabled(isChecked)
@@ -259,6 +355,12 @@ class SettingsFragment : Fragment() {
                 settingsManager.setReducedMotionEnabled(isChecked)
             }
         }
+        _binding?.root?.findViewById<SwitchMaterial>(R.id.switch_ambient_snowfall)
+            ?.setOnCheckedChangeListener { _, isChecked ->
+                if (settingsManager.snowfallEnabled.value != isChecked) {
+                    settingsManager.setSnowfallEnabled(isChecked)
+                }
+            }
         binding.switchKeepScreenAwake.setOnCheckedChangeListener { _, isChecked ->
             if (settingsManager.keepScreenAwake.value != isChecked) {
                 settingsManager.setKeepScreenAwake(isChecked)
@@ -266,23 +368,68 @@ class SettingsFragment : Fragment() {
         }
 
         binding.btnResetSettings.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Reset Settings?")
-                .setMessage("Restore all audio volumes, Mandarin voice speed, and battle comfort toggles to defaults?")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Reset") { _, _ ->
+            ModernDialogHelper.createConfirmDialog(
+                context = requireContext(),
+                title = "Reset Settings?",
+                message = "Restore all audio volumes, Mandarin voice speed, and battle comfort toggles to defaults?",
+                positiveText = "Reset",
+                negativeText = "Cancel",
+                iconRes = R.drawable.ic_modern_sliders,
+                iconTintRes = R.color.modern_crimson,
+                isDestructive = true,
+                onPositive = {
                     settingsManager.resetPlayerPreferences()
                     showHqToast("Settings reset to default")
-                }
-                .show()
+                },
+            ).show()
         }
+    }
+
+    private fun renderThemePicker(mode: UiThemeMode) {
+        val ctx = requireContext()
+        val isLegacy = mode == UiThemeMode.LEGACY
+        val featuredBg = ctx.resolveAttrRes(R.attr.hqCardFeaturedBg, R.drawable.bg_card_gold_border)
+        val normalBg = ctx.resolveAttrRes(R.attr.hqCardBg, R.drawable.bg_card)
+        val activeColor = ContextCompat.getColor(
+            ctx,
+            if (ctx.isModernTheme()) R.color.modern_accent_ivory else R.color.hq_gold,
+        )
+        val mutedColor = ContextCompat.getColor(ctx, R.color.hq_text_muted)
+
+        binding.cardThemeLegacy.setBackgroundResource(if (isLegacy) featuredBg else normalBg)
+        binding.tvThemeLegacyBadge.text = if (isLegacy) "ACTIVE" else "SELECT"
+        binding.tvThemeLegacyBadge.setTextColor(if (isLegacy) activeColor else mutedColor)
+
+        binding.cardThemeModern.setBackgroundResource(if (!isLegacy) featuredBg else normalBg)
+        binding.tvThemeModernBadge.text = if (!isLegacy) "ACTIVE" else "SELECT"
+        binding.tvThemeModernBadge.setTextColor(if (!isLegacy) activeColor else mutedColor)
+    }
+
+    private fun renderToneColorPreview(enabled: Boolean) {
+        val sampleHanzi = "中国好世界"
+        val samplePinyin = "zhōng guó hǎo shì jiè"
+        val builder = android.text.SpannableStringBuilder()
+        builder.append(MandarinToneColorizer.colorizeHanzi(sampleHanzi, samplePinyin, enabled))
+        builder.append("  ·  ")
+        builder.append(MandarinToneColorizer.colorizePinyin(samplePinyin, enabled))
+        binding.tvToneColorPreview.text = builder
     }
 
     private fun renderTtsSpeed(rate: Float) {
         val ctx = requireContext()
-        val gold = ContextCompat.getColor(ctx, R.color.hq_gold)
-        val mutedStroke = ContextCompat.getColor(ctx, R.color.hq_stroke_light)
-        val primary = ContextCompat.getColor(ctx, R.color.hq_text_primary)
+        val isModern = ctx.isModernTheme()
+        val accent = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_accent_ivory else R.color.hq_gold,
+        )
+        val mutedStroke = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_hairline_strong else R.color.hq_stroke_light,
+        )
+        val primary = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_text_primary else R.color.hq_text_primary,
+        )
 
         val stepPct = (((rate * 100f) / 5f).roundToInt() * 5).coerceIn(60, 130)
         if (binding.sliderTtsSpeed.value.roundToInt() != stepPct) {
@@ -297,8 +444,8 @@ class SettingsFragment : Fragment() {
         )
         for ((btn, target) in buttons) {
             val active = abs(rate - target) < 0.04f
-            btn.setTextColor(if (active) gold else primary)
-            btn.strokeColor = android.content.res.ColorStateList.valueOf(if (active) gold else mutedStroke)
+            btn.setTextColor(if (active) accent else primary)
+            btn.strokeColor = android.content.res.ColorStateList.valueOf(if (active) accent else mutedStroke)
         }
     }
 
@@ -382,6 +529,13 @@ class SettingsFragment : Fragment() {
             .create()
 
         dialog.setOnShowListener {
+            if (ctx.isModernTheme()) {
+                dialog.window?.setBackgroundDrawableResource(R.drawable.bg_modern_dialog)
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
+                    ?.setTextColor(ContextCompat.getColor(ctx, R.color.modern_text_secondary))
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                    ?.setTextColor(ContextCompat.getColor(ctx, R.color.modern_accent_ivory))
+            }
             val verifyBtn = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
             verifyBtn.setOnClickListener {
                 val passcode = etPass.text?.toString().orEmpty()
@@ -492,25 +646,40 @@ class SettingsFragment : Fragment() {
 
     private fun renderEngineSelection(resolved: ResolvedQuestionEngine) {
         val ctx = requireContext()
-        val goldColor = ContextCompat.getColor(ctx, R.color.hq_gold)
-        val jadeColor = ContextCompat.getColor(ctx, R.color.hq_jade)
-        val violetColor = ContextCompat.getColor(ctx, R.color.hq_violet)
-        val mutedColor = ContextCompat.getColor(ctx, R.color.hq_text_muted)
+        val isModern = ctx.isModernTheme()
+        val featuredBg = ctx.resolveAttrRes(R.attr.hqCardFeaturedBg, R.drawable.bg_card_gold_border)
+        val normalBg = ctx.resolveAttrRes(R.attr.hqCardBg, R.drawable.bg_card)
+        val activeColor = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_accent_ivory else R.color.hq_gold,
+        )
+        val jadeColor = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_jade else R.color.hq_jade,
+        )
+        val violetColor = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_violet else R.color.hq_violet,
+        )
+        val mutedColor = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_text_muted else R.color.hq_text_muted,
+        )
 
         val isRuleSelected = resolved.configuredMode == QuestionEngineMode.RULE_BASED
 
         binding.cardEngineRuleBased.setBackgroundResource(
-            if (isRuleSelected) R.drawable.bg_card_gold_border else R.drawable.bg_card
+            if (isRuleSelected) featuredBg else normalBg
         )
         binding.cardEngineMlCat.setBackgroundResource(
-            if (!isRuleSelected) R.drawable.bg_card_gold_border else R.drawable.bg_card
+            if (!isRuleSelected) featuredBg else normalBg
         )
 
         binding.tvRuleRadio.text = if (isRuleSelected) "●" else "○"
-        binding.tvRuleRadio.setTextColor(if (isRuleSelected) goldColor else mutedColor)
+        binding.tvRuleRadio.setTextColor(if (isRuleSelected) activeColor else mutedColor)
 
         binding.tvMlRadio.text = if (!isRuleSelected) "●" else "○"
-        binding.tvMlRadio.setTextColor(if (!isRuleSelected) goldColor else mutedColor)
+        binding.tvMlRadio.setTextColor(if (!isRuleSelected) activeColor else mutedColor)
 
         binding.tvRuleStatusPill.text = when {
             isRuleSelected -> "ACTIVE"

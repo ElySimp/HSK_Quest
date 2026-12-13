@@ -5,23 +5,39 @@ XP, damage, leveling, monster scaling, and diminishing returns.
 import math
 
 
+SOFT_COMBAT_LEVEL_CAP = 1000
+ENDLESS_LEVEL_UP_DIAMONDS = 15
+
+
 def xp_to_next_level(current_level: int) -> int:
-    """Calculate XP needed for the next level: 100 × Level^1.2"""
-    return int(100 * (current_level ** 1.2))
+    """Fast early-game XP curve with smooth logarithmic tail past Lv 100."""
+    lvl = max(1, int(current_level or 1))
+    if lvl <= 20:
+        return 50 + (lvl - 1) * 25
+    if lvl <= 100:
+        return 525 + (lvl - 20) * 15
+    return 1725 + int(250 * math.log(lvl / 100.0))
 
 
 def calculate_base_damage(stat_str: int) -> int:
-    """Base damage = 15 + (STR × 2)"""
-    return 15 + (stat_str * 2)
+    """Base damage = 15 + (STR * 1)"""
+    return 15 + max(0, int(stat_str))
 
 
 def calculate_critical_multiplier(stat_dex: int) -> float:
-    """Critical hit multiplier = 150% + (DEX × 0.25%)"""
-    return 1.50 + (stat_dex * 0.0025)
+    """Asymptotic critical hit multiplier = 150% + 150% * (DEX / (DEX + 300))."""
+    dex = max(0, int(stat_dex))
+    return 1.50 + 1.50 * (dex / (dex + 300.0))
+
+
+def calculate_def_reduction_ratio(stat_def: int) -> float:
+    """Percentage damage reduction without hard ceiling: DEF / (DEF + 220)."""
+    defense = max(0, int(stat_def))
+    return defense / (defense + 220.0)
 
 
 def calculate_defense_reduction(monster_def: int, stat_def: int) -> int:
-    """Defense reduction = monster_def - (player_DEF × 0.5)"""
+    """Legacy monster defense subtraction helper retained for unit compatibility."""
     return max(0, int(round(monster_def - (stat_def * 0.5))))
 
 
@@ -34,14 +50,13 @@ def calculate_final_damage(
     damage_bonus_pct: int = 0,
     crit_damage_bonus_pct: int = 0,
     first_strike_bonus_pct: int = 0,
+    monster_max_hp: int | None = None,
 ) -> int:
     """
-    Full damage calculation:
-    Final = max(1, BaseDmg - DefReduction) * CritMultiplier * PetDamageMultiplier * OpenerMultiplier
+    Full damage calculation capped at 20% of monster Max HP when [monster_max_hp] is given.
     """
     base = calculate_base_damage(stat_str)
-    def_reduction = calculate_defense_reduction(monster_def, 0)  # Player attacks monster
-    raw = max(1, base - def_reduction)
+    raw = max(1, base - max(0, int(monster_def)))
 
     crit_mult = calculate_critical_multiplier(stat_dex) if is_critical else 1.0
     if is_critical and crit_damage_bonus_pct > 0:
@@ -52,20 +67,26 @@ def calculate_final_damage(
     if first_strike_bonus_pct > 0:
         pet_mult *= 1.0 + (first_strike_bonus_pct / 100.0)
 
-    return int(raw * crit_mult * pet_mult)
+    dmg = int(raw * crit_mult * pet_mult)
+    if monster_max_hp is not None and monster_max_hp > 0:
+        dmg = min(dmg, max(1, int(round(monster_max_hp * 0.20))))
+    return dmg
 
 
 def calculate_max_hp(stat_vit: int, level: int = 1) -> int:
-    """Max HP = 100 + ((Level - 1) × 5) + (VIT × 5)"""
-    return 100 + (max(0, level - 1) * 5) + (stat_vit * 5)
+    """Max HP = 100 + (min(Level - 1, 999) * 5) + (VIT * 5)."""
+    level_bonus_steps = min(max(0, int(level) - 1), SOFT_COMBAT_LEVEL_CAP - 1)
+    return 100 + (level_bonus_steps * 5) + (max(0, int(stat_vit)) * 5)
 
 
 def calculate_monster_damage(
     monster_base_dmg: int,
     player_stat_def: int,
 ) -> int:
-    """Damage monster deals to player: max(1, monster_dmg - player_DEF × 0.5)"""
-    return max(1, int(round(monster_base_dmg - (player_stat_def * 0.5))))
+    """Damage monster deals to player after percentage DEF reduction, floored at 2 HP."""
+    reduction = calculate_def_reduction_ratio(player_stat_def)
+    reduced = monster_base_dmg * (1.0 - reduction)
+    return max(2, int(round(reduced)))
 
 
 # ---------------------------------------------------------------------------
@@ -79,9 +100,9 @@ MONSTER_BASE_STATS = {
     4: {"hp": 360, "def": 8, "dmg": 36, "xp_reward": 80, "coin_reward": 60},
     5: {"hp": 540, "def": 11, "dmg": 48, "xp_reward": 115, "coin_reward": 85},
     6: {"hp": 780, "def": 15, "dmg": 64, "xp_reward": 160, "coin_reward": 120},
-    7: {"hp": 1080, "def": 20, "dmg": 85, "xp_reward": 220, "coin_reward": 165},
-    8: {"hp": 1450, "def": 26, "dmg": 115, "xp_reward": 300, "coin_reward": 225},
-    9: {"hp": 1950, "def": 34, "dmg": 155, "xp_reward": 420, "coin_reward": 320},
+    7: {"hp": 1080, "def": 20, "dmg": 85, "xp_reward": 300, "coin_reward": 165},
+    8: {"hp": 1450, "def": 26, "dmg": 115, "xp_reward": 450, "coin_reward": 225},
+    9: {"hp": 1950, "def": 34, "dmg": 155, "xp_reward": 650, "coin_reward": 320},
 }
 
 # Elite multipliers

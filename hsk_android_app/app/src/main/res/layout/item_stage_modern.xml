@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/stage_card_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_modern_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="14dp">
+
+    <!-- Left Badge & Stars -->
+    <LinearLayout
+        android:layout_width="64dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_stage_number"
+            style="@style/HqText.PixelStat"
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_modern_pill"
+            android:gravity="center"
+            android:paddingHorizontal="4dp"
+            android:textColor="@color/modern_accent_ivory"
+            android:textSize="12sp"
+            tools:text="1-1" />
+
+        <TextView
+            android:id="@+id/tv_stage_stars"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.08"
+            android:textColor="@color/modern_accent_ivory"
+            android:textSize="11sp"
+            android:visibility="gone"
+            tools:text="★★★"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <!-- Center Editorial Stage Info -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_stage_title"
+            style="@style/HqText.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/modern_text_primary"
+            android:textSize="15sp"
+            tools:text="Green Bamboo Goblin #1" />
+
+        <TextView
+            android:id="@+id/tv_stage_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/modern_text_muted"
+            android:textSize="11.5sp"
+            tools:text="HSK 1 Normal Encounter" />
+
+        <TextView
+            android:id="@+id/tv_monster_stats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/modern_text_secondary"
+            android:textSize="11.5sp"
+            tools:text="50 HP · 0 DEF · 5 DMG" />
+
+        <TextView
+            android:id="@+id/tv_rewards_preview"
+            style="@style/HqText.PixelStat"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:textColor="@color/modern_jade"
+            android:textSize="12sp"
+            tools:text="+15 XP · +10 Coins" />
+    </LinearLayout>
+
+    <!-- Right Tactile Pill CTA -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_stage_action"
+        style="@style/HqButton.Primary.Compact"
+        android:layout_width="wrap_content"
+        android:layout_height="38dp"
+        android:minWidth="88dp"
+        android:minHeight="38dp"
+        android:paddingHorizontal="14dp"
+        android:text="Battle"
+        android:textAllCaps="false"
+        android:textSize="12sp"
+        app:cornerRadius="19dp" />
+
+</LinearLayout>

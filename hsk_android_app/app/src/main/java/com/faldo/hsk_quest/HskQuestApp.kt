@@ -15,6 +15,7 @@ import com.faldo.hsk_quest.data.repository.LeaderboardRepository
 import com.faldo.hsk_quest.data.repository.PlayerRepository
 import com.faldo.hsk_quest.engine.CustomTfliteHandwritingRecognizer
 import com.faldo.hsk_quest.engine.HandwritingEngineRegistry
+import com.faldo.hsk_quest.ui.theme.AmbientMoodStore
 import com.faldo.hsk_quest.util.SoundPlayer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +53,9 @@ class AppContainer(context: Context) {
     val vocabMasteryDao by lazy { database.vocabMasteryDao() }
     val pendingBattleSyncDao by lazy { database.pendingBattleSyncDao() }
     val appNotificationDao by lazy { database.appNotificationDao() }
+    val cachedPetDao by lazy { database.cachedPetDao() }
+    val cachedDailyQuestDao by lazy { database.cachedDailyQuestDao() }
+    val pendingSyncActionDao by lazy { database.pendingSyncActionDao() }
     val apiService: ApiService by lazy { RetrofitClient.create(tokenManager, engineSettingsManager) }
     val hskJsonLoader: HskJsonLoader by lazy { HskJsonLoader(appContext) }
     val soundPlayer: SoundPlayer by lazy {
@@ -76,6 +80,9 @@ class AppContainer(context: Context) {
     val engineSettingsManager: EngineSettingsManager by lazy {
         EngineSettingsManager(appContext)
     }
+    val ambientMoodStore: AmbientMoodStore by lazy {
+        AmbientMoodStore()
+    }
 
     val authRepository: AuthRepository by lazy {
         AuthRepository(apiService, tokenManager, database.playerDao())
@@ -88,6 +95,9 @@ class AppContainer(context: Context) {
             stageProgressDao = database.stageProgressDao(),
             pendingBattleSyncDao = pendingBattleSyncDao,
             appNotificationDao = appNotificationDao,
+            cachedPetDao = cachedPetDao,
+            cachedDailyQuestDao = cachedDailyQuestDao,
+            pendingSyncActionDao = pendingSyncActionDao,
             engineSettingsManager = engineSettingsManager,
         )
     }
@@ -96,14 +106,31 @@ class AppContainer(context: Context) {
             api = apiService,
             tokenManager = tokenManager,
             playerDao = database.playerDao(),
-            onLocalPlayerUpdated = { playerRepository.cachedMemoryPlayer = it },
+            onLocalPlayerUpdated = { playerRepository.onExternalLocalPlayerUpdated(it) },
         )
     }
     val petRepository: com.faldo.hsk_quest.data.repository.PetRepository by lazy {
-        com.faldo.hsk_quest.data.repository.PetRepository(apiService)
+        com.faldo.hsk_quest.data.repository.PetRepository(
+            api = apiService,
+            cachedPetDao = cachedPetDao,
+            pendingSyncActionDao = pendingSyncActionDao,
+            tokenManager = tokenManager,
+            networkMonitor = networkMonitor,
+        )
     }
     val questRepository: com.faldo.hsk_quest.data.repository.QuestRepository by lazy {
-        com.faldo.hsk_quest.data.repository.QuestRepository(apiService, playerRepository)
+        com.faldo.hsk_quest.data.repository.QuestRepository(
+            api = apiService,
+            playerRepository = playerRepository,
+            cachedDailyQuestDao = cachedDailyQuestDao,
+            pendingSyncActionDao = pendingSyncActionDao,
+            pendingBattleSyncDao = pendingBattleSyncDao,
+            tokenManager = tokenManager,
+            networkMonitor = networkMonitor,
+        )
+    }
+    val translatorRepository: com.faldo.hsk_quest.data.repository.TranslatorRepository by lazy {
+        com.faldo.hsk_quest.data.repository.TranslatorRepository(apiService)
     }
     val gachaRepository: com.faldo.hsk_quest.data.repository.GachaRepository by lazy {
         com.faldo.hsk_quest.data.repository.GachaRepository(apiService)
@@ -130,6 +157,9 @@ class AppContainer(context: Context) {
             petRepository = petRepository,
             tokenManager = tokenManager,
             networkMonitor = networkMonitor,
+            pendingSyncActionDao = pendingSyncActionDao,
+            questRepository = questRepository,
+            backgroundScope = appScope,
         )
     }
 

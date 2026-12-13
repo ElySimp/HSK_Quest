@@ -3,7 +3,9 @@ package com.faldo.hsk_quest.ui.gacha
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
@@ -31,6 +33,13 @@ import com.faldo.hsk_quest.databinding.DialogSummonRevealBinding
 import com.faldo.hsk_quest.databinding.FragmentGachaBinding
 import com.faldo.hsk_quest.databinding.ItemGachaUnitCardBinding
 import com.faldo.hsk_quest.engine.PetBuffCatalog
+import com.faldo.hsk_quest.ui.theme.ModernDialogHelper
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ModernMotion.startModernFloat
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.rarityCardRes
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrRes
 import com.faldo.hsk_quest.util.Sfx
 import com.faldo.hsk_quest.util.SpriteAnimator
 import com.faldo.hsk_quest.util.appContainer
@@ -55,10 +64,12 @@ class GachaFragment : Fragment() {
             appContainer.gachaRepository,
             appContainer.playerRepository,
             appContainer.petRepository,
+            appContainer.networkMonitor,
         )
     }
 
     private var bannerAnimator: SpriteAnimator? = null
+    private var altarFloatAnimator: ObjectAnimator? = null
     private var activePreviewPetType: String? = null
     private var activeRevealAnimator: SpriteAnimator? = null
     private var ritualPulseAnimator: AnimatorSet? = null
@@ -70,7 +81,13 @@ class GachaFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentGachaBinding.inflate(inflater, container, false)
+        val layoutRes = if (requireContext().isModernTheme()) {
+            R.layout.fragment_gacha_modern
+        } else {
+            R.layout.fragment_gacha
+        }
+        val root = inflater.inflate(layoutRes, container, false)
+        _binding = FragmentGachaBinding.bind(root)
         return binding.root
     }
 
@@ -82,6 +99,17 @@ class GachaFragment : Fragment() {
         binding.btnPullSingle.setOnClickListener { confirmPull(count = 1) }
         binding.btnPullTen.setOnClickListener { confirmPull(count = 10) }
         binding.btnGachaRates.setOnClickListener { showRatesDialog(viewModel.rates.value) }
+        binding.gachaRoot.applyModernFloatingDockPadding()
+
+        val settings = appContainer.engineSettingsManager
+        listOf(
+            binding.btnPrevFeatured,
+            binding.btnNextFeatured,
+            binding.btnPullSingle,
+            binding.btnPullTen,
+            binding.btnGachaRates,
+            binding.btnGoPetSanctuary,
+        ).forEach { it.attachSpringPress(settings) }
 
         binding.btnGoPetSanctuary.setOnClickListener {
             val navOptions = androidx.navigation.NavOptions.Builder()
@@ -97,9 +125,10 @@ class GachaFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                val isModern = requireContext().isModernTheme()
                 launch {
                     viewModel.diamonds.collect { balance ->
-                        binding.tvGachaDiamonds.text = "💎 %,d".format(balance)
+                        binding.tvGachaDiamonds.text = if (isModern) "%,d".format(balance) else "💎 %,d".format(balance)
                     }
                 }
 
@@ -122,10 +151,16 @@ class GachaFragment : Fragment() {
                 launch {
                     viewModel.summoningMode.collect { mode ->
                         when (mode) {
-                            1 -> binding.tvSummonStatus.text =
+                            1 -> binding.tvSummonStatus.text = if (isModern) {
+                                "Channeling Celestial Jade... Summoning Spirit"
+                            } else {
                                 "✨ Channeling Celestial Jade... Summoning Spirit..."
-                            10 -> binding.tvSummonStatus.text =
+                            }
+                            10 -> binding.tvSummonStatus.text = if (isModern) {
+                                "Channeling 10x Convergence... Summoning Spirits"
+                            } else {
                                 "🌟 Channeling 10x Celestial Convergence... Summoning Spirits..."
+                            }
                         }
                     }
                 }
@@ -137,8 +172,8 @@ class GachaFragment : Fragment() {
                         if (loading) {
                             binding.layoutFeaturedDots.visibility = View.GONE
                             binding.layoutSummonRitual.visibility = View.VISIBLE
-                            binding.btnPullSingle.text = "✨ Summoning..."
-                            binding.btnPullTen.text = "✨ Summoning..."
+                            binding.btnPullSingle.text = if (isModern) "Summoning..." else "✨ Summoning..."
+                            binding.btnPullTen.text = if (isModern) "Summoning..." else "✨ Summoning..."
                             startRitualPulseAnimation()
                         } else {
                             stopRitualPulseAnimation()
@@ -177,6 +212,10 @@ class GachaFragment : Fragment() {
 
     private fun confirmPull(count: Int) {
         if (viewModel.isLoading.value) return
+        if (!appContainer.networkMonitor.isOnline()) {
+            showHqToast("Connect to the internet to summon spirits.")
+            return
+        }
         val rates = viewModel.rates.value
         val cost = if (count == 10) rates.costTen else rates.costSingle
         val balance = viewModel.diamonds.value
@@ -185,14 +224,22 @@ class GachaFragment : Fragment() {
             return
         }
         confirmPullDialog?.dismiss()
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(if (count == 10) "Confirm 10x Summon" else "Confirm 1x Summon")
-            .setMessage("Spend $cost 💎 Gems to summon ${if (count == 10) "10 Spirits" else "1 Spirit"}?\n\nCurrent Balance: %,d 💎".format(balance))
-            .setPositiveButton("Summon ($cost 💎)") { _, _ ->
+        val isModern = requireContext().isModernTheme()
+        val dialog = ModernDialogHelper.createConfirmDialog(
+            context = requireContext(),
+            title = if (count == 10) "Confirm 10x Summon" else "Confirm 1x Summon",
+            message = if (isModern) {
+                "Spend $cost Gems to summon ${if (count == 10) "10 Spirits" else "1 Spirit"}?\n\nCurrent Balance: %,d Gems".format(balance)
+            } else {
+                "Spend $cost 💎 Gems to summon ${if (count == 10) "10 Spirits" else "1 Spirit"}?\n\nCurrent Balance: %,d 💎".format(balance)
+            },
+            positiveText = if (isModern) "Summon ($cost Gems)" else "Summon ($cost 💎)",
+            negativeText = "Cancel",
+            iconRes = R.drawable.ic_modern_gem_faceted,
+            onPositive = {
                 if (count == 10) viewModel.pullTen() else viewModel.pullSingle()
-            }
-            .setNegativeButton("Cancel", null)
-            .create()
+            },
+        )
         dialog.setOnDismissListener {
             if (confirmPullDialog === dialog) confirmPullDialog = null
         }
@@ -204,11 +251,16 @@ class GachaFragment : Fragment() {
         val singleCost = rates.costSingle
         val tenCost = rates.costTen
         val saved = (singleCost * 10 - tenCost).coerceAtLeast(0)
-        binding.btnPullSingle.text = "✨ 1x Summon\n$singleCost 💎"
-        binding.btnPullTen.text = if (saved > 0) {
-            "🌟 10x Summon\n$tenCost 💎 (Save $saved!)"
+        if (requireContext().isModernTheme()) {
+            binding.btnPullSingle.text = "1x Summon\n$singleCost Gems"
+            binding.btnPullTen.text = "10x Summon\n$tenCost Gems"
         } else {
-            "🌟 10x Summon\n$tenCost 💎"
+            binding.btnPullSingle.text = "✨ 1x Summon\n$singleCost 💎"
+            binding.btnPullTen.text = if (saved > 0) {
+                "🌟 10x Summon\n$tenCost 💎 (Save $saved!)"
+            } else {
+                "🌟 10x Summon\n$tenCost 💎"
+            }
         }
     }
 
@@ -235,14 +287,20 @@ class GachaFragment : Fragment() {
 
         if (activePreviewPetType != featured.petType) {
             activePreviewPetType = featured.petType
+            val drawableRes = SpriteAnimator.resolvePetDrawable(
+                requireContext(),
+                featured.petType,
+                featured.spriteKey,
+            )
+            val sampleFrame = SpriteAnimator.extractFrame(requireContext(), drawableRes, 3, 4, 0, 0)
+            appContainer.ambientMoodStore.updateFromRarity(spec.rarity, sampleFrame)
+            if (altarFloatAnimator == null) {
+                altarFloatAnimator = binding.ivAltarPreview.startModernFloat(appContainer.engineSettingsManager)
+            }
             bannerAnimator?.stop()
             bannerAnimator = SpriteAnimator.startAnimation(
                 imageView = binding.ivAltarPreview,
-                drawableRes = SpriteAnimator.resolvePetDrawable(
-                    requireContext(),
-                    featured.petType,
-                    featured.spriteKey,
-                ),
+                drawableRes = drawableRes,
                 rows = 3,
                 cols = 4,
                 targetRow = 0,
@@ -258,6 +316,8 @@ class GachaFragment : Fragment() {
         val container = binding.layoutFeaturedDots
         container.removeAllViews()
         val density = resources.displayMetrics.density
+        val selectedDotBg = requireContext().resolveAttrRes(R.attr.hqCardFeaturedBg, R.drawable.bg_card_gold_border)
+        val idleDotBg = requireContext().resolveAttrRes(R.attr.hqStatPillBg, R.drawable.bg_stat_box)
         for (i in 0 until totalCount) {
             val isSelected = i == selectedIndex
             val wrapper = android.widget.FrameLayout(requireContext()).apply {
@@ -279,7 +339,7 @@ class GachaFragment : Fragment() {
                     android.view.Gravity.CENTER,
                 )
                 setBackgroundResource(
-                    if (isSelected) R.drawable.bg_card_gold_border else R.drawable.bg_stat_box
+                    if (isSelected) selectedDotBg else idleDotBg
                 )
                 alpha = if (isSelected) 1.0f else 0.55f
             }
@@ -291,7 +351,13 @@ class GachaFragment : Fragment() {
     private fun showRatesDialog(rates: GachaRatesResponse) {
         ratesDialog?.dismiss()
         val ctx = requireContext()
-        val dialogBinding = DialogGachaRatesBinding.inflate(layoutInflater)
+        val isModern = ctx.isModernTheme()
+        val ratesRoot = layoutInflater.inflate(
+            if (isModern) R.layout.dialog_gacha_rates_modern else R.layout.dialog_gacha_rates,
+            null,
+            false,
+        )
+        val dialogBinding = DialogGachaRatesBinding.bind(ratesRoot)
         val density = resources.displayMetrics.density
         fun dp(v: Int): Int = (v * density).toInt()
 
@@ -350,7 +416,7 @@ class GachaFragment : Fragment() {
         }
 
         // Secret Tier
-        addRateRow("🔮 Secret", formatPercent(rates.secretRate), R.color.hq_crimson, isHeader = true)
+        addRateRow(if (isModern) "SECRET" else "🔮 Secret", formatPercent(rates.secretRate), R.color.hq_crimson, isHeader = true)
         addRateRow("Coming soon", null, R.color.hq_text_muted, isHeader = false)
 
         // Legendary Tier
@@ -359,7 +425,7 @@ class GachaFragment : Fragment() {
             "Sacred Qilin (麒麟)",
             "Vermilion Bird (朱雀)",
         )
-        addRateRow("🟡 Legendary", formatPercent(rates.legendaryRate), R.color.hq_gold, isHeader = true)
+        addRateRow(if (isModern) "LEGENDARY" else "🟡 Legendary", formatPercent(rates.legendaryRate), R.color.hq_gold, isHeader = true)
         val legPer = formatSpeciesPercent(rates.legendaryRate, legList.size)
         legList.forEach { addRateRow(it, legPer, R.color.hq_text_secondary, isHeader = false) }
 
@@ -369,7 +435,7 @@ class GachaFragment : Fragment() {
             "Nine-Tail Sky Fox (九尾天狐)",
             "Winged Qiongqi (墨穷奇)",
         )
-        addRateRow("🟣 Epic", formatPercent(rates.epicRate), R.color.hq_violet, isHeader = true)
+        addRateRow(if (isModern) "EPIC" else "🟣 Epic", formatPercent(rates.epicRate), R.color.hq_violet, isHeader = true)
         val epicPer = formatSpeciesPercent(rates.epicRate, epicList.size)
         epicList.forEach { addRateRow(it, epicPer, R.color.hq_text_secondary, isHeader = false) }
 
@@ -380,7 +446,7 @@ class GachaFragment : Fragment() {
             "White Thunder Tiger (雷虎)",
             "Black Tortoise Xuanwu (玄武)",
         )
-        addRateRow("🔵 Rare", formatPercent(rates.rareRate), R.color.hq_sky, isHeader = true)
+        addRateRow(if (isModern) "RARE" else "🔵 Rare", formatPercent(rates.rareRate), R.color.hq_sky, isHeader = true)
         val rarePer = formatSpeciesPercent(rates.rareRate, rareList.size)
         rareList.forEach { addRateRow(it, rarePer, R.color.hq_text_secondary, isHeader = false) }
 
@@ -393,17 +459,26 @@ class GachaFragment : Fragment() {
             "Cloud Fox Kit (云狐)",
             "Money Toad (金蟾)",
         )
-        addRateRow("🟢 Common", formatPercent(rates.commonRate), R.color.hq_jade, isHeader = true)
+        addRateRow(if (isModern) "COMMON" else "🟢 Common", formatPercent(rates.commonRate), R.color.hq_jade, isHeader = true)
         val commonPer = formatSpeciesPercent(rates.commonRate, commonList.size)
         commonList.forEach { addRateRow(it, commonPer, R.color.hq_text_secondary, isHeader = false) }
 
-        dialogBinding.tvRatesDuplicateNote.text =
-            "🔄 Duplicate Bonus: +15 ❤️ Affection & +40 🪙 Coins (Active Pool: ${formatPercent(rates.activeTotalRate)})"
+        dialogBinding.tvRatesDuplicateNote.text = if (isModern) {
+            "Duplicates grant +15 Bond plus Common 30c · Rare 90c · Epic 200c · Legendary 400g · Secret 1,500g"
+        } else {
+            "🔄 Duplicate Bonus (+15 ❤️): Common 30🪙 · Rare 90🪙 · Epic 200🪙 · Legendary 400💎 · Secret 1,500💎"
+        }
 
         val dialog = MaterialAlertDialogBuilder(ctx)
             .setView(dialogBinding.root)
             .setCancelable(true)
             .create()
+        if (isModern) {
+            dialog.window?.apply {
+                setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                setDimAmount(0.68f)
+            }
+        }
         dialogBinding.btnCloseRates.setOnClickListener { dialog.dismiss() }
         dialog.setOnDismissListener {
             if (ratesDialog === dialog) ratesDialog = null
@@ -419,7 +494,11 @@ class GachaFragment : Fragment() {
 
     private fun formatPercent(rate: Float): String {
         val pct = rate * 100f
-        return String.format(Locale.US, "%.1f%%", pct)
+        return if (pct in 0.001f..0.0999f) {
+            String.format(Locale.US, "%.2f%%", pct)
+        } else {
+            String.format(Locale.US, "%.1f%%", pct)
+        }
     }
 
     private fun startRitualPulseAnimation() {
@@ -495,27 +574,58 @@ class GachaFragment : Fragment() {
 
     private fun showSummonRevealDialog(result: GachaPullResponse) {
         val pet = result.pet
+        val isModern = requireContext().isModernTheme()
         appContainer.soundPlayer.play(Sfx.GACHA_SUMMON)
-        val dialogBinding = DialogSummonRevealBinding.inflate(layoutInflater)
+        val revealRoot = layoutInflater.inflate(
+            if (isModern) R.layout.dialog_summon_reveal_modern else R.layout.dialog_summon_reveal,
+            null,
+            false,
+        )
+        val dialogBinding = DialogSummonRevealBinding.bind(revealRoot)
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setView(dialogBinding.root)
             .setCancelable(true)
             .create()
         dialog.setCanceledOnTouchOutside(true)
+        if (isModern) {
+            dialog.window?.apply {
+                setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                setDimAmount(0.68f)
+            }
+            dialogBinding.btnRevealConfirm.attachSpringPress(appContainer.engineSettingsManager)
+        } else {
+            dialogBinding.revealDialogRoot.setBackgroundResource(getRarityBorderDrawable(pet.rarity))
+        }
 
-        dialogBinding.revealDialogRoot.setBackgroundResource(getRarityBorderDrawable(pet.rarity))
-        dialogBinding.tvRevealTitle.text = "SPIRIT AWAKENED! ✨"
+        dialogBinding.tvRevealTitle.text = if (isModern) "Spirit Awakened" else "SPIRIT AWAKENED! ✨"
         dialogBinding.tvRevealName.text = pet.name
 
         if (result.isNewCompanion) {
-            dialogBinding.tvRevealStatusPill.text = "✨ NEW COMPANION!"
+            dialogBinding.tvRevealStatusPill.text = if (isModern) "NEW COMPANION" else "✨ NEW COMPANION!"
             dialogBinding.tvRevealStatusPill.setTextColor(
-                ContextCompat.getColor(requireContext(), R.color.hq_jade)
+                ContextCompat.getColor(requireContext(), if (isModern) R.color.modern_jade else R.color.hq_jade)
             )
         } else {
-            dialogBinding.tvRevealStatusPill.text = "🔄 DUPLICATE (+15 ❤️ Affection, +40 🪙 Coins)"
+            val dupCoins = result.duplicateCoinsAwarded
+            val dupDiamonds = result.duplicateDiamondsAwarded
+            val bonusLabel = when {
+                dupDiamonds > 0 -> if (isModern) "+$dupDiamonds Gems" else "+$dupDiamonds 💎"
+                dupCoins > 0 -> if (isModern) "+$dupCoins Coins" else "+$dupCoins 🪙"
+                else -> when (pet.rarity.lowercase()) {
+                    "secret" -> if (isModern) "+1,500 Gems" else "+1,500 💎"
+                    "legendary" -> if (isModern) "+400 Gems" else "+400 💎"
+                    "epic" -> if (isModern) "+200 Coins" else "+200 🪙"
+                    "rare" -> if (isModern) "+90 Coins" else "+90 🪙"
+                    else -> if (isModern) "+30 Coins" else "+30 🪙"
+                }
+            }
+            dialogBinding.tvRevealStatusPill.text = if (isModern) {
+                "DUPLICATE · +15 Bond, $bonusLabel"
+            } else {
+                "🔄 DUPLICATE (+15 ❤️, $bonusLabel)"
+            }
             dialogBinding.tvRevealStatusPill.setTextColor(
-                ContextCompat.getColor(requireContext(), R.color.hq_gold)
+                ContextCompat.getColor(requireContext(), if (isModern) R.color.modern_accent_ivory else R.color.hq_gold)
             )
         }
 
@@ -527,7 +637,7 @@ class GachaFragment : Fragment() {
             if (result.isNewCompanion) {
                 "Added to your Companion Sanctuary!"
             } else {
-                "+15 Affection & +40 Bonus Coins awarded!"
+                "+15 Affection & tiered duplicate bonus awarded!"
             }
         }
 
@@ -560,16 +670,30 @@ class GachaFragment : Fragment() {
     }
 
     private fun showMultiSummonDialog(result: GachaMultiPullResponse) {
+        val isModern = requireContext().isModernTheme()
         appContainer.soundPlayer.play(Sfx.GACHA_SUMMON)
-        val dialogBinding = DialogMultiSummonRevealBinding.inflate(layoutInflater)
+        val multiRoot = layoutInflater.inflate(
+            if (isModern) R.layout.dialog_multi_summon_reveal_modern else R.layout.dialog_multi_summon_reveal,
+            null,
+            false,
+        )
+        val dialogBinding = DialogMultiSummonRevealBinding.bind(multiRoot)
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setView(dialogBinding.root)
             .setCancelable(true)
             .create()
         dialog.setCanceledOnTouchOutside(true)
+        if (isModern) {
+            dialog.window?.apply {
+                setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                setDimAmount(0.68f)
+            }
+            dialogBinding.btnMultiConfirm.attachSpringPress(appContainer.engineSettingsManager)
+        } else {
+            dialogBinding.multiRevealDialogRoot.setBackgroundResource(getRarityBorderDrawable(result.highestRarity))
+        }
 
-        dialogBinding.multiRevealDialogRoot.setBackgroundResource(getRarityBorderDrawable(result.highestRarity))
-        dialogBinding.tvMultiTitle.text = "10x CELESTIAL CONVERGENCE 🎊"
+        dialogBinding.tvMultiTitle.text = if (isModern) "10x Celestial Convergence" else "10x CELESTIAL CONVERGENCE 🎊"
 
         val secretCount = result.pets.count { it.rarity.equals("secret", ignoreCase = true) }
         val legendaryCount = result.pets.count { it.rarity.equals("legendary", ignoreCase = true) }
@@ -578,11 +702,11 @@ class GachaFragment : Fragment() {
         val commonCount = result.pets.count { it.rarity.equals("common", ignoreCase = true) }
 
         val breakdownList = mutableListOf<String>()
-        if (secretCount > 0) breakdownList.add("$secretCount SECRET 🔮")
-        if (legendaryCount > 0) breakdownList.add("$legendaryCount LEGENDARY 🟡")
-        if (epicCount > 0) breakdownList.add("$epicCount EPIC 🟣")
-        if (rareCount > 0) breakdownList.add("$rareCount RARE 🔵")
-        if (commonCount > 0) breakdownList.add("$commonCount COMMON 🟢")
+        if (secretCount > 0) breakdownList.add(if (isModern) "$secretCount SECRET" else "$secretCount SECRET 🔮")
+        if (legendaryCount > 0) breakdownList.add(if (isModern) "$legendaryCount LEGENDARY" else "$legendaryCount LEGENDARY 🟡")
+        if (epicCount > 0) breakdownList.add(if (isModern) "$epicCount EPIC" else "$epicCount EPIC 🟣")
+        if (rareCount > 0) breakdownList.add(if (isModern) "$rareCount RARE" else "$rareCount RARE 🔵")
+        if (commonCount > 0) breakdownList.add(if (isModern) "$commonCount COMMON" else "$commonCount COMMON 🟢")
 
         val summaryText = breakdownList.joinToString(" · ").ifBlank {
             "Highest: ${result.highestRarity.uppercase()}"
@@ -610,7 +734,12 @@ class GachaFragment : Fragment() {
                 val index = r * 2 + c
                 if (index < result.pets.size) {
                     val petItem = result.pets[index]
-                    val cardBinding = ItemGachaUnitCardBinding.inflate(layoutInflater, rowLayout, false)
+                    val cardRoot = layoutInflater.inflate(
+                        if (isModern) R.layout.item_gacha_unit_modern else R.layout.item_gacha_unit_card,
+                        rowLayout,
+                        false,
+                    )
+                    val cardBinding = ItemGachaUnitCardBinding.bind(cardRoot)
 
                     cardBinding.tvUnitName.text = petItem.name
                     cardBinding.tvUnitRarity.text = formatRarityLabel(petItem.rarity)
@@ -675,21 +804,17 @@ class GachaFragment : Fragment() {
     }
 
     private fun getRarityBorderDrawable(rarity: String): Int {
-        return when (rarity.lowercase()) {
-            "secret", "legendary" -> R.drawable.bg_card_gold_border
-            "epic" -> R.drawable.bg_card_epic_border
-            "rare" -> R.drawable.bg_card_rare_border
-            else -> R.drawable.bg_card_common_border
-        }
+        return requireContext().rarityCardRes(rarity)
     }
 
     private fun formatRarityLabel(rarity: String): String {
+        val isModern = requireContext().isModernTheme()
         return when (rarity.lowercase()) {
-            "secret" -> "🔮 SECRET"
-            "legendary" -> "🟡 LEGENDARY"
-            "epic" -> "🟣 EPIC"
-            "rare" -> "🔵 RARE"
-            else -> "🟢 COMMON"
+            "secret" -> if (isModern) "SECRET" else "🔮 SECRET"
+            "legendary" -> if (isModern) "LEGENDARY" else "🟡 LEGENDARY"
+            "epic" -> if (isModern) "EPIC" else "🟣 EPIC"
+            "rare" -> if (isModern) "RARE" else "🔵 RARE"
+            else -> if (isModern) "COMMON" else "🟢 COMMON"
         }
     }
 
@@ -706,6 +831,8 @@ class GachaFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        altarFloatAnimator?.cancel()
+        altarFloatAnimator = null
         confirmPullDialog?.dismiss()
         confirmPullDialog = null
         ratesDialog?.dismiss()

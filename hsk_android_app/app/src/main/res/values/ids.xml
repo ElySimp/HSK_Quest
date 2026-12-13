@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="tag_modern_dock_padded" type="id" />
+    <item name="tag_modern_spring_attached" type="id" />
+</resources>

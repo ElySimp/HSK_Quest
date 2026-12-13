@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.database import engine, Base, async_session
-from app.routers import auth, player, battle, leaderboard, shop, gacha, pet, admin, quest
+from app.routers import auth, player, battle, leaderboard, shop, gacha, pet, admin, quest, translate
 from app.services.maintenance_service import prune_battle_history
 
 
@@ -46,6 +46,15 @@ async def lifespan(app: FastAPI):
                     "ADD COLUMN IF NOT EXISTS is_test_account BOOLEAN NOT NULL DEFAULT FALSE"
                 )
             )
+            await conn.execute(
+                text("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(255)")
+            )
+            await conn.execute(
+                text("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_data BYTEA")
+            )
+            await conn.execute(
+                text("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_mime VARCHAR(32)")
+            )
         else:
             cols_result = await conn.execute(text("PRAGMA table_info(battle_history)"))
             existing_cols = {row[1] for row in cols_result.fetchall()}
@@ -72,6 +81,12 @@ async def lifespan(app: FastAPI):
                         "ADD COLUMN is_test_account BOOLEAN NOT NULL DEFAULT 0"
                     )
                 )
+            if "avatar_url" not in user_cols:
+                await conn.execute(text("ALTER TABLE users ADD COLUMN avatar_url VARCHAR(255)"))
+            if "avatar_data" not in user_cols:
+                await conn.execute(text("ALTER TABLE users ADD COLUMN avatar_data BLOB"))
+            if "avatar_mime" not in user_cols:
+                await conn.execute(text("ALTER TABLE users ADD COLUMN avatar_mime VARCHAR(32)"))
         await conn.execute(
             text(
                 "CREATE UNIQUE INDEX IF NOT EXISTS uq_battle_history_user_client_id "
@@ -89,6 +104,12 @@ async def lifespan(app: FastAPI):
             text(
                 "CREATE INDEX IF NOT EXISTS ix_battle_history_user_created "
                 "ON battle_history (user_id, created_at)"
+            )
+        )
+        await conn.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_pets_user_active "
+                "ON pets (user_id, is_active)"
             )
         )
         await conn.execute(
@@ -150,6 +171,7 @@ app.include_router(shop.router)
 app.include_router(gacha.router)
 app.include_router(pet.router)
 app.include_router(quest.router)
+app.include_router(translate.router)
 app.include_router(admin.admin_ui_router)
 app.include_router(admin.router)
 

@@ -77,3 +77,4 @@ tools/
 
 hsk_python_backend/cloudflared.exe
 hsk_python_backend/ngrok.exe
+hsk_python_backend/scripts/.checkpoints/

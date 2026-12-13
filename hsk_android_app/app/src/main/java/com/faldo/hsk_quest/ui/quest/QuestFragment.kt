@@ -12,11 +12,15 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
+import com.faldo.hsk_quest.MainActivity
 import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.data.model.DailyQuestItemResponse
 import com.faldo.hsk_quest.data.model.DailyQuestListResponse
 import com.faldo.hsk_quest.databinding.FragmentQuestBinding
 import com.faldo.hsk_quest.databinding.ItemQuestCardBinding
+import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
+import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.util.Sfx
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.showHqToast
@@ -42,7 +46,13 @@ class QuestFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentQuestBinding.inflate(inflater, container, false)
+        val layoutRes = if (requireContext().isModernTheme()) {
+            R.layout.fragment_quest_modern
+        } else {
+            R.layout.fragment_quest
+        }
+        val root = inflater.inflate(layoutRes, container, false)
+        _binding = FragmentQuestBinding.bind(root)
         return binding.root
     }
 
@@ -50,6 +60,16 @@ class QuestFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        (activity as? MainActivity)?.attachScrollListener(binding.questRoot)
+        binding.questRoot.applyModernFloatingDockPadding()
+
+        val settings = appContainer.engineSettingsManager
+        if (requireContext().isModernTheme()) {
+            binding.btnClaimAllQuests.cornerRadius = (resources.displayMetrics.density * 20).toInt()
+        }
+        binding.btnClaimAllQuests.attachSpringPress(settings)
+        binding.btnQuestRetry.attachSpringPress(settings)
 
         binding.btnClaimAllQuests.setOnClickListener {
             viewModel.claimAll()
@@ -70,10 +90,11 @@ class QuestFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
+                    val isModern = requireContext().isModernTheme()
                     viewModel.player.collect { player ->
                         if (player != null) {
-                            binding.tvQuestDiamonds.text = "💎 %,d".format(player.stats.diamonds)
-                            binding.tvQuestCoins.text = "🪙 %,d".format(player.stats.coins)
+                            binding.tvQuestDiamonds.text = if (isModern) "%,d".format(player.stats.diamonds) else "💎 %,d".format(player.stats.diamonds)
+                            binding.tvQuestCoins.text = if (isModern) "%,d".format(player.stats.coins) else "🪙 %,d".format(player.stats.coins)
                         }
                     }
                 }
@@ -134,10 +155,11 @@ class QuestFragment : Fragment() {
     }
 
     private fun renderDailyQuests(daily: DailyQuestListResponse) {
+        val isModern = requireContext().isModernTheme()
         binding.cardQuestSummary.visibility = View.VISIBLE
         binding.containerDailyQuests.visibility = View.VISIBLE
-        binding.tvQuestDiamonds.text = "💎 %,d".format(daily.totalDiamonds)
-        binding.tvQuestCoins.text = "🪙 %,d".format(daily.totalCoins)
+        binding.tvQuestDiamonds.text = if (isModern) "%,d".format(daily.totalDiamonds) else "💎 %,d".format(daily.totalDiamonds)
+        binding.tvQuestCoins.text = if (isModern) "%,d".format(daily.totalCoins) else "🪙 %,d".format(daily.totalCoins)
         binding.tvQuestDate.text = "UTC ${daily.questDate}"
 
         val baseTotal = daily.totalBaseQuests.coerceAtLeast(1)
@@ -166,7 +188,12 @@ class QuestFragment : Fragment() {
         val container = binding.containerDailyQuests
         container.removeAllViews()
         for (quest in daily.quests) {
-            val cardBinding = ItemQuestCardBinding.inflate(layoutInflater, container, false)
+            val cardRoot = layoutInflater.inflate(
+                if (isModern) R.layout.item_quest_modern else R.layout.item_quest_card,
+                container,
+                false,
+            )
+            val cardBinding = ItemQuestCardBinding.bind(cardRoot)
             QuestAdapter.bindQuestCard(
                 binding = cardBinding,
                 quest = quest,
@@ -196,23 +223,24 @@ class QuestFragment : Fragment() {
     }
 
     private fun updateClaimAllButton(daily: DailyQuestListResponse, isBusy: Boolean) {
+        val isModern = requireContext().isModernTheme()
         val allClaimed = daily.quests.isNotEmpty() && daily.quests.all { it.isClaimed }
         when {
             daily.claimableCount > 0 -> {
                 binding.btnClaimAllQuests.isEnabled = !isBusy
-                binding.btnClaimAllQuests.text = if (isBusy) {
-                    "Claiming Rewards..."
-                } else {
-                    "✨ Claim All (+${daily.claimableDiamonds} 💎)"
+                binding.btnClaimAllQuests.text = when {
+                    isBusy -> "Claiming Rewards..."
+                    isModern -> "Claim All (+${daily.claimableDiamonds} Gems)"
+                    else -> "✨ Claim All (+${daily.claimableDiamonds} 💎)"
                 }
             }
             allClaimed -> {
                 binding.btnClaimAllQuests.isEnabled = false
-                binding.btnClaimAllQuests.text = "✓ All Daily Quests Claimed Today"
+                binding.btnClaimAllQuests.text = if (isModern) "All Daily Quests Claimed" else "✓ All Daily Quests Claimed Today"
             }
             else -> {
                 binding.btnClaimAllQuests.isEnabled = false
-                binding.btnClaimAllQuests.text = "Complete Quests to Earn 💎"
+                binding.btnClaimAllQuests.text = if (isModern) "Complete Quests to Earn Gems" else "Complete Quests to Earn 💎"
             }
         }
     }
