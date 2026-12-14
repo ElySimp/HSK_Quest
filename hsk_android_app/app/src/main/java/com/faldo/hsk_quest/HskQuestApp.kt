@@ -80,6 +80,9 @@ class AppContainer(context: Context) {
     val engineSettingsManager: EngineSettingsManager by lazy {
         EngineSettingsManager(appContext)
     }
+    val appUpdateManager: com.faldo.hsk_quest.util.AppUpdateManager by lazy {
+        com.faldo.hsk_quest.util.AppUpdateManager(appContext)
+    }
     val ambientMoodStore: AmbientMoodStore by lazy {
         AmbientMoodStore()
     }

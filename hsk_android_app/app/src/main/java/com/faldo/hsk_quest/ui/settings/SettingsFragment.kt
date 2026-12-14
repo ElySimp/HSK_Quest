@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.faldo.hsk_quest.BuildConfig
 import com.faldo.hsk_quest.MainActivity
 import com.faldo.hsk_quest.R
 import com.faldo.hsk_quest.data.local.EngineSettingsManager
@@ -26,11 +27,14 @@ import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrRes
+import com.faldo.hsk_quest.util.AppUpdateVersionHelper
+import com.faldo.hsk_quest.util.DownloadState
 import com.faldo.hsk_quest.util.HapticHelper
 import com.faldo.hsk_quest.util.MandarinToneColorizer
 import com.faldo.hsk_quest.util.Resource
 import com.faldo.hsk_quest.util.Sfx
 import com.faldo.hsk_quest.util.TtsHelper
+import com.faldo.hsk_quest.util.UpdateCheckState
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.readableError
 import com.faldo.hsk_quest.util.showHqToast
@@ -57,6 +61,7 @@ class SettingsFragment : Fragment() {
     private var isTtsReady: Boolean = false
     private var footerTapCount = 0
     private var lastFooterTapMs = 0L
+    private var activeDownloadJob: kotlinx.coroutines.Job? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -81,8 +86,10 @@ class SettingsFragment : Fragment() {
         initPreviewTts()
 
         val settingsManager = appContainer.engineSettingsManager
-        if (requireContext().isModernTheme()) {
-            binding.tvSettingsVersionFooter.text = "MaoCAT · v1.0 · made with <3"
+        binding.tvSettingsVersionFooter.text = if (requireContext().isModernTheme()) {
+            "MaoCAT · v${BuildConfig.VERSION_NAME} · made with <3"
+        } else {
+            "MaoCAT · v${BuildConfig.VERSION_NAME}"
         }
         binding.cardThemeLegacy.attachSpringPress(settingsManager)
         binding.cardThemeModern.attachSpringPress(settingsManager)
@@ -91,6 +98,7 @@ class SettingsFragment : Fragment() {
         bindPlayerPreferences(settingsManager)
         bindDevModeUnlockFooter(settingsManager)
         bindDevToolsControls(settingsManager)
+        bindAppUpdatesSection(settingsManager)
 
         val btnSettingsSync = view.findViewById<MaterialButton>(R.id.btn_settings_cloud_sync_now)
         val tvSettingsSync = view.findViewById<TextView>(R.id.tv_settings_cloud_sync_status)
@@ -713,6 +721,195 @@ class SettingsFragment : Fragment() {
         val isToneReady = appContainer.mandarinToneEvaluator != null
         binding.tvSpeakingAiStatus.text = if (isToneReady) "Active (ToneNet TFLite)" else "Android STT Fallback"
         binding.tvSpeakingAiStatus.setTextColor(if (isToneReady) jadeColor else mutedColor)
+    }
+
+    private fun bindAppUpdatesSection(settingsManager: EngineSettingsManager) {
+        val updateManager = appContainer.appUpdateManager
+        binding.tvUpdateCurrentVersion.text = "Installed: v${BuildConfig.VERSION_NAME}"
+        binding.btnCheckUpdates.attachSpringPress(settingsManager)
+        binding.btnUpdateInstallHere.attachSpringPress(settingsManager)
+        binding.btnUpdateOpenGithub.attachSpringPress(settingsManager)
+
+        binding.btnCheckUpdates.setOnClickListener {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val result = updateManager.checkForUpdate(force = true)
+                when (result) {
+                    is UpdateCheckState.UpToDate -> showHqToast(result.message)
+                    is UpdateCheckState.Error -> showHqToast(result.message)
+                    else -> Unit
+                }
+            }
+        }
+
+        binding.btnUpdateInstallHere.setOnClickListener {
+            val currentDownload = updateManager.downloadState.value
+            if (currentDownload is DownloadState.ReadyToInstall && currentDownload.apkFile.exists()) {
+                val launched = updateManager.launchInstaller(requireContext(), currentDownload.apkFile)
+                if (!launched) {
+                    showHqToast("Allow MaoCAT to install unknown apps, then tap Install Here again.")
+                }
+                return@setOnClickListener
+            }
+
+            val available = (updateManager.updateState.value as? UpdateCheckState.UpdateAvailable)?.info
+            val apkAsset = available?.apkAsset
+            if (apkAsset == null) {
+                showHqToast("No APK asset attached. Opening GitHub Releases...")
+                updateManager.openGitHubReleases(
+                    requireContext(),
+                    available?.htmlUrl ?: BuildConfig.GITHUB_RELEASES_WEB_URL,
+                )
+                return@setOnClickListener
+            }
+
+            if (activeDownloadJob?.isActive == true) return@setOnClickListener
+            activeDownloadJob = viewLifecycleOwner.lifecycleScope.launch {
+                val outcome = updateManager.downloadApk(apkAsset)
+                if (outcome is DownloadState.ReadyToInstall && isAdded) {
+                    val launched = updateManager.launchInstaller(requireContext(), outcome.apkFile)
+                    if (!launched) {
+                        showHqToast("Allow MaoCAT to install unknown apps, then tap Install Here again.")
+                    }
+                } else if (outcome is DownloadState.Failed && isAdded) {
+                    showHqToast(outcome.message)
+                }
+            }
+        }
+
+        binding.btnUpdateOpenGithub.setOnClickListener {
+            val available = (updateManager.updateState.value as? UpdateCheckState.UpdateAvailable)?.info
+            updateManager.openGitHubReleases(
+                requireContext(),
+                available?.htmlUrl ?: BuildConfig.GITHUB_RELEASES_WEB_URL,
+            )
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    updateManager.updateState.collect { state ->
+                        val isModern = requireContext().isModernTheme()
+                        val jadeColor = ContextCompat.getColor(
+                            requireContext(),
+                            if (isModern) R.color.modern_jade else R.color.hq_jade,
+                        )
+                        val secondaryColor = ContextCompat.getColor(
+                            requireContext(),
+                            if (isModern) R.color.modern_text_secondary else R.color.hq_text_secondary,
+                        )
+                        val crimsonColor = ContextCompat.getColor(
+                            requireContext(),
+                            if (isModern) R.color.modern_crimson else R.color.hq_crimson,
+                        )
+
+                        when (state) {
+                            is UpdateCheckState.Idle -> {
+                                binding.btnCheckUpdates.isEnabled = true
+                                binding.btnCheckUpdates.text = "Check Update"
+                                binding.tvUpdateStatus.text = "Check GitHub Releases for newer MaoCAT builds"
+                                binding.tvUpdateStatus.setTextColor(secondaryColor)
+                                binding.tvUpdateChangelog.visibility = View.GONE
+                                binding.layoutUpdateActions.visibility = View.GONE
+                            }
+                            is UpdateCheckState.Checking -> {
+                                binding.btnCheckUpdates.isEnabled = false
+                                binding.btnCheckUpdates.text = "Checking..."
+                                binding.tvUpdateStatus.text = "Contacting GitHub Releases..."
+                                binding.tvUpdateStatus.setTextColor(secondaryColor)
+                            }
+                            is UpdateCheckState.UpToDate -> {
+                                binding.btnCheckUpdates.isEnabled = true
+                                binding.btnCheckUpdates.text = "Check Update"
+                                binding.tvUpdateStatus.text = state.message
+                                binding.tvUpdateStatus.setTextColor(jadeColor)
+                                binding.tvUpdateChangelog.visibility = View.GONE
+                                binding.layoutUpdateActions.visibility = View.GONE
+                            }
+                            is UpdateCheckState.UpdateAvailable -> {
+                                val info = state.info
+                                binding.btnCheckUpdates.isEnabled = true
+                                binding.btnCheckUpdates.text = "Recheck"
+                                val sizeText = info.apkAsset?.sizeBytes?.takeIf { it > 0L }?.let {
+                                    " (${AppUpdateVersionHelper.formatBytes(it)})"
+                                }.orEmpty()
+                                binding.tvUpdateStatus.text = "New version ${info.tagName} available$sizeText"
+                                binding.tvUpdateStatus.setTextColor(jadeColor)
+
+                                val notes = info.releaseNotes.trim()
+                                if (notes.isNotEmpty()) {
+                                    binding.tvUpdateChangelog.visibility = View.VISIBLE
+                                    binding.tvUpdateChangelog.text = notes.take(450)
+                                } else {
+                                    binding.tvUpdateChangelog.visibility = View.GONE
+                                }
+                                binding.layoutUpdateActions.visibility = View.VISIBLE
+                            }
+                            is UpdateCheckState.Error -> {
+                                binding.btnCheckUpdates.isEnabled = true
+                                binding.btnCheckUpdates.text = "Retry"
+                                binding.tvUpdateStatus.text = state.message
+                                binding.tvUpdateStatus.setTextColor(crimsonColor)
+                                binding.tvUpdateChangelog.visibility = View.GONE
+                                binding.layoutUpdateActions.visibility = View.GONE
+                            }
+                        }
+                    }
+                }
+
+                launch {
+                    updateManager.downloadState.collect { dl ->
+                        when (dl) {
+                            is DownloadState.Idle -> {
+                                binding.progressUpdateDownload.visibility = View.GONE
+                                binding.tvUpdateDownloadStatus.visibility = View.GONE
+                                binding.btnUpdateInstallHere.isEnabled = true
+                                binding.btnUpdateInstallHere.text = "Install Here"
+                            }
+                            is DownloadState.Downloading -> {
+                                binding.progressUpdateDownload.visibility = View.VISIBLE
+                                binding.progressUpdateDownload.isIndeterminate = dl.totalBytes <= 0L
+                                binding.progressUpdateDownload.progress = dl.percent
+                                binding.tvUpdateDownloadStatus.visibility = View.VISIBLE
+                                binding.tvUpdateDownloadStatus.text = if (dl.totalBytes > 0L) {
+                                    "Downloading ${dl.percent}% (${AppUpdateVersionHelper.formatBytes(dl.downloadedBytes)} / ${AppUpdateVersionHelper.formatBytes(dl.totalBytes)})"
+                                } else {
+                                    "Downloading (${AppUpdateVersionHelper.formatBytes(dl.downloadedBytes)})..."
+                                }
+                                binding.btnUpdateInstallHere.isEnabled = false
+                                binding.btnUpdateInstallHere.text = "Downloading..."
+                            }
+                            is DownloadState.ReadyToInstall -> {
+                                binding.progressUpdateDownload.visibility = View.GONE
+                                binding.tvUpdateDownloadStatus.visibility = View.VISIBLE
+                                binding.tvUpdateDownloadStatus.text = "APK ready. Tap Install APK to continue."
+                                binding.btnUpdateInstallHere.isEnabled = true
+                                binding.btnUpdateInstallHere.text = "Install APK"
+                            }
+                            is DownloadState.Failed -> {
+                                binding.progressUpdateDownload.visibility = View.GONE
+                                binding.tvUpdateDownloadStatus.visibility = View.VISIBLE
+                                binding.tvUpdateDownloadStatus.text = dl.message
+                                binding.btnUpdateInstallHere.isEnabled = true
+                                binding.btnUpdateInstallHere.text = "Retry Install"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (arguments?.getBoolean(ARG_SCROLL_TO_UPDATES, false) == true) {
+            arguments?.remove(ARG_SCROLL_TO_UPDATES)
+            binding.settingsRoot.post {
+                if (_binding != null) {
+                    binding.settingsRoot.smoothScrollTo(0, binding.cardAppUpdates.top)
+                }
+            }
+        }
+    }
+
+    companion object {
+        const val ARG_SCROLL_TO_UPDATES = "scroll_to_updates"
     }
 
     override fun onDestroyView() {

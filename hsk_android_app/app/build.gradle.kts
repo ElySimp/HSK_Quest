@@ -17,6 +17,18 @@ val normalizedDebugBaseUrl = (if (rawDebugBaseUrl.endsWith("/")) rawDebugBaseUrl
     .replace("\\", "\\\\")
     .replace("\"", "\\\"")
 
+val releaseStoreFileProp = localProps.getProperty("RELEASE_STORE_FILE")?.trim().orEmpty()
+val releaseStorePasswordProp = localProps.getProperty("RELEASE_STORE_PASSWORD")?.trim().orEmpty()
+val releaseKeyAliasProp = localProps.getProperty("RELEASE_KEY_ALIAS")?.trim().orEmpty()
+val releaseKeyPasswordProp = localProps.getProperty("RELEASE_KEY_PASSWORD")?.trim().orEmpty()
+val hasReleaseSigning = releaseStoreFileProp.isNotEmpty()
+    && releaseStorePasswordProp.isNotEmpty()
+    && releaseKeyAliasProp.isNotEmpty()
+    && releaseKeyPasswordProp.isNotEmpty()
+val isReleaseBuild = gradle.startParameter.taskNames.any {
+    it.contains("Release", ignoreCase = true)
+}
+
 android {
     namespace = "com.faldo.hsk_quest"
     compileSdk {
@@ -31,6 +43,27 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField(
+            "String",
+            "GITHUB_RELEASES_API_URL",
+            "\"https://api.github.com/repos/ElySimp/HSK_Quest/releases/latest\"",
+        )
+        buildConfigField(
+            "String",
+            "GITHUB_RELEASES_WEB_URL",
+            "\"https://github.com/ElySimp/HSK_Quest/releases/latest\"",
+        )
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFileProp)
+                storePassword = releaseStorePasswordProp
+                keyAlias = releaseKeyAliasProp
+                keyPassword = releaseKeyPasswordProp
+            }
+        }
     }
 
     buildTypes {
@@ -40,9 +73,22 @@ android {
         }
         release {
             buildConfigField("String", "BASE_URL", "\"https://catquest.duckdns.org/\"")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             optimization {
                 enable = false
             }
+        }
+    }
+
+    // Split APKs by ABI only for release builds to keep debug builds x86_64-emulator compatible
+    splits {
+        abi {
+            isEnable = isReleaseBuild
+            reset()
+            include("arm64-v8a")
+            isUniversalApk = true
         }
     }
     buildFeatures {

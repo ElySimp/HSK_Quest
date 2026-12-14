@@ -33,16 +33,21 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.RecyclerView
+import com.faldo.hsk_quest.BuildConfig
 import com.faldo.hsk_quest.data.local.UiThemeMode
 import com.faldo.hsk_quest.data.model.Player
 import com.faldo.hsk_quest.data.remote.SessionEventBus
 import com.faldo.hsk_quest.databinding.ActivityMainBinding
 import com.faldo.hsk_quest.databinding.SheetModernLauncherBinding
+import com.faldo.hsk_quest.ui.settings.SettingsFragment
 import com.faldo.hsk_quest.ui.theme.ModernDialogHelper
 import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernSheetChrome
+import com.faldo.hsk_quest.util.AppUpdateInfo
+import com.faldo.hsk_quest.util.AppUpdateVersionHelper
 import com.faldo.hsk_quest.util.AvatarLoader
 import com.faldo.hsk_quest.util.DisplayScaleNormalizer
+import com.faldo.hsk_quest.util.UpdateCheckState
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -82,6 +87,8 @@ class MainActivity : AppCompatActivity() {
     private var latestPlayer: Player? = null
     private var latestUnreadCount: Int = 0
     private var modernLauncherSheet: BottomSheetDialog? = null
+    private var hasPromptedUpdateThisSession: Boolean = false
+    private var pendingUpdatePrompt: AppUpdateInfo? = null
 
     private fun clearBottomNavSelection() {
         val menu = binding.bottomNav.menu
@@ -273,6 +280,7 @@ class MainActivity : AppCompatActivity() {
             isImmersiveScreen = isImmersive
             currentDestinationId = destination.id
             updateSnowfallOverlay()
+            maybeShowPendingUpdateDialog()
 
             val isImeVisible = ViewCompat.getRootWindowInsets(binding.mainContentContainer)
                 ?.isVisible(WindowInsetsCompat.Type.ime()) == true
@@ -410,6 +418,68 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+
+        // Background GitHub Releases update check (rate-limited by AppUpdateManager cooldown)
+        lifecycleScope.launch {
+            val container = (application as HskQuestApp).container
+            if (!container.networkMonitor.isOnline()) return@launch
+            val state = container.appUpdateManager.checkForUpdate(force = false)
+            if (state is UpdateCheckState.UpdateAvailable &&
+                !container.appUpdateManager.isTagDismissed(state.info.tagName)
+            ) {
+                pendingUpdatePrompt = state.info
+                maybeShowPendingUpdateDialog()
+            }
+        }
+    }
+
+    private fun maybeShowPendingUpdateDialog() {
+        if (hasPromptedUpdateThisSession || isFinishing || isDestroyed) return
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
+        if (isImmersiveScreen) return
+        val destId = currentDestinationId ?: return
+        if (destId == R.id.settingsFragment) return
+
+        val info = pendingUpdatePrompt ?: return
+        pendingUpdatePrompt = null
+        hasPromptedUpdateThisSession = true
+
+        val sizeSuffix = info.apkAsset?.sizeBytes?.takeIf { it > 0L }?.let { bytes ->
+            " (${AppUpdateVersionHelper.formatBytes(bytes)})"
+        }.orEmpty()
+        val notesSnippet = info.releaseNotes
+            .lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .take(4)
+            .joinToString("\n")
+            .take(240)
+        val message = buildString {
+            append("Installed: v${BuildConfig.VERSION_NAME}\n")
+            append("Latest: ${info.tagName}$sizeSuffix")
+            if (notesSnippet.isNotEmpty()) {
+                append("\n\nWhat's new:\n$notesSnippet")
+            }
+        }
+
+        val container = (application as HskQuestApp).container
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("New Version Available")
+            .setMessage(message)
+            .setNegativeButton("Later") { _, _ ->
+                container.appUpdateManager.markTagDismissed(info.tagName)
+            }
+            .setPositiveButton("Go to Updates") { _, _ ->
+                val args = Bundle().apply {
+                    putBoolean(SettingsFragment.ARG_SCROLL_TO_UPDATES, true)
+                }
+                navController.navigate(
+                    R.id.settingsFragment,
+                    args,
+                    buildScreenNavOptions(popUpToHome = true),
+                )
+            }
+            .show()
     }
 
     private suspend fun performFullLogoutAndRedirectToLogin(showExpiredToast: Boolean) {
