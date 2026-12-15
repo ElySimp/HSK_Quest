@@ -24,6 +24,17 @@ data class PlayerStats(
 )
 
 /**
+ * Persisted World Map stage completion synced from GET /api/player/me.
+ */
+data class ClearedStageDto(
+    @SerializedName("area_id") val areaId: Int,
+    @SerializedName("monster_type") val monsterType: String,
+    @SerializedName("stage_index") val stageIndex: Int,
+    val stars: Int = 3,
+    @SerializedName("highest_damage") val highestDamage: Int = 0,
+)
+
+/**
  * Full player profile as returned by GET /api/player/me (PlayerProfileResponse).
  */
 data class Player(
@@ -33,6 +44,7 @@ data class Player(
     @SerializedName("is_test_account") val isTestAccount: Boolean = false,
     @SerializedName("avatar_url") val avatarUrl: String? = null,
     val stats: PlayerStats,
+    @SerializedName("cleared_stages") val clearedStages: List<ClearedStageDto>? = null,
 )
 
 typealias PlayerProfileResponse = Player

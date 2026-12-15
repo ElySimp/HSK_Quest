@@ -134,3 +134,31 @@ class QuestionAttemptLog(Base):
         DateTime(timezone=True), server_default=func.now(), index=True
     )
 
+
+class UserStageProgress(Base):
+    """Permanent per-user record of cleared World Map stages across devices and reinstalls."""
+    __tablename__ = "user_stage_progress"
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "area_id",
+            "monster_type",
+            "stage_index",
+            name="uq_user_stage_progress",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    area_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    monster_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    stage_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    stars: Mapped[int] = mapped_column(Integer, default=3)
+    highest_damage: Mapped[int] = mapped_column(Integer, default=0)
+    cleared_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+    )
+

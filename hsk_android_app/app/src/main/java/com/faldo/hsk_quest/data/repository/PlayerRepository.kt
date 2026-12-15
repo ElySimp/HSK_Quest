@@ -10,8 +10,10 @@ import com.faldo.hsk_quest.data.local.dao.PendingSyncActionDao
 import com.faldo.hsk_quest.data.local.dao.PlayerDao
 import com.faldo.hsk_quest.data.local.dao.StageProgressDao
 import com.faldo.hsk_quest.data.local.entity.PlayerEntity
+import com.faldo.hsk_quest.data.local.entity.StageProgressEntity
 import com.faldo.hsk_quest.data.model.AllocateStatRequest
 import com.faldo.hsk_quest.data.model.AllocateStatsBatchRequest
+import com.faldo.hsk_quest.data.model.ClearedStageDto
 import com.faldo.hsk_quest.data.model.DailyClaimResponse
 import com.faldo.hsk_quest.data.model.DailyStatusResponse
 import com.faldo.hsk_quest.data.model.DevModeVerifyRequest
@@ -72,6 +74,65 @@ class PlayerRepository(
         return pendingSyncActionDao?.getPendingForUser(username)?.isNotEmpty() == true
     }
 
+    private suspend fun hydrateClearedStages(
+        username: String,
+        stages: List<ClearedStageDto>?,
+        highestAreaCleared: Int,
+    ) {
+        val dao = stageProgressDao ?: return
+        val existingById = dao.getAllProgress(username).associateBy { it.stageId }
+        val now = System.currentTimeMillis()
+
+        stages.orEmpty().forEach { s ->
+            val type = s.monsterType.trim().lowercase()
+            if (type !in setOf("normal", "elite", "boss") || s.areaId !in 1..9) return@forEach
+            val idx = if (type == "boss") 1 else s.stageIndex.coerceIn(1, 4)
+            val stageKey = "${username}_area${s.areaId}_${type}_$idx"
+            val existing = existingById[stageKey]
+            val mergedStars = maxOf(existing?.stars ?: 0, s.stars.coerceIn(1, 3))
+            val mergedDamage = maxOf(existing?.highestDamage ?: 0, maxOf(0, s.highestDamage))
+
+            if (existing == null || !existing.isCleared ||
+                mergedStars > existing.stars || mergedDamage > existing.highestDamage
+            ) {
+                dao.saveStage(
+                    StageProgressEntity(
+                        stageId = stageKey,
+                        username = username,
+                        areaId = s.areaId,
+                        monsterType = type,
+                        stageIndex = idx,
+                        isCleared = true,
+                        clearedAt = existing?.clearedAt?.takeIf { it > 0L } ?: now,
+                        stars = mergedStars,
+                        highestDamage = mergedDamage,
+                    )
+                )
+            }
+        }
+
+        val cappedHighest = highestAreaCleared.coerceIn(0, 9)
+        for (areaId in 1..cappedHighest) {
+            val bossKey = "${username}_area${areaId}_boss_1"
+            val existingBoss = existingById[bossKey]
+            if (existingBoss == null || !existingBoss.isCleared) {
+                dao.saveStage(
+                    StageProgressEntity(
+                        stageId = bossKey,
+                        username = username,
+                        areaId = areaId,
+                        monsterType = "boss",
+                        stageIndex = 1,
+                        isCleared = true,
+                        clearedAt = existingBoss?.clearedAt?.takeIf { it > 0L } ?: now,
+                        stars = maxOf(existingBoss?.stars ?: 0, 3),
+                        highestDamage = existingBoss?.highestDamage ?: 0,
+                    )
+                )
+            }
+        }
+    }
+
     fun clearMemoryCache() {
         cachedDailyStatus = null
         cachedMemoryPlayer = null
@@ -108,6 +169,7 @@ class PlayerRepository(
                     }
                     cachedMemoryPlayer = body
                     playerDao.upsert(PlayerEntity.fromModel(body))
+                    hydrateClearedStages(body.username, body.clearedStages, body.stats.highestAreaCleared)
                     engineSettingsManager?.let { mgr ->
                         if (body.isTestAccount) {
                             mgr.setDevModeUnlocked(body.username, true)

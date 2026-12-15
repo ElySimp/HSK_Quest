@@ -5,6 +5,10 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+base {
+    archivesName.set("MaoCAT-v1.0.1-android")
+}
+
 val localProps = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.isFile) {
@@ -18,16 +22,17 @@ val normalizedDebugBaseUrl = (if (rawDebugBaseUrl.endsWith("/")) rawDebugBaseUrl
     .replace("\"", "\\\"")
 
 val releaseStoreFileProp = localProps.getProperty("RELEASE_STORE_FILE")?.trim().orEmpty()
+    .ifEmpty { localProps.getProperty("CATQUEST_STORE_FILE")?.trim().orEmpty() }
 val releaseStorePasswordProp = localProps.getProperty("RELEASE_STORE_PASSWORD")?.trim().orEmpty()
+    .ifEmpty { localProps.getProperty("CATQUEST_STORE_PASSWORD")?.trim().orEmpty() }
 val releaseKeyAliasProp = localProps.getProperty("RELEASE_KEY_ALIAS")?.trim().orEmpty()
+    .ifEmpty { localProps.getProperty("CATQUEST_KEY_ALIAS")?.trim().orEmpty() }
 val releaseKeyPasswordProp = localProps.getProperty("RELEASE_KEY_PASSWORD")?.trim().orEmpty()
+    .ifEmpty { localProps.getProperty("CATQUEST_KEY_PASSWORD")?.trim().orEmpty() }
 val hasReleaseSigning = releaseStoreFileProp.isNotEmpty()
     && releaseStorePasswordProp.isNotEmpty()
     && releaseKeyAliasProp.isNotEmpty()
     && releaseKeyPasswordProp.isNotEmpty()
-val isReleaseBuild = gradle.startParameter.taskNames.any {
-    it.contains("Release", ignoreCase = true)
-}
 
 android {
     namespace = "com.faldo.hsk_quest"
@@ -39,8 +44,8 @@ android {
         applicationId = "com.faldo.hsk_quest"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField(
@@ -76,19 +81,16 @@ android {
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            optimization {
-                enable = false
+            ndk {
+                // Package 64-bit + 32-bit ARM native libs for all Android phones without x86/x86_64 emulator bloat
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
             }
-        }
-    }
-
-    // Split APKs by ABI only for release builds to keep debug builds x86_64-emulator compatible
-    splits {
-        abi {
-            isEnable = isReleaseBuild
-            reset()
-            include("arm64-v8a")
-            isUniversalApk = true
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
     buildFeatures {

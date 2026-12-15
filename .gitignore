@@ -72,6 +72,8 @@ ca.pem
 # Project-specific
 # ============================================
 contexts_&_plans/
+motion-showcase/
+promo_audio/
 tools/
 *.docx
 

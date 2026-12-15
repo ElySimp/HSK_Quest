@@ -14,9 +14,11 @@ from app.config import get_settings
 from app.database import get_db
 from app.models.user import User
 from app.models.player import PlayerStats
+from app.models.battle import UserStageProgress
 from app.models.daily import DailyClaim
 from app.schemas.player import (
     PlayerStatsResponse,
+    ClearedStageItem,
     AllocateStatRequest,
     AllocateStatsBatchRequest,
     UpdateProfileRequest,
@@ -71,7 +73,25 @@ def _build_stats_response(stats: PlayerStats) -> PlayerStatsResponse:
     )
 
 
-def _build_profile_response(user: User, stats: PlayerStats) -> PlayerProfileResponse:
+async def _load_cleared_stages(db: AsyncSession, user_id: int) -> list[ClearedStageItem]:
+    """Load all permanently cleared World Map stages for this user."""
+    res = await db.execute(
+        select(UserStageProgress)
+        .where(UserStageProgress.user_id == user_id)
+        .order_by(
+            UserStageProgress.area_id.asc(),
+            UserStageProgress.monster_type.asc(),
+            UserStageProgress.stage_index.asc(),
+        )
+    )
+    return [ClearedStageItem.model_validate(row) for row in res.scalars().all()]
+
+
+def _build_profile_response(
+    user: User,
+    stats: PlayerStats,
+    cleared_stages: list[ClearedStageItem] | None = None,
+) -> PlayerProfileResponse:
     """Assemble PlayerProfileResponse from ORM User + PlayerStats rows."""
     return PlayerProfileResponse(
         user_id=user.id,
@@ -80,6 +100,7 @@ def _build_profile_response(user: User, stats: PlayerStats) -> PlayerProfileResp
         is_test_account=bool(user.is_test_account),
         avatar_url=user.avatar_url,
         stats=_build_stats_response(stats),
+        cleared_stages=cleared_stages or [],
     )
 
 
@@ -110,7 +131,8 @@ async def get_profile(
         stats.survival_hp = stats.hp
         await db.flush()
 
-    return _build_profile_response(user, stats)
+    cleared_stages = await _load_cleared_stages(db, user.id)
+    return _build_profile_response(user, stats, cleared_stages)
 
 
 @router.put("/profile", response_model=PlayerProfileResponse)

@@ -44,6 +44,17 @@ class UpdateProfileRequest(BaseModel):
     hsk_target: Optional[int] = Field(None, ge=1, le=9)
 
 
+class ClearedStageItem(BaseModel):
+    """Persisted World Map stage completion synced via /api/player/me."""
+    area_id: int
+    monster_type: str
+    stage_index: int
+    stars: int = 3
+    highest_damage: int = 0
+
+    model_config = {"from_attributes": True}
+
+
 class PlayerProfileResponse(BaseModel):
     user_id: int
     username: str
@@ -51,6 +62,7 @@ class PlayerProfileResponse(BaseModel):
     is_test_account: bool = False
     avatar_url: Optional[str] = None
     stats: PlayerStatsResponse
+    cleared_stages: list[ClearedStageItem] = Field(default_factory=list)
 
     model_config = {"from_attributes": True}
 

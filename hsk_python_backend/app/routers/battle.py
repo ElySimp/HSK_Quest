@@ -13,7 +13,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.models.player import PlayerStats
 from app.models.pet import Pet
-from app.models.battle import BattleHistory, QuestionAttemptLog, WeaknessLog, UserVocabMastery
+from app.models.battle import (
+    BattleHistory,
+    QuestionAttemptLog,
+    UserStageProgress,
+    UserVocabMastery,
+    WeaknessLog,
+)
 from app.schemas.battle import (
     BattleResultRequest,
     BattleResultResponse,
@@ -241,6 +247,62 @@ async def _update_vocab_mastery(db: AsyncSession, user_id: int, request: BattleR
         row.updated_at = now
 
 
+def _compute_stage_stars(questions_answered: int, correct_answers: int) -> int:
+    """Mirror Android World Map star rating: 3 (>=90%), 2 (>=70%), else 1."""
+    if questions_answered <= 0:
+        return 3
+    accuracy = correct_answers / questions_answered
+    if accuracy >= 0.90:
+        return 3
+    if accuracy >= 0.70:
+        return 2
+    return 1
+
+
+async def _upsert_stage_progress(
+    db: AsyncSession,
+    user_id: int,
+    area_id: int,
+    monster_type: str,
+    stage_index: int,
+    stars: int,
+    damage_dealt: int,
+) -> None:
+    """Persist permanent stage completion in user_stage_progress without downgrading best stars/damage."""
+    normalized_type = (monster_type or "normal").strip().lower()
+    if normalized_type not in ("normal", "elite", "boss"):
+        return
+    normalized_index = 1 if normalized_type == "boss" else max(1, min(4, stage_index))
+    normalized_stars = max(1, min(3, stars))
+    normalized_damage = max(0, damage_dealt)
+
+    res = await db.execute(
+        select(UserStageProgress).where(
+            UserStageProgress.user_id == user_id,
+            UserStageProgress.area_id == area_id,
+            UserStageProgress.monster_type == normalized_type,
+            UserStageProgress.stage_index == normalized_index,
+        )
+    )
+    existing = res.scalar_one_or_none()
+    if existing is None:
+        db.add(
+            UserStageProgress(
+                user_id=user_id,
+                area_id=area_id,
+                monster_type=normalized_type,
+                stage_index=normalized_index,
+                stars=normalized_stars,
+                highest_damage=normalized_damage,
+            )
+        )
+    else:
+        existing.stars = max(existing.stars or 0, normalized_stars)
+        existing.highest_damage = max(existing.highest_damage or 0, normalized_damage)
+        existing.cleared_at = datetime.now(timezone.utc)
+    await db.flush()
+
+
 
 @router.post("/result", response_model=BattleResultResponse)
 async def submit_battle_result(
@@ -377,6 +439,17 @@ async def submit_battle_result(
         if request.monster_type == "boss" and request.area_id > stats.highest_area_cleared:
             stats.highest_area_cleared = request.area_id
         stats.league = league_for_area(stats.highest_area_cleared)
+
+        # 5. Permanent cloud stage progress upsert (survives reinstalls & 30-day log pruning)
+        await _upsert_stage_progress(
+            db,
+            user_id=user_id,
+            area_id=request.area_id,
+            monster_type=request.monster_type,
+            stage_index=stage_index,
+            stars=_compute_stage_stars(request.questions_answered, request.correct_answers),
+            damage_dealt=int(round(request.damage_dealt)),
+        )
 
     elif request.result == "lose":
         # Defeat penalty: HP drops to 10% MaxHP, lose 150% of stage coin reward + affection loss

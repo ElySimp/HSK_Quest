@@ -114,6 +114,48 @@ async def lifespan(app: FastAPI):
         )
         await conn.execute(
             text(
+                "CREATE INDEX IF NOT EXISTS ix_user_stage_progress_user "
+                "ON user_stage_progress (user_id)"
+            )
+        )
+        if conn.dialect.name == "postgresql":
+            await conn.execute(
+                text(
+                    "INSERT INTO user_stage_progress "
+                    "(user_id, area_id, monster_type, stage_index, stars, highest_damage, cleared_at) "
+                    "SELECT "
+                    "user_id, "
+                    "area_id, "
+                    "LOWER(monster_type) AS monster_type, "
+                    "CASE WHEN LOWER(monster_type) = 'boss' THEN 1 "
+                    "ELSE GREATEST(1, LEAST(4, monster_id % 10)) END AS stage_index, "
+                    "MAX(CASE "
+                    "WHEN questions_answered <= 0 OR (correct_answers::float / questions_answered) >= 0.90 THEN 3 "
+                    "WHEN (correct_answers::float / questions_answered) >= 0.70 THEN 2 "
+                    "ELSE 1 END) AS stars, "
+                    "MAX(GREATEST(0, damage_dealt)) AS highest_damage, "
+                    "COALESCE(MAX(created_at), NOW()) AS cleared_at "
+                    "FROM battle_history "
+                    "WHERE result = 'win' AND area_id BETWEEN 1 AND 9 "
+                    "AND LOWER(monster_type) IN ('normal', 'elite', 'boss') "
+                    "GROUP BY user_id, area_id, LOWER(monster_type), "
+                    "CASE WHEN LOWER(monster_type) = 'boss' THEN 1 ELSE GREATEST(1, LEAST(4, monster_id % 10)) END "
+                    "ON CONFLICT (user_id, area_id, monster_type, stage_index) DO NOTHING"
+                )
+            )
+            await conn.execute(
+                text(
+                    "INSERT INTO user_stage_progress "
+                    "(user_id, area_id, monster_type, stage_index, stars, highest_damage, cleared_at) "
+                    "SELECT ps.user_id, gs.area_id, 'boss', 1, 3, 0, NOW() "
+                    "FROM player_stats ps "
+                    "CROSS JOIN LATERAL generate_series(1, LEAST(9, GREATEST(0, ps.highest_area_cleared))) AS gs(area_id) "
+                    "WHERE ps.highest_area_cleared >= 1 "
+                    "ON CONFLICT (user_id, area_id, monster_type, stage_index) DO NOTHING"
+                )
+            )
+        await conn.execute(
+            text(
                 "UPDATE player_stats SET league = CASE "
                 "WHEN highest_area_cleared >= 7 THEN 'radiant' "
                 "WHEN highest_area_cleared = 6 THEN 'gold' "
