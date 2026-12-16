@@ -55,6 +55,9 @@ interface ApiService {
     @POST("api/player/dev-mode/verify")
     suspend fun verifyDevMode(@Body body: DevModeVerifyRequest): Response<DevModeVerifyResponse>
 
+    @POST("api/player/dev-mode/exit")
+    suspend fun exitDevMode(): Response<DevModeVerifyResponse>
+
     @POST("api/player/allocate-stat")
     suspend fun allocateStat(@Body body: AllocateStatRequest): Response<PlayerStats>
 

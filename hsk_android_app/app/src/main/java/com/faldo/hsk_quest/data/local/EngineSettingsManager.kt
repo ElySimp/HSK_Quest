@@ -21,6 +21,29 @@ enum class UiThemeMode(val id: String) {
     }
 }
 
+enum class TtsVoiceGender(val id: String) {
+    FEMALE("female"),
+    MALE("male");
+
+    companion object {
+        fun fromId(raw: String?): TtsVoiceGender {
+            return entries.firstOrNull { it.id.equals(raw?.trim(), ignoreCase = true) } ?: FEMALE
+        }
+    }
+}
+
+enum class DevTtsEngineMode(val id: String) {
+    AUTO("auto"),
+    FORCE_EDGE("force_edge"),
+    FORCE_ANDROID("force_android");
+
+    companion object {
+        fun fromId(raw: String?): DevTtsEngineMode {
+            return entries.firstOrNull { it.id.equals(raw?.trim(), ignoreCase = true) } ?: AUTO
+        }
+    }
+}
+
 /**
  * Persists user-facing engine configuration such as the CAT question scheduler mode
  * ([QuestionEngineMode.RULE_BASED] vs [QuestionEngineMode.ML_CAT]) and checks whether
@@ -86,6 +109,31 @@ class EngineSettingsManager private constructor(
         prefs?.getFloat(KEY_TTS_SPEECH_RATE, DEFAULT_TTS_RATE) ?: DEFAULT_TTS_RATE
     )
     val ttsSpeechRate: StateFlow<Float> = _ttsSpeechRate.asStateFlow()
+
+    private val _ttsVoiceGender = MutableStateFlow(
+        TtsVoiceGender.fromId(prefs?.getString(KEY_TTS_VOICE_GENDER, TtsVoiceGender.FEMALE.id))
+    )
+    val ttsVoiceGender: StateFlow<TtsVoiceGender> = _ttsVoiceGender.asStateFlow()
+
+    private val _devTtsEngineMode = MutableStateFlow(
+        DevTtsEngineMode.fromId(prefs?.getString(KEY_DEV_TTS_ENGINE_MODE, DevTtsEngineMode.AUTO.id))
+    )
+    val devTtsEngineMode: StateFlow<DevTtsEngineMode> = _devTtsEngineMode.asStateFlow()
+
+    private val _edgeTtsLockedVersionCode = MutableStateFlow(
+        prefs?.getInt(KEY_EDGE_TTS_LOCKED_VERSION, -1) ?: -1
+    )
+    val edgeTtsLockedVersionCode: StateFlow<Int> = _edgeTtsLockedVersionCode.asStateFlow()
+
+    private val _edgeTtsLockedReason = MutableStateFlow(
+        prefs?.getString(KEY_EDGE_TTS_LOCKED_REASON, "")?.trim().orEmpty()
+    )
+    val edgeTtsLockedReason: StateFlow<String> = _edgeTtsLockedReason.asStateFlow()
+
+    private val _edgeTtsCooldownUntilMs = MutableStateFlow(
+        prefs?.getLong(KEY_EDGE_TTS_COOLDOWN_UNTIL, 0L) ?: 0L
+    )
+    val edgeTtsCooldownUntilMs: StateFlow<Long> = _edgeTtsCooldownUntilMs.asStateFlow()
 
     private val _speakingChallengesEnabled = MutableStateFlow(
         prefs?.getBoolean(KEY_SPEAKING_ENABLED, true) ?: true
@@ -159,6 +207,60 @@ class EngineSettingsManager private constructor(
         _ttsSpeechRate.value = clamped
     }
 
+    fun setTtsVoiceGender(gender: TtsVoiceGender) {
+        prefs?.edit()?.putString(KEY_TTS_VOICE_GENDER, gender.id)?.apply()
+        _ttsVoiceGender.value = gender
+    }
+
+    fun setDevTtsEngineMode(mode: DevTtsEngineMode) {
+        prefs?.edit()?.putString(KEY_DEV_TTS_ENGINE_MODE, mode.id)?.apply()
+        _devTtsEngineMode.value = mode
+    }
+
+    fun effectiveTtsEngineMode(): DevTtsEngineMode {
+        return if (_devModeUnlocked.value) _devTtsEngineMode.value else DevTtsEngineMode.AUTO
+    }
+
+    fun isEdgeTtsLockedForVersion(currentVersionCode: Int): Boolean {
+        val locked = _edgeTtsLockedVersionCode.value
+        return locked > 0 && locked == currentVersionCode
+    }
+
+    fun isEdgeTtsInCooldown(nowMs: Long = System.currentTimeMillis()): Boolean {
+        return _edgeTtsCooldownUntilMs.value > nowMs
+    }
+
+    fun lockEdgeTtsForVersion(versionCode: Int, reason: String) {
+        prefs?.edit()
+            ?.putInt(KEY_EDGE_TTS_LOCKED_VERSION, versionCode)
+            ?.putString(KEY_EDGE_TTS_LOCKED_REASON, reason)
+            ?.putLong(KEY_EDGE_TTS_COOLDOWN_UNTIL, 0L)
+            ?.apply()
+        _edgeTtsLockedVersionCode.value = versionCode
+        _edgeTtsLockedReason.value = reason
+        _edgeTtsCooldownUntilMs.value = 0L
+    }
+
+    fun setEdgeTtsCooldown(untilMs: Long, reason: String) {
+        prefs?.edit()
+            ?.putLong(KEY_EDGE_TTS_COOLDOWN_UNTIL, untilMs)
+            ?.putString(KEY_EDGE_TTS_LOCKED_REASON, reason)
+            ?.apply()
+        _edgeTtsCooldownUntilMs.value = untilMs
+        _edgeTtsLockedReason.value = reason
+    }
+
+    fun clearEdgeTtsRestrictions() {
+        prefs?.edit()
+            ?.remove(KEY_EDGE_TTS_LOCKED_VERSION)
+            ?.remove(KEY_EDGE_TTS_LOCKED_REASON)
+            ?.remove(KEY_EDGE_TTS_COOLDOWN_UNTIL)
+            ?.apply()
+        _edgeTtsLockedVersionCode.value = -1
+        _edgeTtsLockedReason.value = ""
+        _edgeTtsCooldownUntilMs.value = 0L
+    }
+
     fun setSpeakingChallengesEnabled(enabled: Boolean) {
         prefs?.edit()?.putBoolean(KEY_SPEAKING_ENABLED, enabled)?.apply()
         _speakingChallengesEnabled.value = enabled
@@ -213,6 +315,7 @@ class EngineSettingsManager private constructor(
         setSfxVolume(DEFAULT_SFX_VOLUME)
         setTtsVolume(DEFAULT_TTS_VOLUME)
         setTtsSpeechRate(DEFAULT_TTS_RATE)
+        setTtsVoiceGender(TtsVoiceGender.FEMALE)
         setSpeakingChallengesEnabled(true)
         setAutoPlayListening(true)
         setHapticsEnabled(true)
@@ -223,6 +326,7 @@ class EngineSettingsManager private constructor(
     }
 
     private val inMemoryDevUsers = mutableMapOf<String, Boolean>()
+    private val inMemoryDevRevoked = mutableMapOf<String, Boolean>()
 
     fun refreshDevModeForUser(username: String) {
         val normalized = normalizeDevUser(username)
@@ -240,6 +344,31 @@ class EngineSettingsManager private constructor(
         _devModeUnlocked.value = unlocked
     }
 
+    fun onDevPasscodeVerified(username: String) {
+        clearDevModeRevoked(username)
+        setDevModeUnlocked(username, true)
+    }
+
+    fun exitDevMode(username: String) {
+        val normalized = normalizeDevUser(username)
+        inMemoryDevRevoked[normalized] = true
+        prefs?.edit()?.putBoolean("$KEY_DEV_MODE_REVOKED_PREFIX$normalized", true)?.apply()
+        setDevModeUnlocked(normalized, false)
+        setDevTtsEngineMode(DevTtsEngineMode.AUTO)
+    }
+
+    fun clearDevModeRevoked(username: String) {
+        val normalized = normalizeDevUser(username)
+        inMemoryDevRevoked.remove(normalized)
+        prefs?.edit()?.remove("$KEY_DEV_MODE_REVOKED_PREFIX$normalized")?.apply()
+    }
+
+    fun isDevModeRevokedFor(username: String): Boolean {
+        val normalized = normalizeDevUser(username)
+        return prefs?.getBoolean("$KEY_DEV_MODE_REVOKED_PREFIX$normalized", false)
+            ?: (inMemoryDevRevoked[normalized] == true)
+    }
+
     fun isDevModeUnlockedFor(username: String): Boolean {
         val normalized = normalizeDevUser(username)
         return prefs?.getBoolean("$KEY_DEV_MODE_PREFIX$normalized", false)
@@ -251,10 +380,28 @@ class EngineSettingsManager private constructor(
         val newNorm = normalizeDevUser(newUsername)
         val oldKey = "$KEY_DEV_MODE_PREFIX$oldNorm"
         val newKey = "$KEY_DEV_MODE_PREFIX$newNorm"
+        val oldRevokedKey = "$KEY_DEV_MODE_REVOKED_PREFIX$oldNorm"
+        val newRevokedKey = "$KEY_DEV_MODE_REVOKED_PREFIX$newNorm"
+
         val wasUnlocked = prefs?.getBoolean(oldKey, false)
             ?: (inMemoryDevUsers.remove(oldNorm) == true)
+        val wasRevoked = prefs?.getBoolean(oldRevokedKey, false)
+            ?: (inMemoryDevRevoked.remove(oldNorm) == true)
+
         inMemoryDevUsers[newNorm] = wasUnlocked
-        prefs?.edit()?.remove(oldKey)?.putBoolean(newKey, wasUnlocked)?.apply()
+        if (wasRevoked) {
+            inMemoryDevRevoked[newNorm] = true
+        } else {
+            inMemoryDevRevoked.remove(newNorm)
+        }
+        prefs?.edit()
+            ?.remove(oldKey)
+            ?.putBoolean(newKey, wasUnlocked)
+            ?.remove(oldRevokedKey)
+            ?.apply {
+                if (wasRevoked) putBoolean(newRevokedKey, true) else remove(newRevokedKey)
+            }
+            ?.apply()
         if (activeDevUsername == oldNorm) {
             activeDevUsername = newNorm
             _devModeUnlocked.value = wasUnlocked
@@ -325,6 +472,11 @@ class EngineSettingsManager private constructor(
         private const val KEY_SFX_VOLUME = "sfx_volume"
         private const val KEY_TTS_VOLUME = "tts_volume"
         private const val KEY_TTS_SPEECH_RATE = "tts_speech_rate"
+        private const val KEY_TTS_VOICE_GENDER = "tts_voice_gender"
+        private const val KEY_DEV_TTS_ENGINE_MODE = "dev_tts_engine_mode"
+        private const val KEY_EDGE_TTS_LOCKED_VERSION = "edge_tts_locked_version_code"
+        private const val KEY_EDGE_TTS_LOCKED_REASON = "edge_tts_locked_reason"
+        private const val KEY_EDGE_TTS_COOLDOWN_UNTIL = "edge_tts_cooldown_until_ms"
         private const val KEY_SPEAKING_ENABLED = "speaking_challenges_enabled"
         private const val KEY_AUTO_PLAY_LISTENING = "auto_play_listening"
         private const val KEY_HAPTICS_ENABLED = "haptics_enabled"
@@ -335,6 +487,7 @@ class EngineSettingsManager private constructor(
         private const val KEY_TONE_COLORS_ENABLED = "tone_colors_enabled"
         private const val KEY_MODERN_HOME_GUIDE_DISMISSED = "modern_home_guide_dismissed"
         private const val KEY_DEV_MODE_PREFIX = "dev_mode_unlocked_"
+        private const val KEY_DEV_MODE_REVOKED_PREFIX = "dev_mode_revoked_"
         const val DEFAULT_SFX_VOLUME = 0.8f
         const val DEFAULT_TTS_VOLUME = 0.95f
         const val DEFAULT_TTS_RATE = 0.85f

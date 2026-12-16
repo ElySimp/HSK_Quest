@@ -172,9 +172,14 @@ class PlayerRepository(
                     hydrateClearedStages(body.username, body.clearedStages, body.stats.highestAreaCleared)
                     engineSettingsManager?.let { mgr ->
                         if (body.isTestAccount) {
-                            mgr.setDevModeUnlocked(body.username, true)
+                            if (mgr.isDevModeRevokedFor(body.username)) {
+                                mgr.refreshDevModeForUser(body.username)
+                            } else {
+                                mgr.setDevModeUnlocked(body.username, true)
+                            }
                         } else {
-                            mgr.refreshDevModeForUser(body.username)
+                            mgr.clearDevModeRevoked(body.username)
+                            mgr.setDevModeUnlocked(body.username, false)
                         }
                     }
                     ProfileResult.Fresh(body)
@@ -226,13 +231,48 @@ class PlayerRepository(
             val body = response.body()
             if (response.isSuccessful && body != null && body.devModeUnlocked) {
                 val username = tokenManager.getUsername() ?: "guest"
-                engineSettingsManager?.setDevModeUnlocked(username, true)
+                engineSettingsManager?.onDevPasscodeVerified(username)
                 Resource.Success(body)
             } else {
                 Resource.Error(ApiErrorParser.parse(response))
             }
         } catch (e: IOException) {
             Resource.Error(AuthRepository.NETWORK_ERROR)
+        }
+    }
+
+    suspend fun exitDevMode(): Resource<DevModeVerifyResponse> {
+        val username = tokenManager.getUsername() ?: "guest"
+        engineSettingsManager?.exitDevMode(username)
+        val cachedLocal = getLocalPlayerSnapshot()
+        if (cachedLocal != null && cachedLocal.isTestAccount) {
+            val updated = cachedLocal.copy(isTestAccount = false)
+            cachedMemoryPlayer = updated
+            localMutationEpoch.incrementAndGet()
+            playerDao.upsert(PlayerEntity.fromModel(updated))
+        }
+        return try {
+            val response = api.exitDevMode()
+            val body = response.body()
+            if (response.isSuccessful && body != null) {
+                Resource.Success(body)
+            } else {
+                Resource.Success(
+                    DevModeVerifyResponse(
+                        devModeUnlocked = false,
+                        isTestAccount = false,
+                        message = "Exited Research & Developer Mode. Passcode required to unlock again.",
+                    )
+                )
+            }
+        } catch (_: IOException) {
+            Resource.Success(
+                DevModeVerifyResponse(
+                    devModeUnlocked = false,
+                    isTestAccount = false,
+                    message = "Exited Developer Mode on this device. Passcode required to unlock again.",
+                )
+            )
         }
     }
 

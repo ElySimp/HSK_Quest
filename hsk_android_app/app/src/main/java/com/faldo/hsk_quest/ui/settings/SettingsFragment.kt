@@ -17,7 +17,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.faldo.hsk_quest.BuildConfig
 import com.faldo.hsk_quest.MainActivity
 import com.faldo.hsk_quest.R
+import com.faldo.hsk_quest.data.local.DevTtsEngineMode
 import com.faldo.hsk_quest.data.local.EngineSettingsManager
+import com.faldo.hsk_quest.data.local.TtsVoiceGender
 import com.faldo.hsk_quest.data.local.UiThemeMode
 import com.faldo.hsk_quest.databinding.FragmentSettingsBinding
 import com.faldo.hsk_quest.engine.QuestionEngineMode
@@ -43,6 +45,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
@@ -186,6 +189,24 @@ class SettingsFragment : Fragment() {
                     }
                 }
                 launch {
+                    settingsManager.ttsVoiceGender.collect { gender ->
+                        renderTtsVoiceGender(gender)
+                    }
+                }
+                launch {
+                    combine(
+                        settingsManager.devTtsEngineMode,
+                        settingsManager.edgeTtsLockedVersionCode,
+                        settingsManager.edgeTtsLockedReason,
+                        settingsManager.edgeTtsCooldownUntilMs,
+                        TtsHelper.lastPlaybackStatus,
+                    ) { mode, _, _, _, playbackStatus ->
+                        mode to playbackStatus
+                    }.collect { (mode, playbackStatus) ->
+                        renderDevTtsControls(settingsManager, mode, playbackStatus)
+                    }
+                }
+                launch {
                     settingsManager.speakingChallengesEnabled.collect { enabled ->
                         if (binding.switchSpeakingChallenges.isChecked != enabled) {
                             binding.switchSpeakingChallenges.isChecked = enabled
@@ -316,7 +337,8 @@ class SettingsFragment : Fragment() {
             }
         }
         binding.btnTestTts.setOnClickListener {
-            if (!isTtsReady) {
+            val edgeAvailable = TtsHelper.canAttemptEdgeTts(settingsManager)
+            if (!edgeAvailable && !isTtsReady) {
                 showHqToast("Mandarin TTS voice is still initializing or unavailable.")
                 return@setOnClickListener
             }
@@ -325,10 +347,11 @@ class SettingsFragment : Fragment() {
                 return@setOnClickListener
             }
             TtsHelper.speakMandarin(
-                tts = tts,
+                tts = if (isTtsReady) tts else null,
                 text = "你好，欢迎来到 MaoCAT！",
                 settings = settingsManager,
                 utteranceId = "hsk_settings_test_${System.currentTimeMillis()}",
+                onErrorToast = { msg -> showHqToast(msg) },
             )
         }
 
@@ -340,6 +363,15 @@ class SettingsFragment : Fragment() {
         }
         binding.btnTtsFast.setOnClickListener {
             settingsManager.setTtsSpeechRate(1.00f)
+        }
+
+        binding.btnTtsVoiceFemale.setOnClickListener {
+            HapticHelper.light(it, settingsManager)
+            settingsManager.setTtsVoiceGender(TtsVoiceGender.FEMALE)
+        }
+        binding.btnTtsVoiceMale.setOnClickListener {
+            HapticHelper.light(it, settingsManager)
+            settingsManager.setTtsVoiceGender(TtsVoiceGender.MALE)
         }
 
         binding.switchSpeakingChallenges.setOnCheckedChangeListener { _, isChecked ->
@@ -457,6 +489,73 @@ class SettingsFragment : Fragment() {
         }
     }
 
+    private fun renderTtsVoiceGender(gender: TtsVoiceGender) {
+        val ctx = requireContext()
+        val isModern = ctx.isModernTheme()
+        val accent = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_accent_ivory else R.color.hq_gold,
+        )
+        val mutedStroke = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_hairline_strong else R.color.hq_stroke_light,
+        )
+        val primary = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_text_primary else R.color.hq_text_primary,
+        )
+
+        val femaleActive = gender == TtsVoiceGender.FEMALE
+        binding.btnTtsVoiceFemale.setTextColor(if (femaleActive) accent else primary)
+        binding.btnTtsVoiceFemale.strokeColor =
+            android.content.res.ColorStateList.valueOf(if (femaleActive) accent else mutedStroke)
+
+        binding.btnTtsVoiceMale.setTextColor(if (!femaleActive) accent else primary)
+        binding.btnTtsVoiceMale.strokeColor =
+            android.content.res.ColorStateList.valueOf(if (!femaleActive) accent else mutedStroke)
+    }
+
+    private fun renderDevTtsControls(
+        settingsManager: EngineSettingsManager,
+        mode: DevTtsEngineMode,
+        playbackStatus: String,
+    ) {
+        val ctx = requireContext()
+        val isModern = ctx.isModernTheme()
+        val accent = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_accent_ivory else R.color.hq_gold,
+        )
+        val mutedStroke = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_hairline_strong else R.color.hq_stroke_light,
+        )
+        val primary = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_text_primary else R.color.hq_text_primary,
+        )
+
+        val buttons = listOf(
+            binding.btnDevTtsAuto to DevTtsEngineMode.AUTO,
+            binding.btnDevTtsEdge to DevTtsEngineMode.FORCE_EDGE,
+            binding.btnDevTtsAndroid to DevTtsEngineMode.FORCE_ANDROID,
+        )
+        for ((btn, target) in buttons) {
+            val active = mode == target
+            btn.setTextColor(if (active) accent else primary)
+            btn.strokeColor = android.content.res.ColorStateList.valueOf(if (active) accent else mutedStroke)
+        }
+
+        val lockInfo = when {
+            settingsManager.isEdgeTtsLockedForVersion(BuildConfig.VERSION_CODE) ->
+                settingsManager.edgeTtsLockedReason.value.ifBlank { "EdgeTTS locked until next app update" }
+            settingsManager.isEdgeTtsInCooldown() ->
+                settingsManager.edgeTtsLockedReason.value.ifBlank { "EdgeTTS on 30m cooldown" }
+            else -> playbackStatus
+        }
+        binding.tvDevTtsStatus.text = lockInfo
+    }
+
     private fun bindDevModeUnlockFooter(settingsManager: EngineSettingsManager) {
         binding.tvSettingsVersionFooter.setOnClickListener {
             if (settingsManager.devModeUnlocked.value) {
@@ -478,11 +577,28 @@ class SettingsFragment : Fragment() {
         }
 
         binding.btnLockDevMode.setOnClickListener {
-            viewLifecycleOwner.lifecycleScope.launch {
-                val username = appContainer.tokenManager.getUsername() ?: "guest"
-                settingsManager.setDevModeUnlocked(username, false)
-                showHqToast("Research & Developer Mode hidden")
-            }
+            ModernDialogHelper.createConfirmDialog(
+                context = requireContext(),
+                title = "Exit Developer Mode?",
+                message = "Developer tools and TTS engine overrides will be locked. You will need to enter the developer passcode again to re-enable Dev Mode.",
+                positiveText = "Exit Dev Mode",
+                negativeText = "Cancel",
+                iconRes = R.drawable.ic_modern_terminal,
+                iconTintRes = R.color.modern_crimson,
+                isDestructive = true,
+                onPositive = {
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val res = appContainer.playerRepository.exitDevMode()
+                        if (!isAdded) return@launch
+                        TtsHelper.refreshStatusSnapshot(settingsManager)
+                        when (res) {
+                            is Resource.Success -> showHqToast(res.data.message)
+                            is Resource.Error -> showHqToast(res.message)
+                            Resource.Loading -> Unit
+                        }
+                    }
+                },
+            ).show()
         }
     }
 
@@ -604,8 +720,35 @@ class SettingsFragment : Fragment() {
             }
         }
 
+        bindDevTtsControls(settingsManager)
         bindSensorStatus()
         bindServerUrlControls(settingsManager)
+    }
+
+    private fun bindDevTtsControls(settingsManager: EngineSettingsManager) {
+        binding.btnDevTtsAuto.setOnClickListener {
+            HapticHelper.light(it, settingsManager)
+            settingsManager.setDevTtsEngineMode(DevTtsEngineMode.AUTO)
+            TtsHelper.refreshStatusSnapshot(settingsManager)
+            showHqToast("Voice Engine: Auto (EdgeTTS -> Upgraded Fallback)")
+        }
+        binding.btnDevTtsEdge.setOnClickListener {
+            HapticHelper.light(it, settingsManager)
+            settingsManager.setDevTtsEngineMode(DevTtsEngineMode.FORCE_EDGE)
+            TtsHelper.refreshStatusSnapshot(settingsManager)
+            showHqToast("Voice Engine: EdgeTTS 24kHz Only")
+        }
+        binding.btnDevTtsAndroid.setOnClickListener {
+            HapticHelper.light(it, settingsManager)
+            settingsManager.setDevTtsEngineMode(DevTtsEngineMode.FORCE_ANDROID)
+            TtsHelper.refreshStatusSnapshot(settingsManager)
+            showHqToast("Voice Engine: Upgraded Native Android TTS")
+        }
+        binding.btnDevTtsResetLock.setOnClickListener {
+            HapticHelper.light(it, settingsManager)
+            TtsHelper.resetEdgeTtsAndCache(settingsManager)
+            showHqToast("EdgeTTS lock, cooldown, and audio cache cleared")
+        }
     }
 
     private fun bindServerUrlControls(settingsManager: EngineSettingsManager) {
@@ -914,7 +1057,7 @@ class SettingsFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        tts?.stop()
+        TtsHelper.stopAll(tts)
         tts?.shutdown()
         tts = null
         isTtsReady = false

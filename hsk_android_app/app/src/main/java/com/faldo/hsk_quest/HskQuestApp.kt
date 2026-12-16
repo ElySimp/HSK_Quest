@@ -33,6 +33,7 @@ class HskQuestApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        com.faldo.hsk_quest.util.TtsHelper.configure(this, container.engineSettingsManager)
         container.warmUpAsync()
     }
 }

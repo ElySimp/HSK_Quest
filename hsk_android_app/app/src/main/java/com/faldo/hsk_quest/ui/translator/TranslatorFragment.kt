@@ -385,7 +385,7 @@ class TranslatorFragment : Fragment() {
 
     private fun startVoiceCapture(direction: String) {
         // Stop active TTS playback immediately so the mic never records speaker echo.
-        runCatching { tts?.stop() }
+        TtsHelper.stopAll(tts)
         viewModel.setRecordingState(true, direction)
 
         wavRecorder.start(object : VoiceWavRecorder.Listener {
@@ -434,31 +434,22 @@ class TranslatorFragment : Fragment() {
 
     private fun speakInLanguage(text: String, language: TranslatorLanguage) {
         if (text.isBlank()) return
-        val engine = tts
-        if (engine == null || !isTtsReady) {
+        val settings = appContainer.engineSettingsManager
+        val edgeAvailable = TtsHelper.canAttemptEdgeTts(settings)
+        val engine = if (isTtsReady) tts else null
+        if (!edgeAvailable && engine == null) {
             showHqToast("Voice playback is initializing...")
             return
         }
-        val settings = appContainer.engineSettingsManager
-        if (language.isMandarin) {
-            engine.language = Locale.SIMPLIFIED_CHINESE
-            TtsHelper.speakMandarin(engine, text, settings, "tr_tts_${System.currentTimeMillis()}")
-            return
-        }
-        val locale = Locale.forLanguageTag(language.localeTag)
-        val res = engine.setLanguage(locale)
-        if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-            showHqToast("${language.displayName} voice pack is unavailable on this device.")
-            return
-        }
-        val volume = settings.ttsVolume.value.coerceIn(0f, 1f)
-        if (volume <= 0.001f) return
-        engine.setPitch(1.0f)
-        engine.setSpeechRate(settings.ttsSpeechRate.value)
-        val params = Bundle().apply {
-            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume)
-        }
-        engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, "tr_tts_${System.currentTimeMillis()}")
+        val localeTag = if (language.isMandarin) "zh-CN" else language.localeTag
+        TtsHelper.speakLanguage(
+            tts = engine,
+            text = text,
+            localeTag = localeTag,
+            settings = settings,
+            utteranceId = "tr_tts_${System.currentTimeMillis()}",
+            onErrorToast = { msg -> showHqToast(msg) },
+        )
     }
 
     private fun copyToClipboard(text: String) {
@@ -479,15 +470,13 @@ class TranslatorFragment : Fragment() {
             wavRecorder.cancel()
             viewModel.setRecordingState(false)
         }
-        runCatching { tts?.stop() }
+        TtsHelper.stopAll(tts)
     }
 
     override fun onDestroyView() {
         wavRecorder.cancel()
-        runCatching {
-            tts?.stop()
-            tts?.shutdown()
-        }
+        TtsHelper.stopAll(tts)
+        runCatching { tts?.shutdown() }
         tts = null
         _binding = null
         super.onDestroyView()

@@ -73,6 +73,7 @@ ca.pem
 # ============================================
 contexts_&_plans/
 motion-showcase/
+presentation/
 promo_audio/
 tools/
 *.docx

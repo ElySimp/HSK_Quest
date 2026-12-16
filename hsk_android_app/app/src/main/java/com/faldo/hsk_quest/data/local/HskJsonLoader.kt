@@ -1,6 +1,7 @@
 package com.faldo.hsk_quest.data.local
 
 import android.content.Context
+import androidx.annotation.Keep
 import com.faldo.hsk_quest.data.model.HskLevelFile
 import com.faldo.hsk_quest.data.model.HskTerm
 import com.google.gson.Gson
@@ -45,6 +46,7 @@ data class MultiWordSearchResponse(
     val flatEntries: List<DictionaryEntry>,
 )
 
+@Keep
 data class ClozeJsonEntry(
     val target: String,
     val sentence: String,
@@ -54,12 +56,14 @@ data class ClozeJsonEntry(
     val englishHint: String? = null,
 )
 
+@Keep
 data class ClozeLevelFile(
     val level: Int = 1,
     val totalEntries: Int = 0,
     val entries: List<ClozeJsonEntry> = emptyList(),
 )
 
+@Keep
 data class BossSpeakingPrompt(
     val id: String,
     val level: Int = 1,
@@ -76,18 +80,21 @@ data class BossSpeakingPrompt(
     val sampleEnglish: String,
 )
 
+@Keep
 data class BossSpeakingFile(
     val version: Int = 1,
     val totalEntries: Int = 0,
     val entries: List<BossSpeakingPrompt> = emptyList(),
 )
 
+@Keep
 data class BossListeningLine(
     val speaker: String = "A",
     val hanzi: String,
     val pinyin: String,
 )
 
+@Keep
 data class BossListeningStory(
     val id: String,
     val level: Int = 1,
@@ -100,6 +107,7 @@ data class BossListeningStory(
     val englishSummary: String = "",
 )
 
+@Keep
 data class BossListeningFile(
     val version: Int = 1,
     val totalEntries: Int = 0,

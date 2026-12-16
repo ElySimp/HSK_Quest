@@ -192,7 +192,7 @@ class BattleFragment : Fragment() {
     override fun onPause() {
         super.onPause()
         activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        TtsHelper.cancelDialogueSequence(tts)
+        TtsHelper.stopAll(tts)
     }
 
     private var isMinimumLoadingElapsed: Boolean = false
@@ -303,12 +303,14 @@ class BattleFragment : Fragment() {
                     }
                 } else {
                     pendingTtsText = null
-                    _binding?.root?.post {
-                        val b = _binding ?: return@post
-                        if (currentQuestion?.type?.isListening == true) {
-                            b.btnSkipListeningTts.visibility = View.VISIBLE
+                    if (!TtsHelper.canAttemptEdgeTts(appContainer.engineSettingsManager)) {
+                        _binding?.root?.post {
+                            val b = _binding ?: return@post
+                            if (currentQuestion?.type?.isListening == true) {
+                                b.btnSkipListeningTts.visibility = View.VISIBLE
+                            }
+                            showHqToast("Mandarin voice data missing on device. Use 'No Audio? Skip' if needed.")
                         }
-                        showHqToast("Mandarin voice data missing on device. Use 'No Audio? Skip' if needed.")
                     }
                 }
             }
@@ -317,41 +319,48 @@ class BattleFragment : Fragment() {
 
     private fun speakMandarin(text: String) {
         if (text.isBlank()) return
-        if (!isChineseTtsSupported) {
-            showHqToast("Mandarin TTS voice unavailable on this device.")
-            return
-        }
-        if (!isTtsReady) {
-            pendingTtsText = text
+        val settings = appContainer.engineSettingsManager
+        val edgeAvailable = TtsHelper.canAttemptEdgeTts(settings)
+        val nativeAvailable = isTtsReady && isChineseTtsSupported
+        if (!edgeAvailable && !nativeAvailable) {
+            if (!isTtsReady) {
+                pendingTtsText = text
+            } else {
+                showHqToast("Mandarin TTS voice unavailable on this device.")
+            }
             return
         }
         TtsHelper.speakMandarin(
-            tts = tts,
+            tts = if (nativeAvailable) tts else null,
             text = text,
-            settings = appContainer.engineSettingsManager,
+            settings = settings,
             utteranceId = "hsk_battle_tts",
+            onErrorToast = { msg -> showHqToast(msg) },
         )
     }
 
     private fun playBossListeningDialogue(story: com.faldo.hsk_quest.data.local.BossListeningStory) {
         val b = _binding ?: return
-        if (!isChineseTtsSupported) {
-            showHqToast("Mandarin TTS voice unavailable on this device. Tap Skip Audio if needed.")
-            return
-        }
-        if (!isTtsReady) {
-            b.root.postDelayed({
-                if (_binding != null && currentQuestion?.bossListeningStory?.id == story.id) {
-                    playBossListeningDialogue(story)
-                }
-            }, 350L)
+        val settings = appContainer.engineSettingsManager
+        val edgeAvailable = TtsHelper.canAttemptEdgeTts(settings)
+        val nativeAvailable = isTtsReady && isChineseTtsSupported
+        if (!edgeAvailable && !nativeAvailable) {
+            if (!isTtsReady) {
+                b.root.postDelayed({
+                    if (_binding != null && currentQuestion?.bossListeningStory?.id == story.id) {
+                        playBossListeningDialogue(story)
+                    }
+                }, 350L)
+            } else {
+                showHqToast("Mandarin TTS voice unavailable on this device. Tap Skip Audio if needed.")
+            }
             return
         }
 
         TtsHelper.speakDialogueSequence(
-            tts = tts,
+            tts = if (nativeAvailable) tts else null,
             lines = story.lines,
-            settings = appContainer.engineSettingsManager,
+            settings = settings,
             onStarted = {
                 val inner = _binding ?: return@speakDialogueSequence
                 viewModel.pauseTimerForSpeech()
@@ -367,6 +376,7 @@ class BattleFragment : Fragment() {
                     viewModel.resumeTimerAfterSpeech()
                 }
             },
+            onErrorToast = { msg -> showHqToast(msg) },
         )
     }
 
@@ -1142,7 +1152,7 @@ class BattleFragment : Fragment() {
         val b = _binding ?: return
         isAnswerLocked = false
         stopSpeechCapture()
-        TtsHelper.cancelDialogueSequence(tts)
+        TtsHelper.stopAll(tts)
         b.btnReplayAudio.text = if (isModern) "Listen" else "🔊 Listen"
         b.layoutBossSceneBanner.visibility = View.GONE
         b.progressTimer.visibility = View.VISIBLE
@@ -2152,8 +2162,7 @@ class BattleFragment : Fragment() {
         loadingDismissRunnable?.let { _binding?.layoutBattleLoading?.removeCallbacks(it) }
         loadingDismissRunnable = null
         stopSpeechCapture()
-        TtsHelper.cancelDialogueSequence(tts)
-        tts?.stop()
+        TtsHelper.stopAll(tts)
         tts?.shutdown()
         tts = null
         isTtsReady = false

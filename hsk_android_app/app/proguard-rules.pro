@@ -3,7 +3,7 @@
 
 # Keep all API models, Room entities, Retrofit interfaces, and engine data classes
 -keep class com.faldo.hsk_quest.data.model.** { *; }
--keep class com.faldo.hsk_quest.data.local.entity.** { *; }
+-keep class com.faldo.hsk_quest.data.local.** { *; }
 -keep class com.faldo.hsk_quest.data.remote.** { *; }
 -keep class com.faldo.hsk_quest.engine.** { *; }
 -keep class com.faldo.hsk_quest.util.ReleaseApkAsset { *; }
@@ -21,6 +21,12 @@
 
 # Keep Gson, LiteRT/TFLite, and ML Kit reflection targets
 -keep class com.google.gson.** { *; }
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+-keep public class * extends com.google.gson.TypeAdapter
+-keepclassmembers,allowobfuscation class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
 -keep class org.tensorflow.lite.** { *; }
 -keep class com.google.ai.edge.litert.** { *; }
 

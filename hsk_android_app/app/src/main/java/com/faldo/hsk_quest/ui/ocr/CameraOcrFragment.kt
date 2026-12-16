@@ -1658,15 +1658,22 @@ class CameraOcrFragment : Fragment() {
     }
 
     private fun speakMandarin(text: String) {
-        if (!isTtsReady) {
+        val settings = appContainer.engineSettingsManager
+        val edgeAvailable = TtsHelper.canAttemptEdgeTts(settings)
+        if (!edgeAvailable && !isTtsReady) {
             Toast.makeText(requireContext(), "Mandarin TTS is initializing...", Toast.LENGTH_SHORT).show()
             return
         }
         TtsHelper.speakMandarin(
-            tts = tts,
+            tts = if (isTtsReady) tts else null,
             text = text,
-            settings = appContainer.engineSettingsManager,
+            settings = settings,
             utteranceId = "hsk_ocr_${text.hashCode()}",
+            onErrorToast = { msg ->
+                if (isAdded) {
+                    Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                }
+            },
         )
     }
 
@@ -1688,7 +1695,7 @@ class CameraOcrFragment : Fragment() {
         analysisExecutor = null
         lensBitmap?.let { if (!it.isRecycled) it.recycle() }
         lensBitmap = null
-        tts?.stop()
+        TtsHelper.stopAll(tts)
         tts?.shutdown()
         tts = null
         _binding = null

@@ -519,6 +519,69 @@
                     android:textSize="11sp"
                     app:cornerRadius="20dp" />
             </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="12dp"
+                android:background="@color/modern_hairline" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/google_sans_bold"
+                android:text="Mandarin Voice"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="EdgeTTS 24 kHz online with upgraded native fallback"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="11.5sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_tts_voice_female"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="40dp"
+                    android:paddingHorizontal="8dp"
+                    android:singleLine="true"
+                    android:text="Female · Xiaoxiao"
+                    android:textAllCaps="false"
+                    android:textSize="11.5sp"
+                    app:cornerRadius="20dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_tts_voice_male"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="40dp"
+                    android:paddingHorizontal="8dp"
+                    android:singleLine="true"
+                    android:text="Male · Yunxi"
+                    android:textAllCaps="false"
+                    android:textSize="11.5sp"
+                    app:cornerRadius="20dp" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- SECTION 3: Battle & Tactile Comfort -->
@@ -854,7 +917,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="34dp"
                     android:paddingHorizontal="12dp"
-                    android:text="Hide"
+                    android:text="Exit Dev"
                     android:textAllCaps="false"
                     android:textColor="@color/modern_crimson"
                     android:textSize="11.5sp"
@@ -1047,6 +1110,99 @@
                     android:textColor="@color/modern_jade"
                     android:textSize="11.5sp" />
             </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="12dp"
+                android:background="@color/modern_hairline" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/google_sans_bold"
+                android:text="Voice Engine (Dev Override)"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_dev_tts_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:layout_marginBottom="8dp"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="11sp"
+                tools:text="Auto · EdgeTTS 24kHz (v7.4.2) + Upgraded Native" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_dev_tts_auto"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="38dp"
+                    android:paddingHorizontal="6dp"
+                    android:singleLine="true"
+                    android:text="Auto"
+                    android:textAllCaps="false"
+                    android:textSize="11sp"
+                    app:cornerRadius="19dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_dev_tts_edge"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="38dp"
+                    android:paddingHorizontal="6dp"
+                    android:singleLine="true"
+                    android:text="EdgeTTS"
+                    android:textAllCaps="false"
+                    android:textSize="11sp"
+                    app:cornerRadius="19dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_dev_tts_android"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="38dp"
+                    android:paddingHorizontal="6dp"
+                    android:singleLine="true"
+                    android:text="Upgraded"
+                    android:textAllCaps="false"
+                    android:textSize="11sp"
+                    app:cornerRadius="19dp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_dev_tts_reset_lock"
+                style="@style/HqButton.Outlined.Compact"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginTop="8dp"
+                android:minHeight="36dp"
+                android:text="Reset EdgeTTS Lock &amp; Cache"
+                android:textAllCaps="false"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="11sp"
+                app:cornerRadius="18dp" />
 
             <View
                 android:layout_width="match_parent"

@@ -304,6 +304,29 @@ async def verify_dev_mode(
     )
 
 
+@router.post("/dev-mode/exit", response_model=DevModeVerifyResponse)
+async def exit_dev_mode(
+    user_id: int = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Revoke test-account status for the authenticated user so Research & Developer Mode
+    requires re-entering the developer passcode on future sessions or devices.
+    """
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    user.is_test_account = False
+    await db.commit()
+    return DevModeVerifyResponse(
+        dev_mode_unlocked=False,
+        is_test_account=False,
+        message="Exited Research & Developer Mode. Passcode required to unlock again.",
+    )
+
+
 async def _load_and_sync_stats(db: AsyncSession, user_id: int) -> PlayerStats:
     """Fetch PlayerStats row and ensure level-based Max HP bonus is applied."""
     result = await db.execute(

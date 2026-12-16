@@ -176,13 +176,20 @@ class PracticeFragment : Fragment() {
     }
 
     private fun speakMandarin(hanzi: String) {
-        val engine = tts
-        if (engine != null && isTtsReady) {
+        val settings = appContainer.engineSettingsManager
+        val edgeAvailable = com.faldo.hsk_quest.util.TtsHelper.canAttemptEdgeTts(settings)
+        val engine = if (isTtsReady) tts else null
+        if (edgeAvailable || engine != null) {
             com.faldo.hsk_quest.util.TtsHelper.speakMandarin(
                 tts = engine,
                 text = hanzi,
-                settings = appContainer.engineSettingsManager,
+                settings = settings,
                 utteranceId = "hsk_tts_${System.currentTimeMillis()}",
+                onErrorToast = { msg ->
+                    if (isAdded) {
+                        Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                    }
+                },
             )
         } else {
             Toast.makeText(
@@ -1119,7 +1126,7 @@ class PracticeFragment : Fragment() {
         activePracticeSheet?.dismiss()
         activePracticeSheet = null
         pcmAudioRecorder.cancel()
-        tts?.stop()
+        com.faldo.hsk_quest.util.TtsHelper.stopAll(tts)
         tts?.shutdown()
         tts = null
         _binding = null
