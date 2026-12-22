@@ -121,7 +121,7 @@
                 android:minHeight="34dp"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="0dp"
-                android:text="Hub"
+                android:text="@string/shop_hub_btn"
                 android:textAllCaps="false"
                 android:textColor="@color/modern_accent_ivory"
                 android:textSize="12sp"
@@ -188,7 +188,7 @@
                             style="@style/HqText.Title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Lyra · Market Quartermaster"
+                            android:text="@string/shop_merchant_name"
                             android:textColor="@color/modern_accent_ivory"
                             android:textSize="14.5sp" />
 
@@ -199,7 +199,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:lineSpacingExtra="2dp"
-                            android:text="Select a specialty wing below, inspect item lore, and pack provisions into your satchel."
+                            android:text="@string/shop_merchant_desc"
                             android:textColor="@color/modern_text_secondary"
                             android:textSize="11.5sp" />
                     </LinearLayout>
@@ -212,7 +212,7 @@
                     android:layout_marginTop="18dp"
                     android:layout_marginBottom="10dp"
                     android:letterSpacing="0.11"
-                    android:text="SPECIALTY WINGS"
+                    android:text="@string/shop_specialty_wings"
                     android:textColor="@color/modern_text_muted"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -257,7 +257,7 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="Crimson Apothecary"
+                            android:text="@string/shop_wing_potions"
                             android:textColor="@color/modern_text_primary"
                             android:textSize="15.5sp" />
 
@@ -277,7 +277,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
-                            android:text="Instant 25%–100% Max HP recovery in battle"
+                            android:text="@string/shop_wing_potions_sub"
                             android:textColor="@color/modern_text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -331,7 +331,7 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="Imperial Pavilion Tavern"
+                            android:text="@string/shop_wing_food"
                             android:textColor="@color/modern_text_primary"
                             android:textSize="15.5sp" />
 
@@ -351,7 +351,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
-                            android:text="Higher-tier dishes reach 10.0 HP per Coin"
+                            android:text="@string/shop_wing_food_sub"
                             android:textColor="@color/modern_text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -405,7 +405,7 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="Spirit Beast Menagerie"
+                            android:text="@string/shop_wing_treats"
                             android:textColor="@color/modern_text_primary"
                             android:textSize="15.5sp" />
 
@@ -425,7 +425,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
-                            android:text="Boosts bond affection and keeps combat auras active"
+                            android:text="@string/shop_wing_treats_sub"
                             android:textColor="@color/modern_text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -479,7 +479,7 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="Adventurer's Satchel"
+                            android:text="@string/shop_wing_bag"
                             android:textColor="@color/modern_text_primary"
                             android:textSize="15.5sp" />
 
@@ -500,7 +500,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
-                            android:text="Inspect provisions &amp; eat meals to recover HP"
+                            android:text="@string/shop_wing_bag_sub"
                             android:textColor="@color/modern_text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -514,7 +514,7 @@
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
                         android:singleLine="true"
-                        android:text="Open"
+                        android:text="@string/shop_open_pill"
                         android:textColor="@color/modern_sky"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -528,7 +528,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minHeight="44dp"
-                    android:text="Go to Pet Sanctuary"
+                    android:text="@string/shop_goto_sanctuary"
                     android:textAllCaps="false"
                     android:textColor="@color/modern_accent_ivory"
                     android:textSize="12.5sp"
@@ -578,7 +578,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="Tap any item for full stats &amp; lore"
+                    android:text="@string/shop_tap_detail"
                     android:textColor="@color/modern_text_secondary"
                     android:textSize="11.5sp" />
             </LinearLayout>
@@ -637,7 +637,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="Your satchel is empty"
+                        android:text="@string/shop_empty_title"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="16sp" />
 
@@ -648,7 +648,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:text="Visit the Market wings to stock up on potions, meals, and delicacies."
+                        android:text="@string/shop_empty_desc"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="12sp" />
 
@@ -659,7 +659,7 @@
                         android:layout_height="40dp"
                         android:layout_marginTop="14dp"
                         android:paddingHorizontal="20dp"
-                        android:text="Retry Connection"
+                        android:text="@string/pet_retry_conn"
                         android:textAllCaps="false"
                         android:visibility="gone"
                         app:cornerRadius="20dp" />
@@ -703,7 +703,7 @@
                     android:minHeight="36dp"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="0dp"
-                    android:text="Checkout ›"
+                    android:text="@string/shop_checkout_btn"
                     android:textAllCaps="false"
                     android:textSize="12sp"
                     app:cornerRadius="18dp" />
@@ -733,7 +733,7 @@
                     style="@style/HqText.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Market Checkout"
+                    android:text="@string/shop_checkout_title"
                     android:textColor="@color/modern_accent_ivory"
                     android:textSize="16sp" />
 
@@ -742,7 +742,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Review your selected provisions before confirming:"
+                    android:text="@string/shop_checkout_sub"
                     android:textColor="@color/modern_text_secondary"
                     android:textSize="11.5sp" />
             </LinearLayout>
@@ -779,7 +779,7 @@
                             style="@style/HqText.Title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Order Summary"
+                            android:text="@string/shop_order_summary"
                             android:textColor="@color/modern_accent_ivory"
                             android:textSize="13.5sp" />
 
@@ -843,7 +843,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minHeight="46dp"
-                    android:text="Clear Cart"
+                    android:text="@string/shop_clear_cart"
                     android:textAllCaps="false"
                     android:textColor="@color/modern_crimson"
                     android:textSize="12.5sp"
@@ -860,7 +860,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minHeight="46dp"
-                    android:text="Confirm &amp; Pay"
+                    android:text="@string/shop_confirm_pay"
                     android:textAllCaps="false"
                     android:textSize="13sp"
                     android:textStyle="bold"
@@ -903,7 +903,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:gravity="center"
-                android:text="Preparing Provisions"
+                android:text="@string/shop_preparing"
                 android:textColor="@color/modern_accent_ivory"
                 android:textSize="17sp" />
 
@@ -913,7 +913,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:gravity="center"
-                android:text="Quartermaster Lyra is packing your satchel"
+                android:text="@string/shop_preparing_sub"
                 android:textColor="@color/modern_text_secondary"
                 android:textSize="12sp" />
 

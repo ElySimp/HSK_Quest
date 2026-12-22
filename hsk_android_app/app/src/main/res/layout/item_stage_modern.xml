@@ -106,7 +106,7 @@
         android:minWidth="88dp"
         android:minHeight="38dp"
         android:paddingHorizontal="14dp"
-        android:text="Battle"
+        android:text="@string/map_action_battle"
         android:textAllCaps="false"
         android:textSize="12sp"
         app:cornerRadius="19dp" />

@@ -65,6 +65,76 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:text="@string/settings_language_title"
+                android:textColor="@color/hq_text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/settings_language_sub"
+                android:textColor="@color/hq_text_secondary"
+                android:textSize="11.5sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_lang_system"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="42dp"
+                    android:text="@string/settings_lang_system"
+                    android:textAllCaps="false"
+                    android:textSize="11.5sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_lang_english"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="42dp"
+                    android:text="@string/settings_lang_en"
+                    android:textAllCaps="false"
+                    android:textSize="11.5sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_lang_chinese"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="42dp"
+                    android:text="@string/settings_lang_zh"
+                    android:textAllCaps="false"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="12dp"
+                android:background="?attr/hqHairlineColor" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="🎨 Interface Theme"
                 android:textColor="@color/hq_text_primary"
                 android:textSize="14sp"
@@ -544,13 +614,13 @@
                     android:id="@+id/btn_tts_voice_female"
                     style="@style/HqButton.Outlined.Compact"
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
+                    android:layout_height="40dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:singleLine="true"
-                    android:text="Female · Xiaoxiao"
+                    android:minHeight="40dp"
+                    android:text="@string/settings_tts_female"
                     android:textAllCaps="false"
                     android:textSize="11.5sp" />
 
@@ -558,13 +628,13 @@
                     android:id="@+id/btn_tts_voice_male"
                     style="@style/HqButton.Outlined.Compact"
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
+                    android:layout_height="40dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:singleLine="true"
-                    android:text="Male · Yunxi"
+                    android:minHeight="40dp"
+                    android:text="@string/settings_tts_male"
                     android:textAllCaps="false"
                     android:textSize="11.5sp" />
             </LinearLayout>
@@ -1149,13 +1219,13 @@
                     android:id="@+id/btn_dev_tts_auto"
                     style="@style/HqButton.Outlined.Compact"
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
+                    android:layout_height="40dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:singleLine="true"
-                    android:text="Auto"
+                    android:minHeight="40dp"
+                    android:text="@string/dev_voice_auto"
                     android:textAllCaps="false"
                     android:textSize="11.5sp" />
 
@@ -1163,13 +1233,13 @@
                     android:id="@+id/btn_dev_tts_edge"
                     style="@style/HqButton.Outlined.Compact"
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
+                    android:layout_height="40dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:singleLine="true"
-                    android:text="EdgeTTS"
+                    android:minHeight="40dp"
+                    android:text="@string/dev_voice_edge"
                     android:textAllCaps="false"
                     android:textSize="11.5sp" />
 
@@ -1177,12 +1247,12 @@
                     android:id="@+id/btn_dev_tts_android"
                     style="@style/HqButton.Outlined.Compact"
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
+                    android:layout_height="40dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:singleLine="true"
-                    android:text="Upgraded"
+                    android:minHeight="40dp"
+                    android:text="@string/dev_voice_android"
                     android:textAllCaps="false"
                     android:textSize="11.5sp" />
             </LinearLayout>

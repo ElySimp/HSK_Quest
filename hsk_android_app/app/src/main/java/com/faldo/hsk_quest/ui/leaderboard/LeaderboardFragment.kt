@@ -18,6 +18,7 @@ import com.faldo.hsk_quest.databinding.FragmentLeaderboardBinding
 import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
+import com.faldo.hsk_quest.util.UiLocaleMapper
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.readableError
 import com.faldo.hsk_quest.util.showHqToast
@@ -183,26 +184,26 @@ class LeaderboardFragment : Fragment() {
         val rewardText = when {
             data.projectedRewardDiamonds > 0 && !data.projectedRewardTitle.isNullOrBlank() ->
                 if (isModern) {
-                    "Projected: ${data.projectedRewardDiamonds} Gems · \"${data.projectedRewardTitle}\""
+                    getString(R.string.lb_projected_title_fmt, data.projectedRewardDiamonds, data.projectedRewardTitle)
                 } else {
                     "Projected: 💎 ${data.projectedRewardDiamonds} · \"${data.projectedRewardTitle}\""
                 }
             data.projectedRewardDiamonds > 0 ->
                 if (isModern) {
-                    "Projected: ${data.projectedRewardDiamonds} Gems"
+                    getString(R.string.lb_projected_fmt, data.projectedRewardDiamonds)
                 } else {
                     "Projected: 💎 ${data.projectedRewardDiamonds} Gems"
                 }
             else ->
-                "Win a battle to qualify for weekly rewards!"
+                getString(R.string.lb_qualify_hint)
         }
         binding.tvProjectedReward.text = rewardText
 
         val isViewingOwnLeague = data.league.equals(data.myLeague, ignoreCase = true)
         binding.tvLeagueScopeHint.text = if (isViewingOwnLeague) {
-            "Competing in your tier (${leagueUnlockHint(data.myLeague)})"
+            getString(R.string.lb_scope_own_fmt, leagueUnlockHint(data.myLeague))
         } else {
-            "Viewing ${formatLeagueVisuals(data.league).second} (${leagueUnlockHint(data.league)}) · Read-only"
+            getString(R.string.lb_scope_other_fmt, formatLeagueVisuals(data.league).second, leagueUnlockHint(data.league))
         }
 
         if (data.entries.isEmpty()) {
@@ -220,19 +221,21 @@ class LeaderboardFragment : Fragment() {
         val hours = (seconds % 86_400) / 3_600
         val mins = (seconds % 3_600) / 60
         binding.tvResetCountdown.text = if (requireContext().isModernTheme()) {
-            "Resets in ${days}d ${hours}h ${mins}m"
+            getString(R.string.lb_reset_fmt, days, hours, mins)
         } else {
-            "⏳ Resets in ${days}d ${hours}h ${mins}m"
+            "⏳ ${getString(R.string.lb_reset_fmt, days, hours, mins)}"
         }
     }
 
-    private fun formatLeagueVisuals(league: String): Triple<String, String, Int> =
-        when (league.lowercase()) {
-            "radiant" -> Triple("👑", "Radiant League", R.color.hq_violet)
-            "gold" -> Triple("🥇", "Gold League", R.color.hq_gold)
-            "silver" -> Triple("🥈", "Silver League", R.color.hq_silver)
-            else -> Triple("🥉", "Bronze League", R.color.hq_bronze)
+    private fun formatLeagueVisuals(league: String): Triple<String, String, Int> {
+        val label = getString(R.string.lb_league_title_fmt, UiLocaleMapper.leagueLabel(requireContext(), league))
+        return when (league.lowercase()) {
+            "radiant" -> Triple("👑", label, R.color.hq_violet)
+            "gold" -> Triple("🥇", label, R.color.hq_gold)
+            "silver" -> Triple("🥈", label, R.color.hq_silver)
+            else -> Triple("🥉", label, R.color.hq_bronze)
         }
+    }
 
     private fun leagueUnlockHint(league: String): String =
         when (league.lowercase()) {

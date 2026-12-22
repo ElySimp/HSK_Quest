@@ -49,6 +49,7 @@ import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrRes
 import com.faldo.hsk_quest.util.HapticHelper
 import com.faldo.hsk_quest.util.Sfx
 import com.faldo.hsk_quest.util.SpriteAnimator
+import com.faldo.hsk_quest.util.UiLocaleMapper
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.readableError
 import com.faldo.hsk_quest.util.showHqToast
@@ -372,30 +373,32 @@ class PetFragment : Fragment() {
         binding.layoutNoPet.visibility = View.GONE
         binding.layoutHasPet.visibility = View.VISIBLE
 
-        binding.tvPetName.text = pet.name
+        val ctx = requireContext()
+        binding.tvPetName.text = UiLocaleMapper.petSpeciesName(ctx, pet.petType, pet.name)
 
-        val isModern = requireContext().isModernTheme()
+        val isModern = ctx.isModernTheme()
+        val rarityLabel = UiLocaleMapper.rarityLabel(ctx, pet.rarity)
         val (rarityStr, rarityColorRes) = when (pet.rarity.lowercase()) {
-            "secret" -> (if (isModern) "Secret" else "🔮 Secret") to R.color.hq_crimson
-            "legendary" -> (if (isModern) "Legendary" else "🟡 Legendary") to R.color.hq_gold
-            "epic" -> (if (isModern) "Epic" else "🟣 Epic") to R.color.hq_violet
-            "rare" -> (if (isModern) "Rare" else "🔵 Rare") to R.color.hq_sky
-            else -> (if (isModern) "Common" else "🟢 Common") to R.color.hq_jade
+            "secret" -> (if (isModern) rarityLabel else "🔮 $rarityLabel") to R.color.hq_crimson
+            "legendary" -> (if (isModern) rarityLabel else "🟡 $rarityLabel") to R.color.hq_gold
+            "epic" -> (if (isModern) rarityLabel else "🟣 $rarityLabel") to R.color.hq_violet
+            "rare" -> (if (isModern) rarityLabel else "🔵 $rarityLabel") to R.color.hq_sky
+            else -> (if (isModern) rarityLabel else "🟢 $rarityLabel") to R.color.hq_jade
         }
         binding.tvPetRarity.text = rarityStr
-        binding.tvPetRarity.setTextColor(ContextCompat.getColor(requireContext(), rarityColorRes))
+        binding.tvPetRarity.setTextColor(ContextCompat.getColor(ctx, rarityColorRes))
         if (isModern) {
             binding.cardPetStage.setBackgroundResource(R.drawable.art_modern_sanctuary_stage)
         } else {
-            binding.cardPetStage.setBackgroundResource(requireContext().rarityCardRes(pet.rarity))
+            binding.cardPetStage.setBackgroundResource(ctx.rarityCardRes(pet.rarity))
         }
 
         val drawableRes = SpriteAnimator.resolvePetDrawable(
-            requireContext(),
+            ctx,
             pet.petType,
             pet.spriteKey,
         )
-        val moodSampleFrame = SpriteAnimator.extractFrame(requireContext(), drawableRes, 3, 4, 0, 0)
+        val moodSampleFrame = SpriteAnimator.extractFrame(ctx, drawableRes, 3, 4, 0, 0)
         appContainer.ambientMoodStore.updateFromPet(pet.petType, moodSampleFrame)
         if (isModern) {
             val haloTint = ColorUtils.setAlphaComponent(
@@ -408,16 +411,18 @@ class PetFragment : Fragment() {
             petFloatAnimator = binding.ivPetSprite.startModernFloat(appContainer.engineSettingsManager)
         }
 
-        val buffSpec = PetBuffCatalog.resolveSpec(pet)
+        val buffTitle = UiLocaleMapper.petBuffTitle(ctx, pet.petType, pet.buffType)
+        val buffSummary = UiLocaleMapper.petBuffSummary(ctx, pet.petType, pet.buffType)
+        val buffLine = "$buffTitle: $buffSummary"
         binding.tvPetBuff.text = when {
-            isModern && pet.isSleeping -> "Buff Resting (Feed >= 25%): ${buffSpec.title} — ${buffSpec.summary}"
-            isModern -> "${buffSpec.title}: ${buffSpec.summary}"
-            pet.isSleeping -> "💤 Buff Resting (Feed ≥ 25 ❤️): ${buffSpec.title} — ${buffSpec.summary}"
-            else -> "✨ ${buffSpec.title}: ${buffSpec.summary}"
+            isModern && pet.isSleeping -> getString(R.string.pet_inactive_fmt, buffLine)
+            isModern -> buffLine
+            pet.isSleeping -> "💤 ${getString(R.string.pet_inactive_fmt, buffLine)}"
+            else -> "✨ $buffLine"
         }
         binding.tvPetBuff.setTextColor(
             ContextCompat.getColor(
-                requireContext(),
+                ctx,
                 if (pet.isSleeping) R.color.hq_crimson else R.color.hq_jade,
             )
         )
@@ -428,21 +433,21 @@ class PetFragment : Fragment() {
 
         if (pet.isSleeping) {
             binding.tvPetMood.text = if (isModern) {
-                "Sleeping soundly · Feed >= 25% to awaken buff"
+                getString(R.string.pet_mood_sleeping)
             } else {
-                "💤 Sleeping soundly... (Feed ≥ 25 Affection to awaken buff)"
+                "💤 ${getString(R.string.pet_mood_sleeping)}"
             }
             binding.tvPetMood.setTextColor(
-                ContextCompat.getColor(requireContext(), R.color.hq_crimson)
+                ContextCompat.getColor(ctx, R.color.hq_crimson)
             )
         } else {
             binding.tvPetMood.text = if (isModern) {
-                "Feeling energetic and happy"
+                getString(R.string.pet_mood_happy)
             } else {
-                "✨ Feeling energetic and happy!"
+                "✨ ${getString(R.string.pet_mood_happy)}"
             }
             binding.tvPetMood.setTextColor(
-                ContextCompat.getColor(requireContext(), R.color.hq_jade)
+                ContextCompat.getColor(ctx, R.color.hq_jade)
             )
         }
 

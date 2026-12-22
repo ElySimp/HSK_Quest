@@ -295,11 +295,13 @@ class ShopFragment : Fragment() {
                     val isModern = requireContext().isModernTheme()
                     viewModel.inventoryItems.collect { inv ->
                         val totalOwned = inv.sumOf { it.quantity }
+                        val ownedLabel = getString(R.string.shop_owned_fmt, totalOwned)
+                        val emptyLabel = getString(R.string.shop_empty_title)
                         binding.tvHubBagCount.text = when {
-                            isModern && totalOwned > 0 -> "$totalOwned Owned"
-                            isModern -> "Empty"
-                            totalOwned > 0 -> "$totalOwned Owned →"
-                            else -> "Empty →"
+                            isModern && totalOwned > 0 -> ownedLabel
+                            isModern -> emptyLabel
+                            totalOwned > 0 -> "$ownedLabel →"
+                            else -> "$emptyLabel →"
                         }
                     }
                 }
@@ -342,7 +344,7 @@ class ShopFragment : Fragment() {
             ShopScreenMode.STORE_CATALOG -> {
                 val isModern = requireContext().isModernTheme()
                 binding.btnShopBack.visibility = View.VISIBLE
-                binding.btnShopBack.text = if (isModern) "Back to Wings" else "← Hub"
+                binding.btnShopBack.text = if (isModern) getString(R.string.shop_hub_btn) else "← ${getString(R.string.shop_hub_btn)}"
                 binding.layoutShopHub.visibility = View.GONE
                 binding.layoutShopCheckout.visibility = View.GONE
                 updateStoreHeader(state.filter)
@@ -363,7 +365,7 @@ class ShopFragment : Fragment() {
             ShopScreenMode.CHECKOUT -> {
                 val isModern = requireContext().isModernTheme()
                 binding.btnShopBack.visibility = View.VISIBLE
-                binding.btnShopBack.text = if (isModern) "Back" else "← Back"
+                binding.btnShopBack.text = if (isModern) getString(R.string.back) else "← ${getString(R.string.back)}"
                 binding.layoutShopHub.visibility = View.GONE
                 binding.layoutShopCatalog.visibility = View.GONE
                 binding.layoutShopCheckout.visibility = View.VISIBLE
@@ -394,29 +396,29 @@ class ShopFragment : Fragment() {
         val isModern = requireContext().isModernTheme()
         when (filter) {
             ShopFilter.ELIXIR -> {
-                binding.tvStoreTitle.text = if (isModern) "Crimson Apothecary · 万灵丹坊" else "🧪 Crimson Apothecary (万灵丹坊)"
-                binding.tvStoreSubtitle.text =
-                    "Tap any potion for full stats & lore · Restores 25%–100% Max HP in battle"
+                val title = getString(R.string.shop_wing_potions)
+                binding.tvStoreTitle.text = if (isModern) title else "🧪 $title"
+                binding.tvStoreSubtitle.text = "${getString(R.string.shop_tap_detail)} · ${getString(R.string.shop_wing_potions_sub)}"
             }
             ShopFilter.FOOD -> {
-                binding.tvStoreTitle.text = if (isModern) "Imperial Pavilion Tavern · 御膳酒楼" else "🍜 Imperial Pavilion Tavern (御膳酒楼)"
-                binding.tvStoreSubtitle.text =
-                    "Tap any dish for full stats & lore · Higher-tier dishes give up to 10.0 HP/Coin!"
+                val title = getString(R.string.shop_wing_food)
+                binding.tvStoreTitle.text = if (isModern) title else "🍜 $title"
+                binding.tvStoreSubtitle.text = "${getString(R.string.shop_tap_detail)} · ${getString(R.string.shop_wing_food_sub)}"
             }
             ShopFilter.PET_FOOD -> {
-                binding.tvStoreTitle.text = if (isModern) "Spirit Beast Menagerie · 灵兽仙苑" else "🐾 Spirit Beast Menagerie (灵兽仙苑)"
-                binding.tvStoreSubtitle.text =
-                    "Tap any delicacy for full stats & lore · Higher-tier treats give more Bond/Coin!"
+                val title = getString(R.string.shop_wing_treats)
+                binding.tvStoreTitle.text = if (isModern) title else "🐾 $title"
+                binding.tvStoreSubtitle.text = "${getString(R.string.shop_tap_detail)} · ${getString(R.string.shop_wing_treats_sub)}"
             }
             ShopFilter.BAG -> {
-                binding.tvStoreTitle.text = if (isModern) "Adventurer's Satchel · 行囊背包" else "🎒 Adventurer's Satchel (行囊背包)"
-                binding.tvStoreSubtitle.text =
-                    "Consume owned meals or potions to restore Hero HP before your next battle"
+                val title = getString(R.string.shop_wing_bag)
+                binding.tvStoreTitle.text = if (isModern) title else "🎒 $title"
+                binding.tvStoreSubtitle.text = getString(R.string.shop_wing_bag_sub)
             }
             ShopFilter.ALL -> {
-                binding.tvStoreTitle.text = if (isModern) "Imperial Market Catalog" else "⛩️ Imperial Market Catalog"
-                binding.tvStoreSubtitle.text =
-                    "Tap any item for full stats & lore · Use (−) 1 (+) to add to cart"
+                val title = getString(R.string.shop_specialty_wings)
+                binding.tvStoreTitle.text = if (isModern) title else "⛩️ $title"
+                binding.tvStoreSubtitle.text = getString(R.string.shop_tap_detail)
             }
         }
     }

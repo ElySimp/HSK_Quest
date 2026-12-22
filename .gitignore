@@ -35,6 +35,14 @@ captures/
 *.aab
 *.hprof
 output-metadata.json
+.kotlin/
+mapping.txt
+seeds.txt
+usage.txt
+configuration.txt
+resources.txt
+hsk_android_app/app/release/
+hsk_android_app/app/debug/
 
 # ============================================
 # Keystore & Signing
@@ -59,6 +67,8 @@ dist/
 .venv/
 venv/
 env/
+.pytest_cache/
+*.sql
 **/.env
 ca.pem
 *.pem
@@ -73,6 +83,9 @@ ca.pem
 # ============================================
 contexts_&_plans/
 motion-showcase/
+brag-output/
+remotion-showcase/
+node_modules/
 presentation/
 promo_audio/
 tools/

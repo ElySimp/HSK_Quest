@@ -30,6 +30,7 @@ import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.util.MandarinToneColorizer
 import com.faldo.hsk_quest.util.TtsHelper
+import com.faldo.hsk_quest.util.UiLocaleMapper
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.readableError
 import com.faldo.hsk_quest.util.showHqToast
@@ -65,7 +66,7 @@ class TranslatorFragment : Fragment() {
             if (granted && pendingDir != null) {
                 startVoiceCapture(pendingDir)
             } else if (!granted) {
-                showHqToast("Microphone permission is needed for live voice translation.")
+                showHqToast(getString(R.string.tr_mic_perm))
             }
         }
 
@@ -197,22 +198,25 @@ class TranslatorFragment : Fragment() {
                         VoiceUiHeader(langA, langB, nextSide, recording, translating)
                     }.collect { ui ->
                         val b = _binding ?: return@collect
-                        b.btnSelectLangA.text = ui.langA.displayName
-                        b.btnSelectLangB.text = ui.langB.displayName
+                        val ctx = requireContext()
+                        val nameA = UiLocaleMapper.translatorLanguageName(ctx, ui.langA)
+                        val nameB = UiLocaleMapper.translatorLanguageName(ctx, ui.langB)
+                        b.btnSelectLangA.text = nameA
+                        b.btnSelectLangB.text = nameB
                         b.btnMicLangA.text = "🎙 ${ui.langA.shortBadge}"
                         b.btnMicLangB.text = "🎙 ${ui.langB.shortBadge}"
 
                         val activeDir = viewModel.activeRecordingDirection.value
                         b.btnMicAuto.text = when {
-                            ui.recording && activeDir == "auto" -> "Stop ●"
-                            ui.translating -> "Thinking..."
-                            else -> "Auto ⇄"
+                            ui.recording && activeDir == "auto" -> getString(R.string.tr_stop_btn)
+                            ui.translating -> getString(R.string.tr_thinking_btn)
+                            else -> getString(R.string.tr_auto_btn)
                         }
                         if (ui.recording && activeDir == "a_to_b") {
-                            b.btnMicLangA.text = "Stop ●"
+                            b.btnMicLangA.text = getString(R.string.tr_stop_btn)
                         }
                         if (ui.recording && activeDir == "b_to_a") {
-                            b.btnMicLangB.text = "Stop ●"
+                            b.btnMicLangB.text = getString(R.string.tr_stop_btn)
                         }
 
                         val micButtonsEnabled = !ui.translating
@@ -221,16 +225,16 @@ class TranslatorFragment : Fragment() {
                         b.btnMicLangB.isEnabled = micButtonsEnabled && (!ui.recording || activeDir == "b_to_a")
 
                         b.tvVoiceTurnStatus.text = when {
-                            ui.recording -> "Listening (${ui.langA.shortBadge} / ${ui.langB.shortBadge})..."
-                            ui.translating -> "Translating speech with Gemini AI..."
-                            ui.nextSide == "A" -> "Next turn: ${ui.langA.displayName} (or Auto)"
-                            ui.nextSide == "B" -> "Next turn: ${ui.langB.displayName} (or Auto)"
-                            else -> "Auto-detect: ${ui.langA.shortBadge} ⇄ ${ui.langB.shortBadge}"
+                            ui.recording -> getString(R.string.tr_status_listening_fmt, ui.langA.shortBadge, ui.langB.shortBadge)
+                            ui.translating -> getString(R.string.tr_status_translating)
+                            ui.nextSide == "A" -> getString(R.string.tr_status_next_fmt, nameA)
+                            ui.nextSide == "B" -> getString(R.string.tr_status_next_fmt, nameB)
+                            else -> getString(R.string.tr_status_autodetect_fmt, ui.langA.shortBadge, ui.langB.shortBadge)
                         }
                         b.tvVoiceRecordingHint.text = when {
-                            ui.recording -> "Speak clearly now · Tap Stop when done"
-                            ui.translating -> "Processing audio and translating..."
-                            else -> "Tap a mic to speak · Tap again when finished"
+                            ui.recording -> getString(R.string.tr_mic_hint_rec)
+                            ui.translating -> getString(R.string.tr_mic_hint_busy)
+                            else -> getString(R.string.tr_mic_hint_idle)
                         }
                         if (!ui.recording) {
                             b.progressVoiceLevel.progress = 0
@@ -342,16 +346,17 @@ class TranslatorFragment : Fragment() {
             b.cardTextResult.visibility = View.GONE
             return
         }
+        val ctx = requireContext()
         val srcLang = TranslatorLanguage.fromCode(res.detectedLanguage)
         val tgtLang = TranslatorLanguage.fromCode(res.targetLanguage)
         b.cardTextResult.visibility = View.VISIBLE
-        b.tvTextResultLang.text = "${srcLang.displayName} → ${tgtLang.displayName}"
+        b.tvTextResultLang.text = "${UiLocaleMapper.translatorLanguageName(ctx, srcLang)} → ${UiLocaleMapper.translatorLanguageName(ctx, tgtLang)}"
         b.tvTextResultOutput.text = res.translatedText
 
         val srcPinyin = res.sourcePinyin?.trim().orEmpty()
         if (srcPinyin.isNotEmpty()) {
             b.tvTextSourcePinyin.visibility = View.VISIBLE
-            b.tvTextSourcePinyin.text = "Input: ${MandarinToneColorizer.colorizePinyin(srcPinyin)}"
+            b.tvTextSourcePinyin.text = "${getString(R.string.tr_input_prefix)}${MandarinToneColorizer.colorizePinyin(srcPinyin)}"
         } else {
             b.tvTextSourcePinyin.visibility = View.GONE
         }
@@ -411,13 +416,14 @@ class TranslatorFragment : Fragment() {
 
     private fun showLanguagePicker(isSideA: Boolean) {
         if (viewModel.isRecording.value || viewModel.isTranslating.value) return
+        val ctx = requireContext()
         val languages = TranslatorLanguage.entries
-        val labels = languages.map { it.displayName }.toTypedArray()
+        val labels = languages.map { UiLocaleMapper.translatorLanguageName(ctx, it) }.toTypedArray()
         val currentCode = if (isSideA) viewModel.langA.value.code else viewModel.langB.value.code
         val checked = languages.indexOfFirst { it.code == currentCode }.coerceAtLeast(0)
-        val title = if (isSideA) "Select Language A" else "Select Language B"
+        val title = getString(if (isSideA) R.string.tr_pick_lang_a else R.string.tr_pick_lang_b)
 
-        MaterialAlertDialogBuilder(requireContext())
+        MaterialAlertDialogBuilder(ctx)
             .setTitle(title)
             .setSingleChoiceItems(labels, checked) { dlg, which ->
                 val chosen = languages[which]
@@ -428,7 +434,7 @@ class TranslatorFragment : Fragment() {
                 }
                 dlg.dismiss()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(getString(R.string.common_cancel), null)
             .show()
     }
 
@@ -438,7 +444,7 @@ class TranslatorFragment : Fragment() {
         val edgeAvailable = TtsHelper.canAttemptEdgeTts(settings)
         val engine = if (isTtsReady) tts else null
         if (!edgeAvailable && engine == null) {
-            showHqToast("Voice playback is initializing...")
+            showHqToast(getString(R.string.tr_tts_init))
             return
         }
         val localeTag = if (language.isMandarin) "zh-CN" else language.localeTag
@@ -456,7 +462,7 @@ class TranslatorFragment : Fragment() {
         if (text.isBlank()) return
         val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(ClipData.newPlainText("Translation", text))
-        showHqToast("Copied translation to clipboard")
+        showHqToast(getString(R.string.tr_copied))
     }
 
     private fun hideKeyboard() {

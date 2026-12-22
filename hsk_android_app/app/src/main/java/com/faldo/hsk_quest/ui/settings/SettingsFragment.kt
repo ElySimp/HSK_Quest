@@ -17,6 +17,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.faldo.hsk_quest.BuildConfig
 import com.faldo.hsk_quest.MainActivity
 import com.faldo.hsk_quest.R
+import com.faldo.hsk_quest.data.local.AppLanguageMode
 import com.faldo.hsk_quest.data.local.DevTtsEngineMode
 import com.faldo.hsk_quest.data.local.EngineSettingsManager
 import com.faldo.hsk_quest.data.local.TtsVoiceGender
@@ -89,11 +90,15 @@ class SettingsFragment : Fragment() {
         initPreviewTts()
 
         val settingsManager = appContainer.engineSettingsManager
+        settingsManager.syncAppLanguageFromDelegate()
         binding.tvSettingsVersionFooter.text = if (requireContext().isModernTheme()) {
-            "MaoCAT · v${BuildConfig.VERSION_NAME} · made with <3"
+            getString(R.string.settings_version_footer_modern, BuildConfig.VERSION_NAME)
         } else {
-            "MaoCAT · v${BuildConfig.VERSION_NAME}"
+            getString(R.string.settings_version_footer_legacy, BuildConfig.VERSION_NAME)
         }
+        binding.btnLangSystem.attachSpringPress(settingsManager)
+        binding.btnLangEnglish.attachSpringPress(settingsManager)
+        binding.btnLangChinese.attachSpringPress(settingsManager)
         binding.cardThemeLegacy.attachSpringPress(settingsManager)
         binding.cardThemeModern.attachSpringPress(settingsManager)
         binding.btnResetSettings.attachSpringPress(settingsManager)
@@ -109,17 +114,17 @@ class SettingsFragment : Fragment() {
             attachSpringPress(settingsManager)
             setOnClickListener {
                 isEnabled = false
-                text = "Syncing..."
-                tvSettingsSync?.text = "Syncing local saves with cloud..."
+                text = getString(R.string.common_syncing)
+                tvSettingsSync?.text = getString(R.string.common_syncing_cloud)
                 viewLifecycleOwner.lifecycleScope.launch {
                     val res = appContainer.battleSyncManager.syncAllNow()
                     showHqToast(res.message)
-                    text = "Sync Now"
+                    text = getString(R.string.common_sync_now)
                     isEnabled = true
                     tvSettingsSync?.text = if (res.remainingPending > 0) {
-                        "${res.remainingPending} pending change(s) waiting to sync"
+                        getString(R.string.common_pending_sync_fmt, res.remainingPending)
                     } else {
-                        "All local saves synced"
+                        getString(R.string.common_all_synced)
                     }
                 }
             }
@@ -136,10 +141,15 @@ class SettingsFragment : Fragment() {
                     val username = appContainer.tokenManager.getUsername() ?: "guest"
                     appContainer.battleSyncManager.observeTotalPendingCount(username).collect { count ->
                         tvSettingsSync?.text = if (count > 0) {
-                            "$count pending change(s) waiting to sync"
+                            getString(R.string.common_pending_sync_fmt, count)
                         } else {
-                            "All local saves synced"
+                            getString(R.string.common_all_synced)
                         }
+                    }
+                }
+                launch {
+                    settingsManager.appLanguageMode.collect { mode ->
+                        renderAppLanguage(mode)
                     }
                 }
                 launch {
@@ -283,6 +293,23 @@ class SettingsFragment : Fragment() {
     }
 
     private fun bindPlayerPreferences(settingsManager: EngineSettingsManager) {
+        val selectLanguage = { mode: AppLanguageMode, toastRes: Int, view: View ->
+            if (settingsManager.appLanguageMode.value != mode) {
+                HapticHelper.light(view, settingsManager)
+                showHqToast(getString(toastRes))
+                settingsManager.applyAppLanguage(mode)
+            }
+        }
+        binding.btnLangSystem.setOnClickListener {
+            selectLanguage(AppLanguageMode.SYSTEM, R.string.settings_toast_lang_system, it)
+        }
+        binding.btnLangEnglish.setOnClickListener {
+            selectLanguage(AppLanguageMode.ENGLISH, R.string.settings_toast_lang_en, it)
+        }
+        binding.btnLangChinese.setOnClickListener {
+            selectLanguage(AppLanguageMode.CHINESE, R.string.settings_toast_lang_zh, it)
+        }
+
         binding.cardThemeLegacy.setOnClickListener {
             if (settingsManager.uiThemeMode.value != UiThemeMode.LEGACY) {
                 HapticHelper.light(it, settingsManager)
@@ -339,11 +366,11 @@ class SettingsFragment : Fragment() {
         binding.btnTestTts.setOnClickListener {
             val edgeAvailable = TtsHelper.canAttemptEdgeTts(settingsManager)
             if (!edgeAvailable && !isTtsReady) {
-                showHqToast("Mandarin TTS voice is still initializing or unavailable.")
+                showHqToast(getString(R.string.settings_tts_initializing))
                 return@setOnClickListener
             }
             if (settingsManager.ttsVolume.value <= 0.001f) {
-                showHqToast("Mandarin voice volume is muted (0%).")
+                showHqToast(getString(R.string.settings_tts_muted))
                 return@setOnClickListener
             }
             TtsHelper.speakMandarin(
@@ -410,16 +437,16 @@ class SettingsFragment : Fragment() {
         binding.btnResetSettings.setOnClickListener {
             ModernDialogHelper.createConfirmDialog(
                 context = requireContext(),
-                title = "Reset Settings?",
-                message = "Restore all audio volumes, Mandarin voice speed, and battle comfort toggles to defaults?",
-                positiveText = "Reset",
-                negativeText = "Cancel",
+                title = getString(R.string.settings_reset_dialog_title),
+                message = getString(R.string.settings_reset_dialog_msg),
+                positiveText = getString(R.string.common_reset),
+                negativeText = getString(R.string.common_cancel),
                 iconRes = R.drawable.ic_modern_sliders,
                 iconTintRes = R.color.modern_crimson,
                 isDestructive = true,
                 onPositive = {
                     settingsManager.resetPlayerPreferences()
-                    showHqToast("Settings reset to default")
+                    showHqToast(getString(R.string.settings_reset_done))
                 },
             ).show()
         }
@@ -437,12 +464,39 @@ class SettingsFragment : Fragment() {
         val mutedColor = ContextCompat.getColor(ctx, R.color.hq_text_muted)
 
         binding.cardThemeLegacy.setBackgroundResource(if (isLegacy) featuredBg else normalBg)
-        binding.tvThemeLegacyBadge.text = if (isLegacy) "ACTIVE" else "SELECT"
+        binding.tvThemeLegacyBadge.text = getString(if (isLegacy) R.string.common_active else R.string.common_select)
         binding.tvThemeLegacyBadge.setTextColor(if (isLegacy) activeColor else mutedColor)
 
         binding.cardThemeModern.setBackgroundResource(if (!isLegacy) featuredBg else normalBg)
-        binding.tvThemeModernBadge.text = if (!isLegacy) "ACTIVE" else "SELECT"
+        binding.tvThemeModernBadge.text = getString(if (!isLegacy) R.string.common_active else R.string.common_select)
         binding.tvThemeModernBadge.setTextColor(if (!isLegacy) activeColor else mutedColor)
+    }
+
+    private fun renderAppLanguage(mode: AppLanguageMode) {
+        val ctx = requireContext()
+        val isModern = ctx.isModernTheme()
+        val accent = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_accent_ivory else R.color.hq_gold,
+        )
+        val mutedStroke = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_hairline_strong else R.color.hq_stroke_light,
+        )
+        val primary = ContextCompat.getColor(
+            ctx,
+            if (isModern) R.color.modern_text_primary else R.color.hq_text_primary,
+        )
+        val buttons = listOf(
+            binding.btnLangSystem to AppLanguageMode.SYSTEM,
+            binding.btnLangEnglish to AppLanguageMode.ENGLISH,
+            binding.btnLangChinese to AppLanguageMode.CHINESE,
+        )
+        for ((btn, target) in buttons) {
+            val active = mode == target
+            btn.setTextColor(if (active) accent else primary)
+            btn.strokeColor = android.content.res.ColorStateList.valueOf(if (active) accent else mutedStroke)
+        }
     }
 
     private fun renderToneColorPreview(enabled: Boolean) {
@@ -559,7 +613,7 @@ class SettingsFragment : Fragment() {
     private fun bindDevModeUnlockFooter(settingsManager: EngineSettingsManager) {
         binding.tvSettingsVersionFooter.setOnClickListener {
             if (settingsManager.devModeUnlocked.value) {
-                showHqToast("Research & Developer Mode is already active")
+                showHqToast(getString(R.string.dev_already_active))
                 return@setOnClickListener
             }
             val now = System.currentTimeMillis()
@@ -572,17 +626,17 @@ class SettingsFragment : Fragment() {
                 footerTapCount = 0
                 showDevModePasscodeDialog(settingsManager)
             } else if (footerTapCount >= 3) {
-                showHqToast("${5 - footerTapCount} more taps for Developer Mode")
+                showHqToast(getString(R.string.dev_more_taps_fmt, 5 - footerTapCount))
             }
         }
 
         binding.btnLockDevMode.setOnClickListener {
             ModernDialogHelper.createConfirmDialog(
                 context = requireContext(),
-                title = "Exit Developer Mode?",
-                message = "Developer tools and TTS engine overrides will be locked. You will need to enter the developer passcode again to re-enable Dev Mode.",
-                positiveText = "Exit Dev Mode",
-                negativeText = "Cancel",
+                title = getString(R.string.dev_exit_dialog_title),
+                message = getString(R.string.dev_exit_dialog_msg),
+                positiveText = getString(R.string.dev_exit_confirm),
+                negativeText = getString(R.string.common_cancel),
                 iconRes = R.drawable.ic_modern_terminal,
                 iconTintRes = R.color.modern_crimson,
                 isDestructive = true,
@@ -612,14 +666,14 @@ class SettingsFragment : Fragment() {
         }
 
         val tvHint = TextView(ctx).apply {
-            text = "Enter the server passcode to unlock Research & Developer tools on this account."
+            text = getString(R.string.dev_unlock_hint)
             setTextColor(ContextCompat.getColor(ctx, R.color.hq_text_secondary))
             textSize = 12.5f
         }
         container.addView(tvHint)
 
         val tilPass = TextInputLayout(ctx).apply {
-            hint = "Developer Passcode"
+            hint = getString(R.string.dev_passcode_hint)
             boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
             setPadding(0, dp(12), 0, 0)
         }
@@ -632,7 +686,7 @@ class SettingsFragment : Fragment() {
         container.addView(tilPass)
 
         val tilUrl = TextInputLayout(ctx).apply {
-            hint = "Server URL Override (optional)"
+            hint = getString(R.string.dev_url_override_hint)
             boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
             setPadding(0, dp(10), 0, 0)
         }
@@ -646,10 +700,10 @@ class SettingsFragment : Fragment() {
         container.addView(tilUrl)
 
         val dialog = MaterialAlertDialogBuilder(ctx)
-            .setTitle("Unlock Developer Mode")
+            .setTitle(getString(R.string.dev_unlock_title))
             .setView(container)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Verify", null)
+            .setNegativeButton(getString(R.string.common_cancel), null)
+            .setPositiveButton(getString(R.string.dev_verify), null)
             .create()
 
         dialog.setOnShowListener {
@@ -664,25 +718,25 @@ class SettingsFragment : Fragment() {
             verifyBtn.setOnClickListener {
                 val passcode = etPass.text?.toString().orEmpty()
                 if (passcode.isBlank()) {
-                    tilPass.error = "Passcode required"
+                    tilPass.error = getString(R.string.dev_passcode_required)
                     return@setOnClickListener
                 }
                 val previousUrl = settingsManager.getCustomBaseUrl()
                 val rawUrl = etUrl.text?.toString().orEmpty()
                 if (rawUrl != previousUrl && settingsManager.setCustomBaseUrl(rawUrl) == null) {
-                    tilUrl.error = "Invalid URL"
+                    tilUrl.error = getString(R.string.dev_invalid_url)
                     return@setOnClickListener
                 }
                 tilPass.error = null
                 tilUrl.error = null
                 verifyBtn.isEnabled = false
-                verifyBtn.text = "Verifying..."
+                verifyBtn.text = getString(R.string.dev_verifying)
 
                 viewLifecycleOwner.lifecycleScope.launch {
                     val res = appContainer.playerRepository.verifyDevMode(passcode)
                     if (!isAdded) return@launch
                     verifyBtn.isEnabled = true
-                    verifyBtn.text = "Verify"
+                    verifyBtn.text = getString(R.string.dev_verify)
                     when (res) {
                         is Resource.Success -> {
                             showHqToast(res.data.message)
@@ -730,7 +784,7 @@ class SettingsFragment : Fragment() {
             HapticHelper.light(it, settingsManager)
             settingsManager.setDevTtsEngineMode(DevTtsEngineMode.AUTO)
             TtsHelper.refreshStatusSnapshot(settingsManager)
-            showHqToast("Voice Engine: Auto (EdgeTTS -> Upgraded Fallback)")
+            showHqToast("Voice Engine: Hybrid (EdgeTTS -> Upgraded Fallback)")
         }
         binding.btnDevTtsEdge.setOnClickListener {
             HapticHelper.light(it, settingsManager)
@@ -742,12 +796,12 @@ class SettingsFragment : Fragment() {
             HapticHelper.light(it, settingsManager)
             settingsManager.setDevTtsEngineMode(DevTtsEngineMode.FORCE_ANDROID)
             TtsHelper.refreshStatusSnapshot(settingsManager)
-            showHqToast("Voice Engine: Upgraded Native Android TTS")
+            showHqToast("Voice Engine: Upgraded Native Android TTS (Default)")
         }
         binding.btnDevTtsResetLock.setOnClickListener {
             HapticHelper.light(it, settingsManager)
             TtsHelper.resetEdgeTtsAndCache(settingsManager)
-            showHqToast("EdgeTTS lock, cooldown, and audio cache cleared")
+            showHqToast(getString(R.string.dev_voice_reset_toast))
         }
     }
 
@@ -789,9 +843,9 @@ class SettingsFragment : Fragment() {
     private fun renderEffectiveServerUrl(customUrl: String) {
         val defaultUrl = com.faldo.hsk_quest.data.remote.RetrofitClient.resolveDefaultBaseUrl()
         binding.tvEffectiveServerUrl.text = if (customUrl.isNotBlank()) {
-            "Active Override: $customUrl"
+            getString(R.string.dev_url_override_active_fmt, customUrl)
         } else {
-            "Active Default: $defaultUrl"
+            getString(R.string.dev_url_default_active_fmt, defaultUrl)
         }
     }
 
@@ -833,17 +887,17 @@ class SettingsFragment : Fragment() {
         binding.tvMlRadio.setTextColor(if (!isRuleSelected) activeColor else mutedColor)
 
         binding.tvRuleStatusPill.text = when {
-            isRuleSelected -> "ACTIVE"
-            resolved.isFallbackToRuleBased -> "FALLBACK ACTIVE"
-            else -> "READY"
+            isRuleSelected -> getString(R.string.common_active)
+            resolved.isFallbackToRuleBased -> getString(R.string.dev_ml_fallback_active)
+            else -> getString(R.string.common_ready)
         }
         binding.tvRuleStatusPill.setTextColor(jadeColor)
 
         if (resolved.isMlModelReady) {
-            binding.tvMlStatusPill.text = if (!isRuleSelected) "ACTIVE" else "READY"
+            binding.tvMlStatusPill.text = getString(if (!isRuleSelected) R.string.common_active else R.string.common_ready)
             binding.tvMlStatusPill.setTextColor(jadeColor)
         } else {
-            binding.tvMlStatusPill.text = "PENDING MODEL"
+            binding.tvMlStatusPill.text = getString(R.string.dev_ml_pending)
             binding.tvMlStatusPill.setTextColor(violetColor)
         }
 
@@ -868,7 +922,7 @@ class SettingsFragment : Fragment() {
 
     private fun bindAppUpdatesSection(settingsManager: EngineSettingsManager) {
         val updateManager = appContainer.appUpdateManager
-        binding.tvUpdateCurrentVersion.text = "Installed: v${BuildConfig.VERSION_NAME}"
+        binding.tvUpdateCurrentVersion.text = getString(R.string.settings_update_installed_fmt, BuildConfig.VERSION_NAME)
         binding.btnCheckUpdates.attachSpringPress(settingsManager)
         binding.btnUpdateInstallHere.attachSpringPress(settingsManager)
         binding.btnUpdateOpenGithub.attachSpringPress(settingsManager)
@@ -889,7 +943,7 @@ class SettingsFragment : Fragment() {
             if (currentDownload is DownloadState.ReadyToInstall && currentDownload.apkFile.exists()) {
                 val launched = updateManager.launchInstaller(requireContext(), currentDownload.apkFile)
                 if (!launched) {
-                    showHqToast("Allow MaoCAT to install unknown apps, then tap Install Here again.")
+                    showHqToast(getString(R.string.settings_update_allow_install))
                 }
                 return@setOnClickListener
             }
@@ -897,7 +951,7 @@ class SettingsFragment : Fragment() {
             val available = (updateManager.updateState.value as? UpdateCheckState.UpdateAvailable)?.info
             val apkAsset = available?.apkAsset
             if (apkAsset == null) {
-                showHqToast("No APK asset attached. Opening GitHub Releases...")
+                showHqToast(getString(R.string.settings_update_no_apk))
                 updateManager.openGitHubReleases(
                     requireContext(),
                     available?.htmlUrl ?: BuildConfig.GITHUB_RELEASES_WEB_URL,
@@ -911,7 +965,7 @@ class SettingsFragment : Fragment() {
                 if (outcome is DownloadState.ReadyToInstall && isAdded) {
                     val launched = updateManager.launchInstaller(requireContext(), outcome.apkFile)
                     if (!launched) {
-                        showHqToast("Allow MaoCAT to install unknown apps, then tap Install Here again.")
+                        showHqToast(getString(R.string.settings_update_allow_install))
                     }
                 } else if (outcome is DownloadState.Failed && isAdded) {
                     showHqToast(outcome.message)
@@ -948,21 +1002,21 @@ class SettingsFragment : Fragment() {
                         when (state) {
                             is UpdateCheckState.Idle -> {
                                 binding.btnCheckUpdates.isEnabled = true
-                                binding.btnCheckUpdates.text = "Check Update"
-                                binding.tvUpdateStatus.text = "Check GitHub Releases for newer MaoCAT builds"
+                                binding.btnCheckUpdates.text = getString(R.string.settings_update_check_btn)
+                                binding.tvUpdateStatus.text = getString(R.string.settings_update_default_sub)
                                 binding.tvUpdateStatus.setTextColor(secondaryColor)
                                 binding.tvUpdateChangelog.visibility = View.GONE
                                 binding.layoutUpdateActions.visibility = View.GONE
                             }
                             is UpdateCheckState.Checking -> {
                                 binding.btnCheckUpdates.isEnabled = false
-                                binding.btnCheckUpdates.text = "Checking..."
-                                binding.tvUpdateStatus.text = "Contacting GitHub Releases..."
+                                binding.btnCheckUpdates.text = getString(R.string.settings_update_checking_btn)
+                                binding.tvUpdateStatus.text = getString(R.string.settings_update_contacting)
                                 binding.tvUpdateStatus.setTextColor(secondaryColor)
                             }
                             is UpdateCheckState.UpToDate -> {
                                 binding.btnCheckUpdates.isEnabled = true
-                                binding.btnCheckUpdates.text = "Check Update"
+                                binding.btnCheckUpdates.text = getString(R.string.settings_update_check_btn)
                                 binding.tvUpdateStatus.text = state.message
                                 binding.tvUpdateStatus.setTextColor(jadeColor)
                                 binding.tvUpdateChangelog.visibility = View.GONE
@@ -971,11 +1025,15 @@ class SettingsFragment : Fragment() {
                             is UpdateCheckState.UpdateAvailable -> {
                                 val info = state.info
                                 binding.btnCheckUpdates.isEnabled = true
-                                binding.btnCheckUpdates.text = "Recheck"
+                                binding.btnCheckUpdates.text = getString(R.string.settings_update_recheck_btn)
                                 val sizeText = info.apkAsset?.sizeBytes?.takeIf { it > 0L }?.let {
                                     " (${AppUpdateVersionHelper.formatBytes(it)})"
                                 }.orEmpty()
-                                binding.tvUpdateStatus.text = "New version ${info.tagName} available$sizeText"
+                                binding.tvUpdateStatus.text = getString(
+                                    R.string.settings_update_available_fmt,
+                                    info.tagName,
+                                    sizeText,
+                                )
                                 binding.tvUpdateStatus.setTextColor(jadeColor)
 
                                 val notes = info.releaseNotes.trim()
@@ -989,7 +1047,7 @@ class SettingsFragment : Fragment() {
                             }
                             is UpdateCheckState.Error -> {
                                 binding.btnCheckUpdates.isEnabled = true
-                                binding.btnCheckUpdates.text = "Retry"
+                                binding.btnCheckUpdates.text = getString(R.string.common_retry)
                                 binding.tvUpdateStatus.text = state.message
                                 binding.tvUpdateStatus.setTextColor(crimsonColor)
                                 binding.tvUpdateChangelog.visibility = View.GONE
@@ -1006,7 +1064,7 @@ class SettingsFragment : Fragment() {
                                 binding.progressUpdateDownload.visibility = View.GONE
                                 binding.tvUpdateDownloadStatus.visibility = View.GONE
                                 binding.btnUpdateInstallHere.isEnabled = true
-                                binding.btnUpdateInstallHere.text = "Install Here"
+                                binding.btnUpdateInstallHere.text = getString(R.string.settings_update_install_here)
                             }
                             is DownloadState.Downloading -> {
                                 binding.progressUpdateDownload.visibility = View.VISIBLE
@@ -1014,26 +1072,34 @@ class SettingsFragment : Fragment() {
                                 binding.progressUpdateDownload.progress = dl.percent
                                 binding.tvUpdateDownloadStatus.visibility = View.VISIBLE
                                 binding.tvUpdateDownloadStatus.text = if (dl.totalBytes > 0L) {
-                                    "Downloading ${dl.percent}% (${AppUpdateVersionHelper.formatBytes(dl.downloadedBytes)} / ${AppUpdateVersionHelper.formatBytes(dl.totalBytes)})"
+                                    getString(
+                                        R.string.settings_update_downloading_fmt,
+                                        dl.percent,
+                                        AppUpdateVersionHelper.formatBytes(dl.downloadedBytes),
+                                        AppUpdateVersionHelper.formatBytes(dl.totalBytes),
+                                    )
                                 } else {
-                                    "Downloading (${AppUpdateVersionHelper.formatBytes(dl.downloadedBytes)})..."
+                                    getString(
+                                        R.string.settings_update_downloading_unknown_fmt,
+                                        AppUpdateVersionHelper.formatBytes(dl.downloadedBytes),
+                                    )
                                 }
                                 binding.btnUpdateInstallHere.isEnabled = false
-                                binding.btnUpdateInstallHere.text = "Downloading..."
+                                binding.btnUpdateInstallHere.text = getString(R.string.settings_update_downloading_btn)
                             }
                             is DownloadState.ReadyToInstall -> {
                                 binding.progressUpdateDownload.visibility = View.GONE
                                 binding.tvUpdateDownloadStatus.visibility = View.VISIBLE
-                                binding.tvUpdateDownloadStatus.text = "APK ready. Tap Install APK to continue."
+                                binding.tvUpdateDownloadStatus.text = getString(R.string.settings_update_ready)
                                 binding.btnUpdateInstallHere.isEnabled = true
-                                binding.btnUpdateInstallHere.text = "Install APK"
+                                binding.btnUpdateInstallHere.text = getString(R.string.settings_update_install_apk)
                             }
                             is DownloadState.Failed -> {
                                 binding.progressUpdateDownload.visibility = View.GONE
                                 binding.tvUpdateDownloadStatus.visibility = View.VISIBLE
                                 binding.tvUpdateDownloadStatus.text = dl.message
                                 binding.btnUpdateInstallHere.isEnabled = true
-                                binding.btnUpdateInstallHere.text = "Retry Install"
+                                binding.btnUpdateInstallHere.text = getString(R.string.settings_update_retry_install)
                             }
                         }
                     }

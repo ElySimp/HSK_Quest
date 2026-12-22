@@ -36,6 +36,7 @@ import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernSheetChrome
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.util.AvatarLoader
 import com.faldo.hsk_quest.util.Constants
+import com.faldo.hsk_quest.util.UiLocaleMapper
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.readableError
 import com.faldo.hsk_quest.util.showHqToast
@@ -80,7 +81,7 @@ class CharacterFragment : Fragment() {
                     AvatarCropDialog.decodeOrientedBitmap(ctx, uri)
                 }
                 if (decoded == null) {
-                    showHqToast("Could not open image. Please choose a different photo.")
+                    showHqToast(getString(R.string.char_image_err))
                     return@launch
                 }
                 AvatarCropDialog.show(ctx, decoded) { bytes, mimeType ->
@@ -179,7 +180,7 @@ class CharacterFragment : Fragment() {
                     showEditProfileDialog(player)
                 }
             } else {
-                showHqToast("Profile is still loading...")
+                showHqToast(getString(R.string.char_profile_loading))
             }
         }
         binding.btnCharacterRetry.setOnClickListener { viewModel.loadProfile() }
@@ -195,14 +196,10 @@ class CharacterFragment : Fragment() {
         binding.btnLogout.setOnClickListener {
             ModernDialogHelper.createConfirmDialog(
                 context = requireContext(),
-                title = if (isModern) "Sign Out?" else "Log Out?",
-                message = if (isModern) {
-                    "Are you sure you want to sign out of MaoCAT?"
-                } else {
-                    "Are you sure you want to log out of MaoCAT?"
-                },
-                positiveText = if (isModern) "Sign Out" else "Log Out",
-                negativeText = "Cancel",
+                title = getString(if (isModern) R.string.dialog_signout_title else R.string.dialog_logout_title),
+                message = getString(if (isModern) R.string.dialog_signout_msg else R.string.dialog_logout_msg),
+                positiveText = getString(if (isModern) R.string.common_sign_out else R.string.common_log_out),
+                negativeText = getString(R.string.common_cancel),
                 iconRes = R.drawable.ic_modern_retreat_crest,
                 isDestructive = true,
                 onPositive = {
@@ -248,12 +245,12 @@ class CharacterFragment : Fragment() {
                         val tvStatus = _binding?.root?.findViewById<TextView>(R.id.tv_cloud_sync_status)
                         val btnSync = _binding?.root?.findViewById<MaterialButton>(R.id.btn_cloud_sync_now)
                         tvStatus?.text = when {
-                            syncing -> "Syncing local saves with cloud..."
-                            pending > 0 -> "$pending pending change(s) waiting to sync"
-                            else -> "All progress synced with cloud"
+                            syncing -> getString(R.string.common_syncing_cloud)
+                            pending > 0 -> getString(R.string.common_pending_sync_fmt, pending)
+                            else -> getString(R.string.char_all_synced)
                         }
                         btnSync?.isEnabled = !syncing
-                        btnSync?.text = if (syncing) "Syncing..." else "Sync Now"
+                        btnSync?.text = getString(if (syncing) R.string.common_syncing else R.string.common_sync_now)
                     }
                 }
                 launch {
@@ -290,7 +287,7 @@ class CharacterFragment : Fragment() {
                             )
                             resolved.formatCompactBadge()
                         } else {
-                            "Audio, Speech Speed & Battle Prefs"
+                            getString(R.string.char_settings_sub)
                         }
                     }
                 }
@@ -336,11 +333,11 @@ class CharacterFragment : Fragment() {
             tvUsername.text = player.username
             tvLevel.text = getString(R.string.home_level_format, s.level)
             tvHskTarget.text = if (isModern) {
-                "HSK Target ${player.hskTarget}"
+                getString(R.string.char_hsk_target_fmt, player.hskTarget)
             } else {
-                "🎯 HSK Target: Level ${player.hskTarget}"
+                "🎯 ${getString(R.string.char_hsk_target_fmt, player.hskTarget)}"
             }
-            tvLeague.text = s.league.replaceFirstChar { it.uppercase() }
+            tvLeague.text = UiLocaleMapper.leagueLabel(requireContext(), s.league)
 
             val previewVit = s.statVit + staged.vit
             val previewMaxHp = if (staged.vit > 0) s.maxHp + (staged.vit * 5) else s.maxHp
@@ -368,7 +365,7 @@ class CharacterFragment : Fragment() {
                 root.findViewById<LinearProgressIndicator>(R.id.progress_profile_xp)
                     ?.setProgressCompat(xpPct, true)
                 root.findViewById<TextView>(R.id.tv_profile_xp_meta)?.text =
-                    "${s.xp} / ${s.xpToNextLevel} XP · Tap photo to customize"
+                    getString(R.string.char_xp_meta_fmt, s.xp, s.xpToNextLevel)
 
                 val spec = PetBuffCatalog.resolveActiveSpec(activePet)
                 val previewStr = s.statStr + staged.str
@@ -407,15 +404,23 @@ class CharacterFragment : Fragment() {
                 root.findViewById<TextView>(R.id.tv_effective_def)?.text = defText
                 root.findViewById<TextView>(R.id.tv_effective_hp)?.text = "$previewHp / $previewMaxHp"
                 root.findViewById<TextView>(R.id.tv_effective_pet_source)?.text = when {
-                    staged.total > 0 -> "Live preview with +${staged.total} staged point(s)"
-                    activePet == null -> "No companion equipped · 0% pet buff"
+                    staged.total > 0 -> getString(R.string.char_live_preview_fmt, staged.total)
+                    activePet == null -> getString(R.string.char_no_pet_buff)
                     activePet.isSleeping -> {
-                        val name = activePet.name.substringBefore(" (").ifBlank { activePet.name }
-                        "$name is resting (${activePet.affection.toInt()}% Bond) · Feed >= 25% to awaken"
+                        val name = UiLocaleMapper.petSpeciesName(
+                            requireContext(),
+                            activePet.petType,
+                            activePet.name.substringBefore(" (").ifBlank { activePet.name },
+                        )
+                        getString(R.string.char_pet_resting_fmt, name, activePet.affection.toInt())
                     }
                     else -> {
-                        val name = activePet.name.substringBefore(" (").ifBlank { activePet.name }
-                        "$name · ${spec?.shortBadge.orEmpty()}"
+                        val name = UiLocaleMapper.petSpeciesName(
+                            requireContext(),
+                            activePet.petType,
+                            activePet.name.substringBefore(" (").ifBlank { activePet.name },
+                        )
+                        "$name · ${UiLocaleMapper.petBuffShortBadge(requireContext(), activePet.petType, activePet.buffType)}"
                     }
                 }
             }
@@ -423,7 +428,7 @@ class CharacterFragment : Fragment() {
             val pointsAvailable = s.unspentStatPoints
             val remaining = (pointsAvailable - staged.total).coerceAtLeast(0)
             tvUnspentPoints.text = if (staged.total > 0) {
-                "Points left: $remaining (${staged.total} staged)"
+                getString(R.string.char_points_left_fmt, remaining, staged.total)
             } else {
                 getString(R.string.stat_points_available, pointsAvailable)
             }

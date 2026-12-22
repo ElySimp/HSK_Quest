@@ -99,7 +99,7 @@
                 android:layout_height="40dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:text="Market"
+                android:text="@string/pet_market"
                 android:textAllCaps="false"
                 android:textColor="@color/modern_text_primary"
                 android:textSize="12.5sp"
@@ -117,7 +117,7 @@
                 android:layout_height="40dp"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:text="Summon Altar"
+                android:text="@string/pet_summon_altar"
                 android:textAllCaps="false"
                 android:textColor="@color/modern_sky"
                 android:textSize="12.5sp"
@@ -162,7 +162,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:gravity="center"
-                android:text="Sanctuary Connection Lost"
+                android:text="@string/pet_conn_lost"
                 android:textColor="@color/modern_text_primary"
                 android:textSize="17sp" />
 
@@ -183,7 +183,7 @@
                 android:layout_height="42dp"
                 android:layout_marginTop="16dp"
                 android:paddingHorizontal="24dp"
-                android:text="Retry Connection"
+                android:text="@string/pet_retry_conn"
                 android:textAllCaps="false" />
         </LinearLayout>
 
@@ -228,7 +228,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:text="No Companion Summoned"
+                android:text="@string/pet_none_title"
                 android:textColor="@color/modern_text_primary"
                 android:textSize="18sp" />
 
@@ -238,7 +238,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:gravity="center"
-                android:text="Visit the Celestial Altar to summon your first guardian spirit."
+                android:text="@string/pet_none_sub"
                 android:textColor="@color/modern_text_secondary"
                 android:textSize="13sp" />
 
@@ -248,7 +248,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="Summon at Celestial Altar"
+                android:text="@string/pet_none_cta"
                 android:textAllCaps="false"
                 app:icon="@drawable/ic_modern_sparkle"
                 app:iconGravity="textStart"
@@ -355,7 +355,7 @@
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="8dp"
-                    android:text="Tap companion to pet · Ready to play &gt;:3"
+                    android:text="@string/pet_tap_hint"
                     android:textColor="@color/modern_accent_ivory"
                     android:textSize="12sp" />
 
@@ -381,7 +381,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Companion Affection"
+                        android:text="@string/pet_affection"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="12.5sp" />
 
@@ -421,7 +421,7 @@
                     style="@style/HqText.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Sanctuary Care &amp; Play"
+                    android:text="@string/pet_care_title"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="16sp" />
 
@@ -442,7 +442,7 @@
                         android:layout_weight="1"
                         android:maxLines="1"
                         android:minHeight="52dp"
-                        android:text="Play"
+                        android:text="@string/pet_play"
                         android:textAllCaps="false"
                         android:textSize="14sp"
                         app:cornerRadius="26dp"
@@ -462,7 +462,7 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:minHeight="52dp"
-                        android:text="Feed"
+                        android:text="@string/pet_feed"
                         android:textAllCaps="false"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="14sp"
@@ -512,7 +512,7 @@
                         android:drawablePadding="8dp"
                         android:drawableStart="@drawable/ic_modern_paw"
                         android:gravity="center_vertical"
-                        android:text="Companion Roster"
+                        android:text="@string/pet_roster_title"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="16sp"
                         app:drawableTint="@color/modern_sky" />
@@ -537,7 +537,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="View all owned companions sorted by rarity and swap active buffs."
+                    android:text="@string/pet_roster_sub"
                     android:textColor="@color/modern_text_secondary"
                     android:textSize="12sp" />
 
@@ -548,7 +548,7 @@
                     android:layout_height="46dp"
                     android:layout_marginTop="12dp"
                     android:minHeight="46dp"
-                    android:text="Open Companion Roster ›"
+                    android:text="@string/pet_open_roster"
                     android:textAllCaps="false"
                     android:textColor="@color/modern_accent_ivory"
                     android:textSize="13sp"

@@ -29,6 +29,7 @@ import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrColor
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrRes
+import com.faldo.hsk_quest.util.UiLocaleMapper
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.showHqToast
 import com.google.android.material.button.MaterialButton
@@ -116,16 +117,17 @@ class WorldMapFragment : Fragment() {
                 }
                 text = label
                 isAllCaps = false
-                includeFontPadding = false
+                includeFontPadding = true
                 textSize = 12f
                 insetTop = 0
                 insetBottom = 0
-                cornerRadius = (density * if (isModern) 18 else 12).toInt()
-                val heightPx = (density * 36).toInt()
+                cornerRadius = (density * if (isModern) 19 else 12).toInt()
+                val heightPx = (density * 38).toInt()
                 minHeight = heightPx
                 minimumHeight = heightPx
                 val padH = (density * 14).toInt()
-                setPadding(padH, 0, padH, 0)
+                val padV = (density * 2).toInt()
+                setPadding(padH, padV, padH, padV)
 
                 if (isModern) {
                     if (!area.isUnlocked) {
@@ -194,31 +196,31 @@ class WorldMapFragment : Fragment() {
             if (isModern) {
                 val accent = ctx.resolveAttrColor(R.attr.hqAccentColor)
                 root.findViewById<TextView>(R.id.tv_realm_zh)?.text = info.chineseTitle
-                tvAreaTitle.text = info.title
+                tvAreaTitle.text = UiLocaleMapper.realmTitle(ctx, info.areaId, info.title)
                 tvAreaTitle.setTextColor(ContextCompat.getColor(ctx, R.color.modern_text_primary))
-                tvAreaClearedStars.text = "${info.clearedCount} / ${info.totalCount} Cleared"
+                tvAreaClearedStars.text = getString(R.string.map_cleared_fmt, info.clearedCount, info.totalCount)
                 tvAreaClearedStars.setTextColor(accent)
-                tvAreaRecLevel.text = "Rec. Lv. ${info.recommendedLevel}"
+                tvAreaRecLevel.text = getString(R.string.map_rec_level_fmt, info.recommendedLevel)
                 if (info.isUnlocked) {
-                    tvAreaLockStatus.text = "Realm Open"
+                    tvAreaLockStatus.text = getString(R.string.map_realm_open)
                     tvAreaLockStatus.setTextColor(ContextCompat.getColor(ctx, R.color.modern_jade))
                 } else {
-                    tvAreaLockStatus.text = "Locked"
+                    tvAreaLockStatus.text = getString(R.string.map_realm_locked)
                     tvAreaLockStatus.setTextColor(ContextCompat.getColor(ctx, R.color.modern_crimson))
                 }
             } else {
-                tvAreaTitle.text = "HSK ${info.areaId} · ${info.title} (${info.chineseTitle})"
+                tvAreaTitle.text = "HSK ${info.areaId} · ${UiLocaleMapper.realmTitle(ctx, info.areaId, info.title)} (${info.chineseTitle})"
                 tvAreaClearedStars.text = "⭐ ${info.clearedCount}/${info.totalCount}"
-                tvAreaRecLevel.text = "🛡️ Rec. Lv. ${info.recommendedLevel}"
+                tvAreaRecLevel.text = "🛡️ ${getString(R.string.map_rec_level_fmt, info.recommendedLevel)}"
                 if (info.isUnlocked) {
-                    tvAreaLockStatus.text = "🔓 Realm Open"
+                    tvAreaLockStatus.text = "🔓 ${getString(R.string.map_realm_open)}"
                     tvAreaLockStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_jade))
                 } else {
-                    tvAreaLockStatus.text = "🔒 Realm Locked"
+                    tvAreaLockStatus.text = "🔒 ${getString(R.string.map_realm_locked)}"
                     tvAreaLockStatus.setTextColor(ContextCompat.getColor(ctx, R.color.hq_crimson))
                 }
             }
-            tvAreaDesc.text = info.description
+            tvAreaDesc.text = UiLocaleMapper.realmSubtitle(ctx, info.areaId, info.description)
             tvAreaDesc.visibility = if (info.description.isNotBlank()) View.VISIBLE else View.GONE
 
             if (lastRenderedAreaId != -1 && lastRenderedAreaId != info.areaId && !appContainer.engineSettingsManager.reducedMotionEnabled.value) {
@@ -249,7 +251,7 @@ class WorldMapFragment : Fragment() {
         val isModern = requireContext().isModernTheme()
         // 1. Normal Encounters Section
         addSectionHeader(
-            if (isModern) "NORMAL ENCOUNTERS · STAGES 1–4" else "⚔️ Normal Encounters · Stages 1–4"
+            if (isModern) getString(R.string.map_sec_normal) else "⚔️ ${getString(R.string.map_sec_normal)}"
         )
         stages.filter { it.monsterType == MonsterType.NORMAL }.forEach { node ->
             addStageCard(node, animIndex++, shouldAnimate)
@@ -257,7 +259,7 @@ class WorldMapFragment : Fragment() {
 
         // 2. Elite Trials Section
         addSectionHeader(
-            if (isModern) "ELITE TRIALS · 2× REWARDS" else "💠 Elite Trials · Elites 1–4 (2x Rewards)"
+            if (isModern) getString(R.string.map_sec_elite) else "💠 ${getString(R.string.map_sec_elite)}"
         )
         stages.filter { it.monsterType == MonsterType.ELITE }.forEach { node ->
             addStageCard(node, animIndex++, shouldAnimate)
@@ -265,7 +267,7 @@ class WorldMapFragment : Fragment() {
 
         // 3. Organic Gatekeeper Boss Section
         addSectionHeader(
-            if (isModern) "REALM GATEKEEPER · DIRECT SKIP" else "👑 Realm Gatekeeper Boss · Direct Realm Skip"
+            if (isModern) getString(R.string.map_sec_boss) else "👑 ${getString(R.string.map_sec_boss)}"
         )
         stages.filter { it.monsterType == MonsterType.BOSS }.forEach { node ->
             addStageCard(node, animIndex++, shouldAnimate)
@@ -309,14 +311,14 @@ class WorldMapFragment : Fragment() {
             when {
                 node.isGatekeeper -> {
                     stageCardRoot.setBackgroundResource(ctx.resolveAttrRes(R.attr.hqCardFeaturedBg, R.drawable.bg_card_gold_border))
-                    tvStageNumber.text = if (isModern) "BOSS" else "👑 BOSS"
+                    tvStageNumber.text = if (isModern) getString(R.string.map_boss_badge) else "👑 ${getString(R.string.map_boss_badge)}"
                     tvStageNumber.setTextColor(ctx.resolveAttrColor(R.attr.hqAccentColor, ContextCompat.getColor(ctx, R.color.hq_gold)))
                 }
                 node.monsterType == MonsterType.ELITE -> {
                     stageCardRoot.setBackgroundResource(
                         if (isModern) R.drawable.bg_modern_card_raised else R.drawable.bg_card_sky_border
                     )
-                    tvStageNumber.text = "ELITE ${node.index}"
+                    tvStageNumber.text = getString(R.string.map_elite_badge_fmt, node.index)
                     tvStageNumber.setTextColor(ContextCompat.getColor(ctx, R.color.hq_sky))
                 }
                 else -> {
@@ -338,12 +340,12 @@ class WorldMapFragment : Fragment() {
             tvStageTitle.text = node.title
             tvStageSubtitle.text = node.subtitle
             tvMonsterStats.text = if (isModern) {
-                "${node.maxHp} HP · ${node.def} DEF · ${node.dmg} DMG"
+                getString(R.string.map_stats_fmt, node.maxHp, node.def, node.dmg)
             } else {
                 "❤️ ${node.maxHp} HP · 🛡️ ${node.def} DEF · ⚔️ ${node.dmg} Dmg"
             }
             tvRewardsPreview.text = if (isModern) {
-                "+${node.xpReward} XP · +${node.coinReward} Coins"
+                getString(R.string.map_rewards_fmt, node.xpReward, node.coinReward)
             } else {
                 "+${node.xpReward} XP · +${node.coinReward} 🪙"
             }
@@ -353,7 +355,7 @@ class WorldMapFragment : Fragment() {
                 tvStageStars.text = if (isModern) "★".repeat(node.stars.coerceAtLeast(1)) else "⭐".repeat(node.stars.coerceAtLeast(1))
                 btnStageAction.isEnabled = true
                 btnStageAction.alpha = 1.0f
-                btnStageAction.text = "Rematch"
+                btnStageAction.text = getString(R.string.map_action_rematch)
                 btnStageAction.icon = null
                 btnStageAction.backgroundTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(
@@ -369,7 +371,7 @@ class WorldMapFragment : Fragment() {
                 tvStageStars.visibility = View.GONE
                 btnStageAction.isEnabled = false
                 btnStageAction.alpha = 0.55f
-                btnStageAction.text = if (isModern) "Locked" else "🔒 Locked"
+                btnStageAction.text = if (isModern) getString(R.string.map_action_locked) else "🔒 ${getString(R.string.map_action_locked)}"
                 if (isModern) btnStageAction.setIconResource(R.drawable.ic_modern_lock)
                 btnStageAction.backgroundTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(ctx, R.color.hq_surface_high)
@@ -379,9 +381,9 @@ class WorldMapFragment : Fragment() {
                 if (isModern) btnStageAction.iconTint = ColorStateList.valueOf(mutedTxt)
                 val areaOpen = viewModel.currentAreaInfo.value?.isUnlocked ?: (node.areaId == 1)
                 val lockReason = if (!areaOpen && node.areaId > 1) {
-                    "Defeat the HSK ${node.areaId - 1} Gatekeeper Boss first to unlock HSK ${node.areaId}."
+                    getString(R.string.map_lock_prev_boss_fmt, node.areaId - 1, node.areaId)
                 } else {
-                    "Clear the previous stage in HSK ${node.areaId} to unlock this encounter."
+                    getString(R.string.map_lock_prev_stage_fmt, node.areaId)
                 }
                 stageCardRoot.setOnClickListener { showHqToast(lockReason) }
             } else {
@@ -389,11 +391,11 @@ class WorldMapFragment : Fragment() {
                 btnStageAction.isEnabled = true
                 btnStageAction.alpha = 1.0f
                 if (isModern) {
-                    btnStageAction.text = if (node.isGatekeeper) "Boss" else "Battle"
+                    btnStageAction.text = getString(if (node.isGatekeeper) R.string.map_action_boss else R.string.map_action_battle)
                     btnStageAction.setIconResource(if (node.isGatekeeper) R.drawable.ic_modern_crown else R.drawable.ic_modern_sword)
                     btnStageAction.iconTint = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.modern_accent_on))
                 } else {
-                    btnStageAction.text = if (node.isGatekeeper) "👑 Boss" else "⚔️ Battle"
+                    btnStageAction.text = if (node.isGatekeeper) "👑 ${getString(R.string.map_action_boss)}" else "⚔️ ${getString(R.string.map_action_battle)}"
                 }
                 btnStageAction.backgroundTintList = ColorStateList.valueOf(
                     if (isModern) ctx.resolveAttrColor(R.attr.hqAccentColor) else ContextCompat.getColor(ctx, R.color.hq_gold)
@@ -433,14 +435,10 @@ class WorldMapFragment : Fragment() {
 
         ModernDialogHelper.createConfirmDialog(
             context = requireContext(),
-            title = if (isModern) "Gatekeeper Boss Trial" else "⚠️ Gatekeeper Boss Trial",
-            message = "You are challenging the HSK ${node.areaId} Gatekeeper Boss at Lv. $playerLvl " +
-                "(Recommended: Lv. $recLvl).\n\n" +
-                "Gatekeepers allow skilled scholars to unlock the next HSK realm immediately, " +
-                "but wrong answers trigger a 1-Hit KO Crushing Blow unless absorbed by a Pet Shield!\n\n" +
-                "Do you dare proceed?",
-            positiveText = if (isModern) "Challenge Boss" else "⚔️ Challenge Boss",
-            negativeText = "Train More",
+            title = if (isModern) getString(R.string.map_gatekeeper_title) else "⚠️ ${getString(R.string.map_gatekeeper_title)}",
+            message = getString(R.string.map_gatekeeper_msg_fmt, node.areaId, playerLvl, recLvl),
+            positiveText = if (isModern) getString(R.string.map_gatekeeper_cta) else "⚔️ ${getString(R.string.map_gatekeeper_cta)}",
+            negativeText = getString(R.string.map_gatekeeper_cancel),
             iconRes = R.drawable.ic_modern_crown,
             iconTintRes = R.color.modern_crimson,
             isDestructive = true,

@@ -12,13 +12,24 @@ import secrets
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.database import get_db
-from app.models.battle import BattleHistory, QuestionAttemptLog
+from app.models.battle import (
+    BattleHistory,
+    QuestionAttemptLog,
+    UserStageProgress,
+    UserVocabMastery,
+    WeaknessLog,
+)
+from app.models.daily import DailyClaim
+from app.models.inventory import Inventory
+from app.models.leaderboard import Leaderboard
+from app.models.pet import Pet
 from app.models.player import PlayerStats
+from app.models.quest import DailyQuestRecord
 from app.models.user import User
 from app.services.maintenance_service import (
     get_database_table_stats,
@@ -107,6 +118,7 @@ class AdminUpdateStatsRequest(BaseModel):
     stat_vit: int | None = None
     league: str | None = None
     highest_area_cleared: int | None = None
+    unlock_all_stages: bool | None = None
 
 
 def verify_admin_key(
@@ -264,6 +276,44 @@ async def update_player_stats(
     if body.highest_area_cleared is not None:
         stats.highest_area_cleared = max(0, min(9, body.highest_area_cleared))
 
+    if body.unlock_all_stages:
+        max_area = max(1, min(9, stats.highest_area_cleared or 9))
+        existing_rows = (
+            await db.execute(
+                select(
+                    UserStageProgress.area_id,
+                    UserStageProgress.monster_type,
+                    UserStageProgress.stage_index,
+                ).where(UserStageProgress.user_id == user_id)
+            )
+        ).all()
+        existing_keys = {(r[0], r[1], r[2]) for r in existing_rows}
+        for area_id in range(1, max_area + 1):
+            for idx in range(1, 5):
+                for mtype in ("normal", "elite"):
+                    key = (area_id, mtype, idx)
+                    if key not in existing_keys:
+                        db.add(
+                            UserStageProgress(
+                                user_id=user_id,
+                                area_id=area_id,
+                                monster_type=mtype,
+                                stage_index=idx,
+                                stars=3,
+                            )
+                        )
+            boss_key = (area_id, "boss", 1)
+            if boss_key not in existing_keys:
+                db.add(
+                    UserStageProgress(
+                        user_id=user_id,
+                        area_id=area_id,
+                        monster_type="boss",
+                        stage_index=1,
+                        stars=3,
+                    )
+                )
+
     await db.commit()
     await db.refresh(stats)
 
@@ -329,6 +379,47 @@ async def quick_heal_player(
         "max_hp": stats.max_hp,
         "survival_hp": stats.survival_hp,
         "message": f"Player '{user.username}' successfully healed to {stats.hp}/{stats.max_hp} HP.",
+    }
+
+
+@router.delete("/players/{user_id}", dependencies=[Depends(verify_admin_key)])
+async def delete_player(
+    user_id: int,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Permanently delete a player account and all associated records."""
+    user_res = await db.execute(select(User).where(User.id == user_id))
+    user = user_res.scalar_one_or_none()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"User with id {user_id} not found",
+        )
+
+    username = user.username
+    for model in (
+        QuestionAttemptLog,
+        BattleHistory,
+        WeaknessLog,
+        UserVocabMastery,
+        UserStageProgress,
+        DailyQuestRecord,
+        DailyClaim,
+        Leaderboard,
+        Inventory,
+        Pet,
+        PlayerStats,
+    ):
+        await db.execute(delete(model).where(model.user_id == user_id))
+
+    await db.delete(user)
+    await db.commit()
+
+    return {
+        "success": True,
+        "deleted_user_id": user_id,
+        "username": username,
+        "message": f"User '{username}' (ID {user_id}) and all associated records deleted.",
     }
 
 

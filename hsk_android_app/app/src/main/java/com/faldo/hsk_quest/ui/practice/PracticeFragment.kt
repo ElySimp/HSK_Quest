@@ -106,7 +106,7 @@ class PracticeFragment : Fragment() {
                 pendingRecordingCallback = null
             } else {
                 pendingRecordingCallback = null
-                showHqToast("Microphone permission is required to record pronunciation.")
+                showHqToast(getString(R.string.dict_mic_perm))
             }
         }
 
@@ -194,7 +194,7 @@ class PracticeFragment : Fragment() {
         } else {
             Toast.makeText(
                 requireContext(),
-                "Speaking: $hanzi (Mandarin TTS initializing or voice pack unavailable)",
+                getString(R.string.dict_speaking_fallback_fmt, hanzi),
                 Toast.LENGTH_SHORT,
             ).show()
         }
@@ -354,14 +354,18 @@ class PracticeFragment : Fragment() {
 
         val isModern = requireContext().isModernTheme()
         if (strokes.isEmpty()) {
-            b.tvHwStatus.text = if (isModern) "Draw a Hanzi" else "✍️ Draw a Hanzi"
+            b.tvHwStatus.text = if (isModern) getString(R.string.dict_hw_status) else "✍️ ${getString(R.string.dict_hw_status)}"
             b.llHwCandidates.removeAllViews()
-            b.tvHwEmptyHint.text = "Draw a Hanzi above"
+            b.tvHwEmptyHint.text = getString(R.string.dict_hw_empty)
             b.tvHwEmptyHint.visibility = View.VISIBLE
             return
         }
 
-        b.tvHwStatus.text = if (isModern) "Strokes: ${strokes.size} · Matching..." else "✍️ Strokes: ${strokes.size} · Matching..."
+        b.tvHwStatus.text = if (isModern) {
+            getString(R.string.dict_hw_matching_fmt, strokes.size)
+        } else {
+            "✍️ ${getString(R.string.dict_hw_matching_fmt, strokes.size)}"
+        }
         handwritingJob = viewLifecycleOwner.lifecycleScope.launch {
             val allEntries = appContainer.hskJsonLoader.loadDictionaryEntries(null)
             val result = HandwritingEngineRegistry.activeRecognizer.recognizeWithMultiCharSupport(
@@ -374,7 +378,7 @@ class PracticeFragment : Fragment() {
             bindingNow.llHwCandidates.removeAllViews()
 
             if (candidates.isEmpty()) {
-                bindingNow.tvHwEmptyHint.text = "Keep drawing strokes..."
+                bindingNow.tvHwEmptyHint.text = getString(R.string.dict_hw_keep_drawing)
                 bindingNow.tvHwEmptyHint.visibility = View.VISIBLE
                 return@launch
             }
@@ -383,9 +387,9 @@ class PracticeFragment : Fragment() {
             val isDev = appContainer.engineSettingsManager.devModeUnlocked.value
             val hwLatencySuffix = if (isDev) " (${result.inferenceLatencyMs}ms TFLite)" else ""
             bindingNow.tvHwStatus.text = if (requireContext().isModernTheme()) {
-                "Strokes: ${strokes.size} · Ready$hwLatencySuffix"
+                getString(R.string.dict_hw_ready_fmt, strokes.size, hwLatencySuffix)
             } else {
-                "✍️ Strokes: ${strokes.size} · Ready$hwLatencySuffix"
+                "✍️ ${getString(R.string.dict_hw_ready_fmt, strokes.size, hwLatencySuffix)}"
             }
 
             val ctx = requireContext()
@@ -439,7 +443,7 @@ class PracticeFragment : Fragment() {
                     bindingNow.etDictSearch.setText(nextQuery)
                     bindingNow.etDictSearch.setSelection(nextQuery.length)
                     bindingNow.canvasHandwritingSearch.clear()
-                    bindingNow.tvHwStatus.text = "✓ Added ${candidate.hanzi}"
+                    bindingNow.tvHwStatus.text = "✓ ${getString(R.string.dict_hw_added_fmt, candidate.hanzi)}"
                     executeSearch(immediate = true)
                 }
 
@@ -466,8 +470,8 @@ class PracticeFragment : Fragment() {
 
             val isModern = requireContext().isModernTheme()
             val levelDesc = when (filter) {
-                null -> "All HSK 1–9"
-                -1 -> if (isModern) "Weak Words" else "🎯 Weak Words (Mistakes)"
+                null -> getString(R.string.dict_chip_all)
+                -1 -> if (isModern) getString(R.string.dict_chip_weak) else "🎯 ${getString(R.string.dict_chip_weak)}"
                 in 1..6 -> "HSK $filter"
                 else -> "HSK 7–9"
             }
@@ -508,9 +512,9 @@ class PracticeFragment : Fragment() {
                 b.cardSentenceBreakdown.visibility = View.GONE
                 dictionaryAdapter.submitList(results.map { DictionaryListItem.Entry(it) })
                 b.tvDictCount.text = if (query.isBlank()) {
-                    "Showing ${results.size} words ($levelDesc) · Tap any word to listen & trace"
+                    getString(R.string.dict_count_show_fmt, results.size, levelDesc)
                 } else {
-                    "Found ${results.size} matches in $levelDesc · Tap any word to listen & trace"
+                    getString(R.string.dict_count_found_fmt, results.size, levelDesc)
                 }
                 updateEmptyState(results.isEmpty(), isWeakFilter = true)
                 return@launch
@@ -581,12 +585,10 @@ class PracticeFragment : Fragment() {
                 val entries = smartResponse.flatEntries
                 dictionaryAdapter.submitList(entries.map { DictionaryListItem.Entry(it) })
 
-                val countLabel = if (entries.size >= 120) {
-                    "Showing top ${entries.size} words ($levelDesc) · Type to search specific words"
-                } else if (query.isBlank()) {
-                    "Showing ${entries.size} words ($levelDesc) · Tap any word to evaluate & trace"
+                val countLabel = if (query.isBlank()) {
+                    getString(R.string.dict_count_show_fmt, entries.size, levelDesc)
                 } else {
-                    "Found ${entries.size} matches in $levelDesc · Tap any word to evaluate & trace"
+                    getString(R.string.dict_count_found_fmt, entries.size, levelDesc)
                 }
                 b.tvDictCount.text = countLabel
                 updateEmptyState(entries.isEmpty(), isWeakFilter = false)
@@ -597,11 +599,9 @@ class PracticeFragment : Fragment() {
     private fun updateEmptyState(isEmpty: Boolean, isWeakFilter: Boolean) {
         val b = _binding ?: return
         if (isEmpty) {
-            b.tvDictEmpty.text = if (isWeakFilter) {
-                "No weak words recorded yet! 🎉\nAny HSK words you miss during combat will automatically appear here for focused review."
-            } else {
-                "No matching HSK vocabulary found.\nTry searching a word (你好 / ni hao), a sentence (wo ai ni / 我爱你), or switch to Write Hanzi."
-            }
+            b.tvDictEmpty.text = getString(
+                if (isWeakFilter) R.string.dict_empty_weak else R.string.dict_empty
+            )
             b.tvDictEmpty.visibility = View.VISIBLE
             b.rvDictionary.visibility = View.GONE
         } else {

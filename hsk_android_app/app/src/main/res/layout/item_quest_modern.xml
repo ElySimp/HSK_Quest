@@ -108,7 +108,7 @@
         android:layout_height="38dp"
         android:minHeight="38dp"
         android:paddingHorizontal="6dp"
-        android:text="Claim"
+        android:text="@string/home_claim"
         android:textAllCaps="false"
         android:textSize="12sp"
         app:cornerRadius="19dp" />

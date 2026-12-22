@@ -173,12 +173,11 @@
             android:id="@+id/btn_item_action"
             style="@style/HqButton.Primary.Compact"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="38dp"
             android:layout_marginTop="4dp"
             android:maxLines="1"
-            android:minHeight="36dp"
+            android:minHeight="38dp"
             android:paddingHorizontal="12dp"
-            android:singleLine="true"
             android:textSize="11sp"
             tools:text="+ Add" />
 

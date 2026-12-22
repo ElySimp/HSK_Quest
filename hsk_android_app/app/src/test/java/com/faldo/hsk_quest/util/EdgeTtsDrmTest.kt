@@ -80,18 +80,21 @@ class EdgeTtsDrmTest {
         settings.setTtsVoiceGender(TtsVoiceGender.MALE)
         assertEquals(TtsVoiceGender.MALE, settings.ttsVoiceGender.value)
 
+        assertEquals(DevTtsEngineMode.FORCE_ANDROID, settings.devTtsEngineMode.value)
+        assertEquals(DevTtsEngineMode.FORCE_ANDROID, settings.effectiveTtsEngineMode())
+
         settings.onDevPasscodeVerified("hero")
         assertTrue(settings.devModeUnlocked.value)
         assertFalse(settings.isDevModeRevokedFor("hero"))
 
-        settings.setDevTtsEngineMode(DevTtsEngineMode.FORCE_ANDROID)
-        assertEquals(DevTtsEngineMode.FORCE_ANDROID, settings.effectiveTtsEngineMode())
+        settings.setDevTtsEngineMode(DevTtsEngineMode.FORCE_EDGE)
+        assertEquals(DevTtsEngineMode.FORCE_EDGE, settings.effectiveTtsEngineMode())
 
         settings.exitDevMode("hero")
         assertFalse(settings.devModeUnlocked.value)
         assertTrue(settings.isDevModeRevokedFor("hero"))
-        assertEquals(DevTtsEngineMode.AUTO, settings.devTtsEngineMode.value)
-        assertEquals(DevTtsEngineMode.AUTO, settings.effectiveTtsEngineMode())
+        assertEquals(DevTtsEngineMode.FORCE_ANDROID, settings.devTtsEngineMode.value)
+        assertEquals(DevTtsEngineMode.FORCE_ANDROID, settings.effectiveTtsEngineMode())
 
         settings.onDevPasscodeVerified("hero")
         assertTrue(settings.devModeUnlocked.value)

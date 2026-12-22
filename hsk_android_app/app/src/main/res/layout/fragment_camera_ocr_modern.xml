@@ -54,7 +54,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingHorizontal="14dp"
-                android:text="Back"
+                android:text="@string/back"
                 android:textColor="@color/modern_accent_ivory"
                 android:textSize="12.5sp" />
 
@@ -66,7 +66,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Hanzi Lens"
+                android:text="@string/ocr_title_modern"
                 android:textColor="@color/modern_text_primary"
                 android:textSize="16sp" />
 
@@ -82,7 +82,7 @@
                 android:fontFamily="@font/google_sans_bold"
                 android:gravity="center"
                 android:paddingHorizontal="11dp"
-                android:text="Dark Ink"
+                android:text="@string/ocr_dark_ink"
                 android:textColor="@color/modern_text_primary"
                 android:textSize="11sp" />
 
@@ -97,7 +97,7 @@
                 android:fontFamily="@font/google_sans_bold"
                 android:gravity="center"
                 android:paddingHorizontal="11dp"
-                android:text="Torch"
+                android:text="@string/ocr_torch"
                 android:textColor="@color/modern_text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -126,7 +126,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingHorizontal="14dp"
-                android:text="Retake"
+                android:text="@string/ocr_retake"
                 android:textColor="@color/modern_accent_ivory"
                 android:textSize="12.5sp" />
 
@@ -138,7 +138,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Lens Snapshot"
+                android:text="@string/ocr_lens_snapshot"
                 android:textColor="@color/modern_text_primary"
                 android:textSize="15sp" />
 
@@ -154,7 +154,7 @@
                 android:fontFamily="@font/google_sans_bold"
                 android:gravity="center"
                 android:paddingHorizontal="11dp"
-                android:text="Aa ON"
+                android:text="@string/ocr_pinyin_on"
                 android:textColor="@color/modern_jade"
                 android:textSize="11sp" />
 
@@ -169,7 +169,7 @@
                 android:fontFamily="@font/google_sans_bold"
                 android:gravity="center"
                 android:paddingHorizontal="11dp"
-                android:text="Copy"
+                android:text="@string/common_copy"
                 android:textColor="@color/modern_text_primary"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -188,7 +188,7 @@
             android:focusable="true"
             android:fontFamily="@font/google_sans_bold"
             android:gravity="center"
-            android:text="SCAN"
+            android:text="@string/ocr_scan"
             android:textColor="@color/modern_accent_ivory"
             android:textSize="11sp" />
 
@@ -219,7 +219,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="AI ROI"
+                android:text="@string/ocr_ai_roi"
                 android:textColor="@color/modern_text_muted"
                 android:textSize="9.5sp" />
         </LinearLayout>
@@ -240,7 +240,7 @@
                 style="@style/HqText.Title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Camera Access Needed"
+                android:text="@string/ocr_perm_title"
                 android:textColor="@color/modern_accent_ivory"
                 android:textSize="19sp" />
 
@@ -250,7 +250,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:text="Grant Camera permission to scan printed or handwritten Hanzi in real time."
+                android:text="@string/ocr_perm_sub"
                 android:textColor="@color/modern_text_secondary" />
 
             <com.google.android.material.button.MaterialButton
@@ -260,7 +260,7 @@
                 android:layout_height="46dp"
                 android:layout_marginTop="16dp"
                 android:paddingHorizontal="24dp"
-                android:text="Enable Camera"
+                android:text="@string/ocr_perm_enable"
                 android:textAllCaps="false"
                 app:cornerRadius="23dp" />
         </LinearLayout>
@@ -288,7 +288,7 @@
             android:fontFamily="@font/google_sans_bold"
             android:gravity="center"
             android:paddingHorizontal="13dp"
-            android:text="Auto"
+            android:text="@string/ocr_mode_auto"
             android:textColor="@color/modern_accent_ivory"
             android:textSize="12sp" />
 
@@ -302,7 +302,7 @@
             android:fontFamily="@font/google_sans_bold"
             android:gravity="center"
             android:paddingHorizontal="13dp"
-            android:text="1 Hanzi"
+            android:text="@string/ocr_mode_single"
             android:textColor="@color/modern_text_secondary"
             android:textSize="12sp" />
 
@@ -322,7 +322,7 @@
             android:fontFamily="@font/google_sans_bold"
             android:gravity="center"
             android:paddingHorizontal="11dp"
-            android:text="Box: M"
+            android:text="@string/ocr_box_m"
             android:textColor="@color/modern_text_secondary"
             android:textSize="12sp"
             android:visibility="gone" />
@@ -337,7 +337,7 @@
             android:fontFamily="@font/google_sans_bold"
             android:gravity="center"
             android:paddingHorizontal="13dp"
-            android:text="Freeze"
+            android:text="@string/ocr_freeze"
             android:textColor="@color/modern_jade"
             android:textSize="12sp" />
     </LinearLayout>
@@ -368,7 +368,7 @@
                 android:fontFamily="@font/google_sans_bold"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
-                android:text="Paused while reading · Tap Live to resume"
+                android:text="@string/ocr_paused_badge"
                 android:textColor="@color/modern_accent_ivory"
                 android:textSize="10.5sp"
                 android:visibility="gone"
@@ -408,7 +408,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Point camera at Chinese text"
+                        android:text="@string/ocr_point_hint"
                         android:textColor="@color/modern_jade"
                         android:textSize="17sp" />
 
@@ -418,7 +418,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Google ML Kit Chinese OCR (HSK 1-9)"
+                        android:text="@string/ocr_meta_mlkit"
                         android:textColor="@color/modern_text_muted"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -443,7 +443,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Real-time Pinyin and definition will appear here automatically."
+                android:text="@string/ocr_def_hint"
                 android:textColor="@color/modern_text_primary"
                 android:textSize="14sp" />
 
@@ -452,7 +452,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Word &amp; character breakdown (tap to inspect):"
+                android:text="@string/ocr_breakdown_label"
                 android:textColor="@color/modern_text_muted"
                 android:textSize="11sp" />
 
@@ -483,7 +483,7 @@
                     android:layout_height="44dp"
                     android:layout_weight="1"
                     android:enabled="false"
-                    android:text="Search Dictionary"
+                    android:text="@string/ocr_search_dict"
                     android:textAllCaps="false"
                     android:textSize="13sp"
                     app:cornerRadius="22dp" />
@@ -495,7 +495,7 @@
                     android:layout_height="44dp"
                     android:layout_marginStart="8dp"
                     android:paddingHorizontal="14dp"
-                    android:text="Full Line"
+                    android:text="@string/ocr_full_line"
                     android:textAllCaps="false"
                     android:textColor="@color/modern_accent_ivory"
                     android:textSize="12.5sp"

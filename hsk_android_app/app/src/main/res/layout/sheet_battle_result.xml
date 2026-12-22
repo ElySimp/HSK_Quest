@@ -102,7 +102,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="XP Earned"
+                android:text="@string/battle_xp_earned"
                 android:textColor="@color/hq_text_muted"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -126,7 +126,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Coins"
+                android:text="@string/battle_coins"
                 android:textColor="@color/hq_text_muted"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -150,7 +150,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Damage"
+                android:text="@string/battle_damage"
                 android:textColor="@color/hq_text_muted"
                 android:textSize="11sp" />
         </LinearLayout>

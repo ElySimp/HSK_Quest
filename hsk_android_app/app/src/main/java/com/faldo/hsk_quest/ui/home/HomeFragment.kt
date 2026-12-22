@@ -549,7 +549,7 @@ class HomeFragment : Fragment() {
         val stats = (viewModel.state.value as? HomeViewModel.UiState.Loaded)?.player?.stats
         if (stats != null) {
             sheetBinding.tvSheetBagHp.text = if (isModern) {
-                "HP ${stats.hp}/${stats.maxHp}"
+                ctx.getString(R.string.bag_hp_pill_fmt, stats.hp, stats.maxHp)
             } else {
                 "❤️ ${stats.hp}/${stats.maxHp} HP"
             }

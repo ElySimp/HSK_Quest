@@ -39,7 +39,7 @@
                 android:focusable="true"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
-                android:text="🔊 Listen"
+                android:text="@string/tr_listen_btn"
                 android:textColor="@color/modern_accent_ivory"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -54,7 +54,7 @@
                 android:focusable="true"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
-                android:text="Copy"
+                android:text="@string/common_copy"
                 android:textColor="@color/modern_text_secondary"
                 android:textSize="11sp"
                 android:textStyle="bold" />

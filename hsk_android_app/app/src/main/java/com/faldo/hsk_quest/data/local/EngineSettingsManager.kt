@@ -2,6 +2,8 @@ package com.faldo.hsk_quest.data.local
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import com.faldo.hsk_quest.engine.QuestionEngineMode
 import com.faldo.hsk_quest.engine.ResolvedQuestionEngine
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +19,27 @@ enum class UiThemeMode(val id: String) {
     companion object {
         fun fromId(raw: String?): UiThemeMode {
             return entries.firstOrNull { it.id.equals(raw?.trim(), ignoreCase = true) } ?: MODERN
+        }
+    }
+}
+
+enum class AppLanguageMode(val id: String, val languageTag: String) {
+    SYSTEM("system", ""),
+    ENGLISH("en", "en"),
+    CHINESE("zh", "zh-CN");
+
+    companion object {
+        fun fromId(raw: String?): AppLanguageMode {
+            return entries.firstOrNull { it.id.equals(raw?.trim(), ignoreCase = true) } ?: SYSTEM
+        }
+
+        fun fromLocaleTags(tags: String?): AppLanguageMode {
+            val clean = tags?.trim().orEmpty()
+            return when {
+                clean.isEmpty() -> SYSTEM
+                clean.startsWith("zh", ignoreCase = true) -> CHINESE
+                else -> ENGLISH
+            }
         }
     }
 }
@@ -39,7 +62,7 @@ enum class DevTtsEngineMode(val id: String) {
 
     companion object {
         fun fromId(raw: String?): DevTtsEngineMode {
-            return entries.firstOrNull { it.id.equals(raw?.trim(), ignoreCase = true) } ?: AUTO
+            return entries.firstOrNull { it.id.equals(raw?.trim(), ignoreCase = true) } ?: FORCE_ANDROID
         }
     }
 }
@@ -116,7 +139,7 @@ class EngineSettingsManager private constructor(
     val ttsVoiceGender: StateFlow<TtsVoiceGender> = _ttsVoiceGender.asStateFlow()
 
     private val _devTtsEngineMode = MutableStateFlow(
-        DevTtsEngineMode.fromId(prefs?.getString(KEY_DEV_TTS_ENGINE_MODE, DevTtsEngineMode.AUTO.id))
+        DevTtsEngineMode.fromId(prefs?.getString(KEY_DEV_TTS_ENGINE_MODE, DevTtsEngineMode.FORCE_ANDROID.id))
     )
     val devTtsEngineMode: StateFlow<DevTtsEngineMode> = _devTtsEngineMode.asStateFlow()
 
@@ -170,6 +193,11 @@ class EngineSettingsManager private constructor(
     )
     val uiThemeMode: StateFlow<UiThemeMode> = _uiThemeMode.asStateFlow()
 
+    private val _appLanguageMode = MutableStateFlow(
+        AppLanguageMode.fromId(prefs?.getString(KEY_APP_LANGUAGE_MODE, AppLanguageMode.SYSTEM.id))
+    )
+    val appLanguageMode: StateFlow<AppLanguageMode> = _appLanguageMode.asStateFlow()
+
     private val _toneColorsEnabled = MutableStateFlow(
         prefs?.getBoolean(KEY_TONE_COLORS_ENABLED, true) ?: true
     )
@@ -218,7 +246,7 @@ class EngineSettingsManager private constructor(
     }
 
     fun effectiveTtsEngineMode(): DevTtsEngineMode {
-        return if (_devModeUnlocked.value) _devTtsEngineMode.value else DevTtsEngineMode.AUTO
+        return if (_devModeUnlocked.value) _devTtsEngineMode.value else DevTtsEngineMode.FORCE_ANDROID
     }
 
     fun isEdgeTtsLockedForVersion(currentVersionCode: Int): Boolean {
@@ -296,6 +324,29 @@ class EngineSettingsManager private constructor(
         _uiThemeMode.value = mode
     }
 
+    fun setAppLanguageMode(mode: AppLanguageMode) {
+        prefs?.edit()?.putString(KEY_APP_LANGUAGE_MODE, mode.id)?.apply()
+        _appLanguageMode.value = mode
+    }
+
+    fun applyAppLanguage(mode: AppLanguageMode) {
+        setAppLanguageMode(mode)
+        val localeList = if (mode == AppLanguageMode.SYSTEM) {
+            LocaleListCompat.getEmptyLocaleList()
+        } else {
+            LocaleListCompat.forLanguageTags(mode.languageTag)
+        }
+        AppCompatDelegate.setApplicationLocales(localeList)
+    }
+
+    fun syncAppLanguageFromDelegate() {
+        val currentTags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        val resolved = AppLanguageMode.fromLocaleTags(currentTags)
+        if (_appLanguageMode.value != resolved) {
+            setAppLanguageMode(resolved)
+        }
+    }
+
     fun setToneColorsEnabled(enabled: Boolean) {
         prefs?.edit()?.putBoolean(KEY_TONE_COLORS_ENABLED, enabled)?.apply()
         _toneColorsEnabled.value = enabled
@@ -354,7 +405,7 @@ class EngineSettingsManager private constructor(
         inMemoryDevRevoked[normalized] = true
         prefs?.edit()?.putBoolean("$KEY_DEV_MODE_REVOKED_PREFIX$normalized", true)?.apply()
         setDevModeUnlocked(normalized, false)
-        setDevTtsEngineMode(DevTtsEngineMode.AUTO)
+        setDevTtsEngineMode(DevTtsEngineMode.FORCE_ANDROID)
     }
 
     fun clearDevModeRevoked(username: String) {
@@ -484,6 +535,7 @@ class EngineSettingsManager private constructor(
         private const val KEY_SNOWFALL_ENABLED = "snowfall_enabled"
         private const val KEY_KEEP_SCREEN_AWAKE = "keep_screen_awake"
         private const val KEY_UI_THEME_MODE = "ui_theme_mode"
+        private const val KEY_APP_LANGUAGE_MODE = "app_language_mode"
         private const val KEY_TONE_COLORS_ENABLED = "tone_colors_enabled"
         private const val KEY_MODERN_HOME_GUIDE_DISMISSED = "modern_home_guide_dismissed"
         private const val KEY_DEV_MODE_PREFIX = "dev_mode_unlocked_"

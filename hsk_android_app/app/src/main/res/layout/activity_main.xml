@@ -83,7 +83,7 @@
                 android:layout_height="38dp"
                 android:background="@drawable/bg_modern_circle_btn"
                 android:clickable="true"
-                android:contentDescription="Back"
+                android:contentDescription="@string/back"
                 android:focusable="true">
 
                 <ImageView
@@ -202,7 +202,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:includeFontPadding="false"
-                        android:text="Home"
+                        android:text="@string/dock_home"
                         android:textSize="10.5sp" />
                 </LinearLayout>
 
@@ -229,7 +229,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:includeFontPadding="false"
-                        android:text="Realms"
+                        android:text="@string/dock_realms"
                         android:textSize="10.5sp" />
                 </LinearLayout>
 
@@ -256,7 +256,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:includeFontPadding="false"
-                        android:text="Studio"
+                        android:text="@string/dock_studio"
                         android:textSize="10.5sp" />
                 </LinearLayout>
 
@@ -283,7 +283,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:includeFontPadding="false"
-                        android:text="Pet"
+                        android:text="@string/dock_pet"
                         android:textSize="10.5sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -295,7 +295,7 @@
                 android:layout_marginStart="10dp"
                 android:background="@drawable/bg_modern_dock_capsule"
                 android:clickable="true"
-                android:contentDescription="All Spaces"
+                android:contentDescription="@string/dock_all_spaces"
                 android:focusable="true">
 
                 <ImageView

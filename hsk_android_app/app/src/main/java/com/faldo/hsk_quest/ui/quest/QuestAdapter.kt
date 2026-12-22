@@ -16,6 +16,7 @@ import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrColor
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrRes
+import com.faldo.hsk_quest.util.UiLocaleMapper
 
 /**
  * Adapter rendering today's Daily Quests, live progress bars, Diamond/Coin rewards, and claim actions.
@@ -83,21 +84,21 @@ class QuestAdapter(
             val progress = quest.progress.coerceIn(0, target)
 
             binding.tvQuestIcon.text = quest.icon.ifBlank { "📜" }
-            binding.tvQuestTitle.text = quest.title
-            binding.tvQuestDesc.text = quest.description
+            binding.tvQuestTitle.text = UiLocaleMapper.dailyQuestTitle(ctx, quest.questKey, target, quest.title)
+            binding.tvQuestDesc.text = UiLocaleMapper.dailyQuestDesc(ctx, quest.questKey, target, quest.description)
             binding.progressQuest.max = target
             binding.progressQuest.progress = progress
             binding.tvQuestProgress.text = "$progress / $target"
 
             binding.tvQuestRewards.text = buildString {
                 if (quest.rewardDiamonds > 0) {
-                    append(if (isModern) "+${quest.rewardDiamonds} Gems" else "+${quest.rewardDiamonds} 💎")
+                    append(if (isModern) ctx.getString(R.string.quest_rewards_gems_fmt, quest.rewardDiamonds) else "+${quest.rewardDiamonds} 💎")
                 }
                 if (quest.rewardDiamonds > 0 && quest.rewardCoins > 0) {
                     append(if (isModern) " · " else "   ")
                 }
                 if (quest.rewardCoins > 0) {
-                    append(if (isModern) "+${quest.rewardCoins} Coins" else "+${quest.rewardCoins} 🪙")
+                    append(if (isModern) ctx.getString(R.string.quest_rewards_coins_fmt, quest.rewardCoins) else "+${quest.rewardCoins} 🪙")
                 }
             }
 
@@ -139,7 +140,7 @@ class QuestAdapter(
                     binding.progressQuest.setIndicatorColor(
                         ContextCompat.getColor(ctx, if (isModern) R.color.modern_jade else R.color.hq_jade)
                     )
-                    binding.btnQuestClaim.text = if (isModern) "Claimed" else "Claimed ✓"
+                    binding.btnQuestClaim.text = if (isModern) ctx.getString(R.string.quest_claimed) else "${ctx.getString(R.string.quest_claimed)} ✓"
                     binding.btnQuestClaim.isEnabled = false
                     binding.btnQuestClaim.setOnClickListener(null)
                     binding.btnQuestClaim.backgroundTintList = ColorStateList.valueOf(
@@ -160,7 +161,7 @@ class QuestAdapter(
                     )
                     binding.cardQuestRoot.alpha = 1.0f
                     binding.progressQuest.setIndicatorColor(accentColor)
-                    binding.btnQuestClaim.text = if (isBusyThis) "..." else "Claim"
+                    binding.btnQuestClaim.text = if (isBusyThis) "…" else ctx.getString(R.string.home_claim)
                     binding.btnQuestClaim.isEnabled = !isBusyThis
                     binding.btnQuestClaim.backgroundTintList = ColorStateList.valueOf(accentColor)
                     binding.btnQuestClaim.setTextColor(ContextCompat.getColor(ctx, R.color.hq_bg_deep))
@@ -174,7 +175,7 @@ class QuestAdapter(
                     binding.progressQuest.setIndicatorColor(
                         ContextCompat.getColor(ctx, if (isModern) R.color.modern_sky else R.color.hq_sky)
                     )
-                    binding.btnQuestClaim.text = if (isModern) "Go ›" else "Go →"
+                    binding.btnQuestClaim.text = if (isModern) ctx.getString(R.string.quest_go) else "Go →"
                     binding.btnQuestClaim.isEnabled = true
                     binding.btnQuestClaim.setOnClickListener { onGoClick(quest) }
                     binding.btnQuestClaim.backgroundTintList = ColorStateList.valueOf(

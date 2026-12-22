@@ -42,7 +42,7 @@
                     style="@style/HqText.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Activity &amp; Sync Log"
+                    android:text="@string/notif_header"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="18sp" />
 
@@ -70,7 +70,7 @@
                 android:layout_height="40dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:text="Sync Pending"
+                android:text="@string/notif_sync_pending"
                 android:textAllCaps="false"
                 android:textSize="12.5sp"
                 app:cornerRadius="20dp" />
@@ -81,7 +81,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
                 android:paddingHorizontal="16dp"
-                android:text="Clear All"
+                android:text="@string/notif_clear_all"
                 android:textAllCaps="false"
                 android:textColor="@color/modern_text_secondary"
                 android:textSize="12.5sp"
@@ -105,7 +105,7 @@
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:padding="28dp"
-            android:text="No alerts yet.\nOffline battles, sync retries, and verification notices will appear here."
+            android:text="@string/notif_empty"
             android:textColor="@color/modern_text_secondary"
             android:textSize="13sp"
             android:visibility="gone"

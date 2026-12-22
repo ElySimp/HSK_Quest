@@ -71,10 +71,10 @@ class SplashFragment : Fragment() {
         offlineDialog?.dismiss()
         offlineDialog = ModernDialogHelper.createConfirmDialog(
             context = requireContext(),
-            title = "No Internet Connection",
-            message = "Please connect to the internet to sync your MaoCAT progress.",
-            positiveText = "Retry",
-            negativeText = if (hasSession) "Continue Offline" else null,
+            title = getString(R.string.common_no_internet_title),
+            message = getString(R.string.splash_offline_msg),
+            positiveText = getString(R.string.common_retry),
+            negativeText = if (hasSession) getString(R.string.common_continue_offline) else null,
             iconRes = R.drawable.ic_modern_info,
             iconTintRes = R.color.modern_sky,
             cancelable = false,

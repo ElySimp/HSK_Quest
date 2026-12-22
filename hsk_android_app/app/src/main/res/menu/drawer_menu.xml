@@ -51,7 +51,7 @@
                 android:id="@+id/translatorFragment"
                 android:checkable="true"
                 android:icon="@drawable/ic_modern_translate"
-                android:title="AI Translator" />
+                android:title="@string/nav_translator" />
             <item
                 android:id="@+id/leaderboardFragment"
                 android:checkable="true"

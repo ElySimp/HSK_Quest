@@ -50,7 +50,7 @@
                     style="@style/HqText.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Studio Preferences"
+                    android:text="@string/settings_title"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="22sp" />
 
@@ -59,7 +59,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Theme atmosphere, Mandarin audio, and battle comfort"
+                    android:text="@string/settings_subtitle"
                     android:textColor="@color/modern_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -73,7 +73,7 @@
             android:layout_marginBottom="8dp"
             android:fontFamily="@font/google_sans_bold"
             android:letterSpacing="0.08"
-            android:text="APPEARANCE"
+            android:text="@string/settings_section_appearance"
             android:textColor="@color/modern_text_muted"
             android:textSize="11sp" />
 
@@ -89,7 +89,84 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/google_sans_bold"
-                android:text="Visual Theme"
+                android:text="@string/settings_language_title"
+                android:textColor="@color/modern_text_primary"
+                android:textSize="15sp" />
+
+            <TextView
+                style="@style/HqText.Subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="10dp"
+                android:text="@string/settings_language_sub"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="11.5sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_lang_system"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="42dp"
+                    android:paddingHorizontal="6dp"
+                    android:text="@string/settings_lang_system"
+                    android:textAllCaps="false"
+                    android:textSize="11.5sp"
+                    app:cornerRadius="21dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_lang_english"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="42dp"
+                    android:paddingHorizontal="6dp"
+                    android:text="@string/settings_lang_en"
+                    android:textAllCaps="false"
+                    android:textSize="11.5sp"
+                    app:cornerRadius="21dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_lang_chinese"
+                    style="@style/HqButton.Outlined.Compact"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minHeight="42dp"
+                    android:paddingHorizontal="6dp"
+                    android:text="@string/settings_lang_zh"
+                    android:textAllCaps="false"
+                    android:textSize="11.5sp"
+                    app:cornerRadius="21dp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="14dp"
+                android:background="@color/modern_hairline" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/google_sans_bold"
+                android:text="@string/settings_theme_title"
                 android:textColor="@color/modern_text_primary"
                 android:textSize="15sp" />
 
@@ -99,7 +176,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:layout_marginBottom="12dp"
-                android:text="Switch immediately between Imperial RPG and Obsidian Glass"
+                android:text="@string/settings_theme_sub"
                 android:textColor="@color/modern_text_secondary"
                 android:textSize="11.5sp" />
 
@@ -125,7 +202,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Legacy RPG"
+                        android:text="@string/settings_theme_legacy"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="13.5sp" />
 
@@ -133,7 +210,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Classic Imperial ink &amp; gold"
+                        android:text="@string/settings_theme_legacy_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11sp" />
 
@@ -144,7 +221,7 @@
                         android:layout_marginTop="8dp"
                         android:fontFamily="@font/google_sans_bold"
                         android:letterSpacing="0.06"
-                        android:text="SELECT"
+                        android:text="@string/common_select"
                         android:textColor="@color/modern_text_muted"
                         android:textSize="10.5sp" />
                 </LinearLayout>
@@ -165,7 +242,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Modern Glass"
+                        android:text="@string/settings_theme_modern"
                         android:textColor="@color/modern_accent_ivory"
                         android:textSize="13.5sp" />
 
@@ -173,7 +250,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Obsidian blur &amp; motion"
+                        android:text="@string/settings_theme_modern_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11sp" />
 
@@ -184,7 +261,7 @@
                         android:layout_marginTop="8dp"
                         android:fontFamily="@font/google_sans_bold"
                         android:letterSpacing="0.06"
-                        android:text="ACTIVE"
+                        android:text="@string/common_active"
                         android:textColor="@color/modern_accent_ivory"
                         android:textSize="10.5sp" />
                 </LinearLayout>
@@ -213,7 +290,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Mandarin Tone Color Coding"
+                        android:text="@string/settings_tone_colors_title"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="14sp" />
 
@@ -221,7 +298,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Tint Hanzi and Pinyin syllables by vocal tone (1-4)"
+                        android:text="@string/settings_tone_colors_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -255,7 +332,7 @@
             android:layout_marginBottom="8dp"
             android:fontFamily="@font/google_sans_bold"
             android:letterSpacing="0.08"
-            android:text="AUDIO &amp; MANDARIN VOICE"
+            android:text="@string/settings_section_audio"
             android:textColor="@color/modern_text_muted"
             android:textSize="11sp" />
 
@@ -284,7 +361,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Sound Effects"
+                        android:text="@string/settings_sfx_title"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="14sp" />
 
@@ -292,7 +369,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Combat strikes, rewards, and card taps"
+                        android:text="@string/settings_sfx_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -321,7 +398,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="SFX Volume"
+                        android:text="@string/settings_sfx_volume"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="12sp" />
 
@@ -346,7 +423,7 @@
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:paddingHorizontal="12dp"
-                        android:text="Test"
+                        android:text="@string/common_test"
                         android:textColor="@color/modern_accent_ivory"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -382,7 +459,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:fontFamily="@font/google_sans_bold"
-                    android:text="Mandarin Voice Volume"
+                    android:text="@string/settings_tts_volume"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="14sp" />
 
@@ -421,7 +498,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:fontFamily="@font/google_sans_bold"
-                    android:text="Mandarin Speech Speed"
+                    android:text="@string/settings_tts_speed"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="14sp" />
 
@@ -446,7 +523,7 @@
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:paddingHorizontal="12dp"
-                    android:text="Preview"
+                    android:text="@string/common_preview"
                     android:textColor="@color/modern_sky"
                     android:textSize="11.5sp" />
             </LinearLayout>
@@ -480,8 +557,7 @@
                     android:maxLines="1"
                     android:minHeight="40dp"
                     android:paddingHorizontal="6dp"
-                    android:singleLine="true"
-                    android:text="Slow 0.7×"
+                    android:text="@string/settings_tts_slow"
                     android:textAllCaps="false"
                     android:textSize="11sp"
                     app:cornerRadius="20dp" />
@@ -497,8 +573,7 @@
                     android:maxLines="1"
                     android:minHeight="40dp"
                     android:paddingHorizontal="6dp"
-                    android:singleLine="true"
-                    android:text="Normal 0.85×"
+                    android:text="@string/settings_tts_normal"
                     android:textAllCaps="false"
                     android:textSize="11sp"
                     app:cornerRadius="20dp" />
@@ -513,8 +588,7 @@
                     android:maxLines="1"
                     android:minHeight="40dp"
                     android:paddingHorizontal="6dp"
-                    android:singleLine="true"
-                    android:text="Fast 1.0×"
+                    android:text="@string/settings_tts_fast"
                     android:textAllCaps="false"
                     android:textSize="11sp"
                     app:cornerRadius="20dp" />
@@ -530,7 +604,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/google_sans_bold"
-                android:text="Mandarin Voice"
+                android:text="@string/settings_tts_voice_title"
                 android:textColor="@color/modern_text_primary"
                 android:textSize="14sp" />
 
@@ -538,7 +612,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="EdgeTTS 24 kHz online with upgraded native fallback"
+                android:text="@string/settings_tts_voice_sub"
                 android:textColor="@color/modern_text_secondary"
                 android:textSize="11.5sp" />
 
@@ -559,8 +633,7 @@
                     android:maxLines="1"
                     android:minHeight="40dp"
                     android:paddingHorizontal="8dp"
-                    android:singleLine="true"
-                    android:text="Female · Xiaoxiao"
+                    android:text="@string/settings_tts_female"
                     android:textAllCaps="false"
                     android:textSize="11.5sp"
                     app:cornerRadius="20dp" />
@@ -576,8 +649,7 @@
                     android:maxLines="1"
                     android:minHeight="40dp"
                     android:paddingHorizontal="8dp"
-                    android:singleLine="true"
-                    android:text="Male · Yunxi"
+                    android:text="@string/settings_tts_male"
                     android:textAllCaps="false"
                     android:textSize="11.5sp"
                     app:cornerRadius="20dp" />
@@ -592,7 +664,7 @@
             android:layout_marginBottom="8dp"
             android:fontFamily="@font/google_sans_bold"
             android:letterSpacing="0.08"
-            android:text="COMBAT &amp; ACCESSIBILITY"
+            android:text="@string/settings_section_combat"
             android:textColor="@color/modern_text_muted"
             android:textSize="11sp" />
 
@@ -621,14 +693,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Speaking Challenges"
+                        android:text="@string/settings_speaking_title"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="14sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Include microphone pronunciation turns in quests"
+                        android:text="@string/settings_speaking_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -663,14 +735,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Auto-Play Listening Prompts"
+                        android:text="@string/settings_autoplay_title"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="14sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Play Mandarin audio automatically when listening turns start"
+                        android:text="@string/settings_autoplay_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -705,14 +777,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Tactile Haptics"
+                        android:text="@string/settings_haptics_title"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="14sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Subtle vibration feedback on button springs &amp; hits"
+                        android:text="@string/settings_haptics_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -747,14 +819,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Reduced Motion"
+                        android:text="@string/settings_reduced_motion_title"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="14sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Calm screen transitions and disable battle shake"
+                        android:text="@string/settings_reduced_motion_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -789,14 +861,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Ambient Snowfall"
+                        android:text="@string/settings_snowfall_title"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="14sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Gentle drifting snow across relaxed Modern screens"
+                        android:text="@string/settings_snowfall_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -831,14 +903,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Keep Screen Awake During Battle"
+                        android:text="@string/settings_keep_awake_title"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="14sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Prevent display sleep while reading long sentences"
+                        android:text="@string/settings_keep_awake_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -857,7 +929,7 @@
             android:layout_width="match_parent"
             android:layout_height="46dp"
             android:layout_marginBottom="18dp"
-            android:text="Reset Preferences to Defaults"
+            android:text="@string/settings_reset_btn"
             android:textAllCaps="false"
             android:textColor="@color/modern_text_secondary"
             android:textSize="13sp"
@@ -898,7 +970,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Research &amp; Developer Mode"
+                        android:text="@string/dev_title"
                         android:textColor="@color/modern_violet"
                         android:textSize="14.5sp" />
 
@@ -915,13 +987,14 @@
                     android:id="@+id/btn_lock_dev_mode"
                     style="@style/HqButton.Outlined.Compact"
                     android:layout_width="wrap_content"
-                    android:layout_height="34dp"
+                    android:layout_height="38dp"
+                    android:minHeight="38dp"
                     android:paddingHorizontal="12dp"
-                    android:text="Exit Dev"
+                    android:text="@string/dev_exit_btn"
                     android:textAllCaps="false"
                     android:textColor="@color/modern_crimson"
                     android:textSize="11.5sp"
-                    app:cornerRadius="17dp" />
+                    app:cornerRadius="19dp" />
             </LinearLayout>
 
             <TextView
@@ -930,7 +1003,7 @@
                 android:layout_marginTop="14dp"
                 android:layout_marginBottom="8dp"
                 android:fontFamily="@font/google_sans_bold"
-                android:text="Question Selection Engine"
+                android:text="@string/dev_question_engine"
                 android:textColor="@color/modern_text_primary"
                 android:textSize="13sp" />
 
@@ -966,14 +1039,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Engine A: Rule-Based Leitner"
+                        android:text="@string/dev_engine_a"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="13sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Deterministic mastery bucket scheduling"
+                        android:text="@string/dev_engine_a_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -1019,14 +1092,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/google_sans_bold"
-                        android:text="Engine B: Neural ML CAT"
+                        android:text="@string/dev_engine_b"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="13sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Adaptive item-response difficulty policy"
+                        android:text="@string/dev_engine_b_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -1053,7 +1126,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="On-device ML CAT model unavailable; running Engine A Rule-Based fallback."
+                    android:text="@string/dev_ml_fallback_notice"
                     android:textColor="@color/modern_text_secondary"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -1074,7 +1147,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Handwriting AI"
+                    android:text="@string/dev_handwriting_ai"
                     android:textColor="@color/modern_text_secondary"
                     android:textSize="12sp" />
 
@@ -1098,7 +1171,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Speaking Tone AI"
+                    android:text="@string/dev_speaking_ai"
                     android:textColor="@color/modern_text_secondary"
                     android:textSize="12sp" />
 
@@ -1121,7 +1194,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/google_sans_bold"
-                android:text="Voice Engine (Dev Override)"
+                android:text="@string/dev_voice_override_title"
                 android:textColor="@color/modern_text_primary"
                 android:textSize="13sp" />
 
@@ -1144,65 +1217,62 @@
                     android:id="@+id/btn_dev_tts_auto"
                     style="@style/HqButton.Outlined.Compact"
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
+                    android:layout_height="40dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:minHeight="38dp"
+                    android:minHeight="40dp"
                     android:paddingHorizontal="6dp"
-                    android:singleLine="true"
-                    android:text="Auto"
+                    android:text="@string/dev_voice_auto"
                     android:textAllCaps="false"
                     android:textSize="11sp"
-                    app:cornerRadius="19dp" />
+                    app:cornerRadius="20dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_dev_tts_edge"
                     style="@style/HqButton.Outlined.Compact"
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
+                    android:layout_height="40dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:minHeight="38dp"
+                    android:minHeight="40dp"
                     android:paddingHorizontal="6dp"
-                    android:singleLine="true"
-                    android:text="EdgeTTS"
+                    android:text="@string/dev_voice_edge"
                     android:textAllCaps="false"
                     android:textSize="11sp"
-                    app:cornerRadius="19dp" />
+                    app:cornerRadius="20dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_dev_tts_android"
                     style="@style/HqButton.Outlined.Compact"
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
+                    android:layout_height="40dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:minHeight="38dp"
+                    android:minHeight="40dp"
                     android:paddingHorizontal="6dp"
-                    android:singleLine="true"
-                    android:text="Upgraded"
+                    android:text="@string/dev_voice_android"
                     android:textAllCaps="false"
                     android:textSize="11sp"
-                    app:cornerRadius="19dp" />
+                    app:cornerRadius="20dp" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_dev_tts_reset_lock"
                 style="@style/HqButton.Outlined.Compact"
                 android:layout_width="match_parent"
-                android:layout_height="36dp"
+                android:layout_height="38dp"
                 android:layout_marginTop="8dp"
-                android:minHeight="36dp"
-                android:text="Reset EdgeTTS Lock &amp; Cache"
+                android:minHeight="38dp"
+                android:text="@string/dev_voice_reset_lock"
                 android:textAllCaps="false"
                 android:textColor="@color/modern_text_secondary"
                 android:textSize="11sp"
-                app:cornerRadius="18dp" />
+                app:cornerRadius="19dp" />
 
             <View
                 android:layout_width="match_parent"
@@ -1223,7 +1293,7 @@
                 style="@style/HqInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Custom Server URL">
+                android:hint="@string/dev_custom_server_hint">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_custom_server_url"
@@ -1249,7 +1319,7 @@
                     android:layout_height="40dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:text="Reset URL"
+                    android:text="@string/dev_reset_url"
                     android:textAllCaps="false"
                     android:textSize="12sp"
                     app:cornerRadius="20dp" />
@@ -1261,7 +1331,7 @@
                     android:layout_height="40dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:text="Apply URL"
+                    android:text="@string/dev_apply_url"
                     android:textAllCaps="false"
                     android:textSize="12sp"
                     app:cornerRadius="20dp" />
@@ -1276,7 +1346,7 @@
             android:layout_marginBottom="8dp"
             android:fontFamily="@font/google_sans_bold"
             android:letterSpacing="0.08"
-            android:text="CLOUD SAVE &amp; SYNC"
+            android:text="@string/settings_section_cloud_sync"
             android:textColor="@color/modern_text_muted"
             android:textSize="11sp" />
 
@@ -1300,7 +1370,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/google_sans_bold"
-                    android:text="Cloud Verification Queue"
+                    android:text="@string/settings_cloud_queue_title"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="14sp" />
 
@@ -1309,7 +1379,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="All local saves synced"
+                    android:text="@string/common_all_synced"
                     android:textColor="@color/modern_text_secondary"
                     android:textSize="11.5sp" />
             </LinearLayout>
@@ -1321,7 +1391,7 @@
                 android:layout_height="38dp"
                 android:minHeight="38dp"
                 android:paddingHorizontal="14dp"
-                android:text="Sync Now"
+                android:text="@string/common_sync_now"
                 android:textAllCaps="false"
                 android:textSize="12sp"
                 app:cornerRadius="19dp" />
@@ -1335,7 +1405,7 @@
             android:layout_marginBottom="8dp"
             android:fontFamily="@font/google_sans_bold"
             android:letterSpacing="0.08"
-            android:text="APP UPDATES"
+            android:text="@string/settings_section_updates"
             android:textColor="@color/modern_text_muted"
             android:textSize="11sp" />
 
@@ -1375,7 +1445,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Check GitHub Releases for newer MaoCAT builds"
+                        android:text="@string/settings_update_default_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -1387,7 +1457,7 @@
                     android:layout_height="38dp"
                     android:minHeight="38dp"
                     android:paddingHorizontal="12dp"
-                    android:text="Check Update"
+                    android:text="@string/settings_update_check_btn"
                     android:textAllCaps="false"
                     android:textSize="12sp"
                     app:cornerRadius="19dp" />
@@ -1439,7 +1509,7 @@
                     android:layout_height="40dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:text="Install Here"
+                    android:text="@string/settings_update_install_here"
                     android:textAllCaps="false"
                     android:textSize="12sp"
                     app:cornerRadius="20dp" />
@@ -1451,7 +1521,7 @@
                     android:layout_height="40dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:text="Open GitHub"
+                    android:text="@string/settings_update_open_github"
                     android:textAllCaps="false"
                     android:textSize="12sp"
                     app:cornerRadius="20dp" />

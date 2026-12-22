@@ -144,7 +144,7 @@
                 android:background="@drawable/bg_modern_pill"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="5dp"
-                android:text="Offline Mode · Progress syncs automatically"
+                android:text="@string/home_offline_modern"
                 android:textColor="@color/modern_accent_ivory"
                 android:textSize="11.5sp"
                 android:visibility="gone" />
@@ -302,7 +302,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:text="Tap to summon a companion"
+                            android:text="@string/home_pet_summon_prompt"
                             android:textColor="@color/modern_text_secondary"
                             android:textSize="12.5sp" />
                     </LinearLayout>
@@ -421,7 +421,7 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:layout_gravity="center"
-                        android:contentDescription="Hero Vitality"
+                        android:contentDescription="@string/home_hero_vitality"
                         android:src="@drawable/ic_modern_heart_glow" />
                 </FrameLayout>
 
@@ -443,7 +443,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Hero Vitality"
+                            android:text="@string/home_hero_vitality"
                             android:textColor="@color/modern_text_primary"
                             android:textSize="13.5sp" />
 
@@ -488,7 +488,7 @@
                     android:minWidth="74dp"
                     android:minHeight="36dp"
                     android:paddingHorizontal="12dp"
-                    android:text="Heal"
+                    android:text="@string/home_heal"
                     android:textAllCaps="false"
                     android:textColor="@color/modern_accent_ivory"
                     android:textSize="12sp"
@@ -530,7 +530,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:text="Quick Studio Guide"
+                        android:text="@string/home_guide_title"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="14sp" />
 
@@ -538,14 +538,14 @@
                         android:id="@+id/btn_modern_guide_dismiss"
                         style="@style/HqButton.Primary.Compact"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="36dp"
                         android:minWidth="68dp"
-                        android:minHeight="32dp"
+                        android:minHeight="36dp"
                         android:paddingHorizontal="14dp"
-                        android:text="Got it"
+                        android:text="@string/common_got_it"
                         android:textAllCaps="false"
                         android:textSize="11.5sp"
-                        app:cornerRadius="16dp" />
+                        app:cornerRadius="18dp" />
                 </LinearLayout>
 
                 <TextView
@@ -556,7 +556,7 @@
                     android:drawablePadding="8dp"
                     android:drawableStart="@drawable/ic_modern_heal_plus"
                     android:gravity="center_vertical"
-                    android:text="Watch your Hero Vitality bar above &amp; tap Heal before tough fights."
+                    android:text="@string/home_guide_tip_1"
                     android:textColor="@color/modern_text_secondary"
                     android:textSize="11.5sp" />
 
@@ -568,7 +568,7 @@
                     android:drawablePadding="8dp"
                     android:drawableStart="@drawable/ic_modern_apps"
                     android:gravity="center_vertical"
-                    android:text="Tap the grid orb at bottom-right to open Quests, Summon, Market &amp; League."
+                    android:text="@string/home_guide_tip_2"
                     android:textColor="@color/modern_text_secondary"
                     android:textSize="11.5sp" />
             </LinearLayout>
@@ -635,7 +635,7 @@
                     android:minWidth="74dp"
                     android:minHeight="36dp"
                     android:paddingHorizontal="16dp"
-                    android:text="Claim"
+                    android:text="@string/home_claim"
                     android:textAllCaps="false"
                     android:textSize="12.5sp"
                     app:cornerRadius="18dp" />
@@ -648,7 +648,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:letterSpacing="0.11"
-                android:text="STUDY STUDIO"
+                android:text="@string/home_shelf_studio"
                 android:textColor="@color/modern_text_muted"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -708,7 +708,7 @@
                             android:shadowColor="#99000000"
                             android:shadowDy="1"
                             android:shadowRadius="4"
-                            android:text="Dictionary"
+                            android:text="@string/home_dict_title"
                             android:textColor="@color/modern_text_primary"
                             android:textSize="16.5sp" />
 
@@ -720,7 +720,7 @@
                             android:shadowColor="#99000000"
                             android:shadowDy="1"
                             android:shadowRadius="3"
-                            android:text="Search &amp; write Hanzi"
+                            android:text="@string/home_dict_sub"
                             android:textColor="#D5DAE6"
                             android:textSize="11.5sp" />
                     </LinearLayout>
@@ -774,7 +774,7 @@
                             android:shadowColor="#99000000"
                             android:shadowDy="1"
                             android:shadowRadius="4"
-                            android:text="Camera Lens"
+                            android:text="@string/launcher_lens"
                             android:textColor="@color/modern_text_primary"
                             android:textSize="16.5sp" />
 
@@ -786,7 +786,7 @@
                             android:shadowColor="#99000000"
                             android:shadowDy="1"
                             android:shadowRadius="3"
-                            android:text="Live scan &amp; Pinyin"
+                            android:text="@string/home_lens_sub"
                             android:textColor="#D5DAE6"
                             android:textSize="11.5sp" />
                     </LinearLayout>
@@ -814,7 +814,7 @@
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:layout_gravity="center"
-                        android:contentDescription="AI Translator"
+                        android:contentDescription="@string/nav_translator"
                         android:src="@drawable/ic_modern_translate"
                         app:tint="@color/modern_sky" />
                 </FrameLayout>
@@ -830,7 +830,7 @@
                         style="@style/HqText.Title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="AI Voice &amp; Text Translator"
+                        android:text="@string/home_translator_title"
                         android:textColor="@color/modern_text_primary"
                         android:textSize="14.5sp" />
 
@@ -839,7 +839,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Auto-detect turn-taking voice &amp; Pinyin"
+                        android:text="@string/home_translator_sub"
                         android:textColor="@color/modern_text_secondary"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -860,7 +860,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:letterSpacing="0.11"
-                android:text="EXPLORE"
+                android:text="@string/home_shelf_explore"
                 android:textColor="@color/modern_text_muted"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -925,7 +925,7 @@
                                 android:shadowColor="#99000000"
                                 android:shadowDy="1"
                                 android:shadowRadius="4"
-                                android:text="Sanctuary"
+                                android:text="@string/title_sanctuary"
                                 android:textColor="@color/modern_text_primary"
                                 android:textSize="14.5sp" />
 
@@ -939,7 +939,7 @@
                                 android:shadowColor="#99000000"
                                 android:shadowDy="1"
                                 android:shadowRadius="3"
-                                android:text="Companion"
+                                android:text="@string/home_tile_sanctuary_sub_default"
                                 android:textColor="#D5DAE6"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -992,7 +992,7 @@
                                 android:shadowColor="#99000000"
                                 android:shadowDy="1"
                                 android:shadowRadius="4"
-                                android:text="Quests"
+                                android:text="@string/launcher_quests"
                                 android:textColor="@color/modern_text_primary"
                                 android:textSize="14.5sp" />
 
@@ -1005,7 +1005,7 @@
                                 android:shadowColor="#99000000"
                                 android:shadowDy="1"
                                 android:shadowRadius="3"
-                                android:text="Daily gems"
+                                android:text="@string/launcher_quests_sub"
                                 android:textColor="#D5DAE6"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -1058,7 +1058,7 @@
                                 android:shadowColor="#99000000"
                                 android:shadowDy="1"
                                 android:shadowRadius="4"
-                                android:text="Summon"
+                                android:text="@string/launcher_summon"
                                 android:textColor="@color/modern_text_primary"
                                 android:textSize="14.5sp" />
 
@@ -1071,7 +1071,7 @@
                                 android:shadowColor="#99000000"
                                 android:shadowDy="1"
                                 android:shadowRadius="3"
-                                android:text="Spirit altar"
+                                android:text="@string/launcher_summon_sub"
                                 android:textColor="#D5DAE6"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -1124,7 +1124,7 @@
                                 android:shadowColor="#99000000"
                                 android:shadowDy="1"
                                 android:shadowRadius="4"
-                                android:text="Market"
+                                android:text="@string/launcher_market"
                                 android:textColor="@color/modern_text_primary"
                                 android:textSize="14.5sp" />
 
@@ -1137,7 +1137,7 @@
                                 android:shadowColor="#99000000"
                                 android:shadowDy="1"
                                 android:shadowRadius="3"
-                                android:text="Provisions"
+                                android:text="@string/launcher_market_sub"
                                 android:textColor="#D5DAE6"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -1190,7 +1190,7 @@
                                 android:shadowColor="#99000000"
                                 android:shadowDy="1"
                                 android:shadowRadius="4"
-                                android:text="Satchel"
+                                android:text="@string/home_satchel"
                                 android:textColor="@color/modern_text_primary"
                                 android:textSize="14.5sp" />
 
@@ -1204,7 +1204,7 @@
                                 android:shadowColor="#99000000"
                                 android:shadowDy="1"
                                 android:shadowRadius="3"
-                                android:text="Empty bag"
+                                android:text="@string/home_tile_bag_empty"
                                 android:textColor="#D5DAE6"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -1256,7 +1256,7 @@
                                 android:shadowColor="#99000000"
                                 android:shadowDy="1"
                                 android:shadowRadius="4"
-                                android:text="League"
+                                android:text="@string/launcher_league"
                                 android:textColor="@color/modern_text_primary"
                                 android:textSize="14.5sp" />
 
@@ -1269,7 +1269,7 @@
                                 android:shadowColor="#99000000"
                                 android:shadowDy="1"
                                 android:shadowRadius="3"
-                                android:text="Weekly rank"
+                                android:text="@string/launcher_league_sub"
                                 android:textColor="#D5DAE6"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -1284,7 +1284,7 @@
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="18dp"
                 android:alpha="0.65"
-                android:text="MaoCAT Studio · made with &lt;3"
+                android:text="@string/common_studio_footer"
                 android:textColor="@color/modern_text_muted"
                 android:textSize="11.5sp" />
 
@@ -1329,7 +1329,7 @@
             android:layout_marginTop="14dp"
             android:minHeight="42dp"
             android:paddingHorizontal="24dp"
-            android:text="Retry"
+            android:text="@string/common_retry"
             android:textAllCaps="false"
             android:textSize="13sp"
             app:cornerRadius="21dp" />

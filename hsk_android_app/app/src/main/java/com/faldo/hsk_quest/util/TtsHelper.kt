@@ -51,7 +51,7 @@ object TtsHelper {
     @Volatile
     private var edgeClient: EdgeTtsClient? = null
 
-    private val _lastPlaybackStatus = MutableStateFlow("Ready · EdgeTTS v${EdgeTtsDrm.BUNDLED_EDGE_TTS_VERSION} (Auto)")
+    private val _lastPlaybackStatus = MutableStateFlow("Ready · Upgraded Android TTS (Offline-Ready)")
     val lastPlaybackStatus: StateFlow<String> = _lastPlaybackStatus.asStateFlow()
 
     fun configure(context: Context, settings: EngineSettingsManager) {
@@ -76,7 +76,7 @@ object TtsHelper {
         val mode = settings.effectiveTtsEngineMode()
         _lastPlaybackStatus.value = when {
             mode == DevTtsEngineMode.FORCE_ANDROID ->
-                "Dev Override · Upgraded Android TTS"
+                "Default · Upgraded Android TTS (Offline-Ready)"
             mode == DevTtsEngineMode.FORCE_EDGE ->
                 "Dev Override · EdgeTTS Only (v${EdgeTtsDrm.BUNDLED_EDGE_TTS_VERSION})"
             settings.isEdgeTtsLockedForVersion(BuildConfig.VERSION_CODE) ->
@@ -88,7 +88,7 @@ object TtsHelper {
                     "EdgeTTS paused 30m (using Upgraded Android TTS)"
                 }
             else ->
-                "Auto · EdgeTTS 24kHz (v${EdgeTtsDrm.BUNDLED_EDGE_TTS_VERSION}) + Upgraded Native"
+                "Dev Override · Hybrid EdgeTTS (v${EdgeTtsDrm.BUNDLED_EDGE_TTS_VERSION}) + Native"
         }
     }
 

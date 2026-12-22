@@ -168,12 +168,12 @@ class QuestFragment : Fragment() {
         binding.progressDailyOverall.progress = completed
 
         val readySuffix = if (daily.claimableCount > 0) {
-            " · ${daily.claimableCount} Ready to Claim"
+            getString(R.string.quest_ready_suffix_fmt, daily.claimableCount)
         } else {
             ""
         }
         binding.tvQuestCompletionSummary.text =
-            "$completed / $baseTotal Daily Quests Completed$readySuffix"
+            getString(R.string.quest_summary_fmt, completed, baseTotal, readySuffix)
 
         val currentClaimingKey = viewModel.claimingKey.value
         updateClaimAllButton(daily, currentClaimingKey != null)
@@ -229,18 +229,18 @@ class QuestFragment : Fragment() {
             daily.claimableCount > 0 -> {
                 binding.btnClaimAllQuests.isEnabled = !isBusy
                 binding.btnClaimAllQuests.text = when {
-                    isBusy -> "Claiming Rewards..."
-                    isModern -> "Claim All (+${daily.claimableDiamonds} Gems)"
-                    else -> "✨ Claim All (+${daily.claimableDiamonds} 💎)"
+                    isBusy -> getString(R.string.quest_claiming)
+                    isModern -> getString(R.string.quest_claim_all_fmt, daily.claimableDiamonds)
+                    else -> "✨ ${getString(R.string.quest_claim_all_fmt, daily.claimableDiamonds)}"
                 }
             }
             allClaimed -> {
                 binding.btnClaimAllQuests.isEnabled = false
-                binding.btnClaimAllQuests.text = if (isModern) "All Daily Quests Claimed" else "✓ All Daily Quests Claimed Today"
+                binding.btnClaimAllQuests.text = if (isModern) getString(R.string.quest_all_claimed) else "✓ ${getString(R.string.quest_all_claimed)}"
             }
             else -> {
                 binding.btnClaimAllQuests.isEnabled = false
-                binding.btnClaimAllQuests.text = if (isModern) "Complete Quests to Earn Gems" else "Complete Quests to Earn 💎"
+                binding.btnClaimAllQuests.text = getString(R.string.quest_complete_cta)
             }
         }
     }

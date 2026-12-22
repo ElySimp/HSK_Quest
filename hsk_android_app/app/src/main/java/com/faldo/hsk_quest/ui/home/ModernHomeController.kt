@@ -25,6 +25,7 @@ import com.faldo.hsk_quest.ui.theme.ThemeTokens.applyModernFloatingDockPadding
 import com.faldo.hsk_quest.util.AvatarLoader
 import com.faldo.hsk_quest.util.Sfx
 import com.faldo.hsk_quest.util.SpriteAnimator
+import com.faldo.hsk_quest.util.UiLocaleMapper
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.readableError
 import com.faldo.hsk_quest.util.showHqToast
@@ -229,11 +230,12 @@ class ModernHomeController(
     }
 
     private fun timeGreeting(): String {
+        val ctx = fragment.requireContext()
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         return when (hour) {
-            in 4..11 -> "Good morning"
-            in 12..17 -> "Good afternoon"
-            else -> "Good evening"
+            in 4..11 -> ctx.getString(R.string.home_greeting_morning)
+            in 12..17 -> ctx.getString(R.string.home_greeting_afternoon)
+            else -> ctx.getString(R.string.home_greeting_evening)
         }
     }
 
@@ -289,8 +291,8 @@ class ModernHomeController(
             fallbackPetType = pet?.petType,
             fallbackPetSpriteKey = pet?.spriteKey,
         )
-        val leagueLabel = s.league.replaceFirstChar { it.uppercase() }
-        binding.tvModernLevelLeague.text = "Lv. ${s.level} · $leagueLabel"
+        val leagueLabel = UiLocaleMapper.leagueLabel(ctx, s.league)
+        binding.tvModernLevelLeague.text = ctx.getString(R.string.home_level_league_fmt, s.level, leagueLabel)
         binding.tvModernGems.text = "${s.diamonds}"
         binding.tvModernCoins.text = "${s.coins}"
 
@@ -299,7 +301,7 @@ class ModernHomeController(
         val needsHeal = s.hp < maxHp
         val isLowHp = hpPct <= 45
 
-        binding.tvModernHpValue.text = "${s.hp} / ${s.maxHp} HP"
+        binding.tvModernHpValue.text = ctx.getString(R.string.home_hp_value_fmt, s.hp, s.maxHp)
         binding.progressModernHp.setProgressCompat(hpPct, true)
 
         val hpAccentColor = ContextCompat.getColor(
@@ -315,48 +317,51 @@ class ModernHomeController(
         binding.cardModernVitality.setBackgroundResource(
             if (isLowHp) R.drawable.art_modern_card_vitality_low else R.drawable.art_modern_card_vitality
         )
-        binding.btnModernHeal.text = if (needsHeal) "Heal" else "Satchel"
+        binding.btnModernHeal.text = ctx.getString(if (needsHeal) R.string.home_heal else R.string.home_satchel)
         binding.btnModernHeal.setTextColor(
             if (isLowHp) ContextCompat.getColor(ctx, R.color.modern_crimson)
             else ContextCompat.getColor(ctx, R.color.modern_accent_ivory)
         )
-        binding.tvModernHpStatus.text = when {
-            isLowHp -> "Low HP — heal from your Satchel before battling"
-            needsHeal -> "Tap Heal to restore HP from owned meals"
-            else -> "Full vitality · Ready for adventure"
-        }
+        binding.tvModernHpStatus.text = ctx.getString(
+            when {
+                isLowHp -> R.string.home_hp_status_low
+                needsHeal -> R.string.home_hp_status_heal
+                else -> R.string.home_hp_status_full
+            }
+        )
 
         binding.tvModernOffline.visibility = if (isCached) View.VISIBLE else View.GONE
         binding.progressModernXp.setProgressCompat(XpCalculator.progressPercent(s.level, s.xp), true)
-        binding.tvModernXpCaption.text = "${s.xp} / ${s.xpToNextLevel} XP"
+        binding.tvModernXpCaption.text = ctx.getString(R.string.home_xp_value_fmt, s.xp, s.xpToNextLevel)
         onPlayerUpdated()
     }
 
     private fun renderPetState(petState: HomeViewModel.PetState) {
+        val ctx = fragment.requireContext()
         when (petState) {
             HomeViewModel.PetState.Loading -> {
                 stopPetAnimators()
                 binding.ivModernPetSprite.visibility = View.GONE
                 binding.layoutModernNoPet.visibility = View.VISIBLE
-                binding.tvModernNoPetLabel.text = "Calling companion..."
-                binding.tvModernHeroTitle.text = "HSK Adventure"
-                binding.tvModernHeroSubtitle.text = "Preparing your sanctuary"
+                binding.tvModernNoPetLabel.text = ctx.getString(R.string.home_pet_calling)
+                binding.tvModernHeroTitle.text = ctx.getString(R.string.home_pet_adventure_title)
+                binding.tvModernHeroSubtitle.text = ctx.getString(R.string.home_pet_preparing)
                 binding.tvModernHeroSubtitle.setTextColor(
-                    ContextCompat.getColor(fragment.requireContext(), R.color.modern_text_secondary)
+                    ContextCompat.getColor(ctx, R.color.modern_text_secondary)
                 )
-                binding.tvTileSanctuarySub.text = "Connecting..."
+                binding.tvTileSanctuarySub.text = ctx.getString(R.string.common_connecting)
             }
             is HomeViewModel.PetState.Error -> {
                 stopPetAnimators()
                 binding.ivModernPetSprite.visibility = View.GONE
                 binding.layoutModernNoPet.visibility = View.VISIBLE
-                binding.tvModernNoPetLabel.text = "Tap to retry sanctuary"
-                binding.tvModernHeroTitle.text = "HSK Adventure"
-                binding.tvModernHeroSubtitle.text = "Tap Continue to enter realms"
+                binding.tvModernNoPetLabel.text = ctx.getString(R.string.home_pet_retry_label)
+                binding.tvModernHeroTitle.text = ctx.getString(R.string.home_pet_adventure_title)
+                binding.tvModernHeroSubtitle.text = ctx.getString(R.string.home_pet_retry_sub)
                 binding.tvModernHeroSubtitle.setTextColor(
-                    ContextCompat.getColor(fragment.requireContext(), R.color.modern_text_secondary)
+                    ContextCompat.getColor(ctx, R.color.modern_text_secondary)
                 )
-                binding.tvTileSanctuarySub.text = "Offline"
+                binding.tvTileSanctuarySub.text = ctx.getString(R.string.common_offline)
             }
             is HomeViewModel.PetState.Loaded -> {
                 renderPet(petState.pet)
@@ -381,37 +386,38 @@ class ModernHomeController(
             stopPetAnimators()
             binding.ivModernPetSprite.visibility = View.GONE
             binding.layoutModernNoPet.visibility = View.VISIBLE
-            binding.tvModernNoPetLabel.text = "Tap to summon a companion"
-            binding.tvModernHeroTitle.text = "Begin Your Quest"
-            binding.tvModernHeroSubtitle.text = "No companion equipped yet"
+            binding.tvModernNoPetLabel.text = ctx.getString(R.string.home_pet_summon_prompt)
+            binding.tvModernHeroTitle.text = ctx.getString(R.string.home_pet_begin_quest)
+            binding.tvModernHeroSubtitle.text = ctx.getString(R.string.home_pet_none_equipped)
             binding.tvModernHeroSubtitle.setTextColor(
                 ContextCompat.getColor(ctx, R.color.modern_text_secondary)
             )
-            binding.tvTileSanctuarySub.text = "No companion"
+            binding.tvTileSanctuarySub.text = ctx.getString(R.string.home_tile_sanctuary_none)
             return
         }
 
         binding.layoutModernNoPet.visibility = View.GONE
         binding.ivModernPetSprite.visibility = View.VISIBLE
 
-        val cleanName = pet.name.substringBefore(" (").ifBlank { pet.name }
+        val rawCleanName = pet.name.substringBefore(" (").ifBlank { pet.name }
+        val cleanName = UiLocaleMapper.petSpeciesName(ctx, pet.petType, rawCleanName)
         val affVal = pet.affection.toInt().coerceIn(0, 100)
-        val spec = PetBuffCatalog.resolveSpec(pet)
-        val rarityLabel = pet.rarity.replaceFirstChar { it.uppercase() }
+        val rarityLabel = UiLocaleMapper.rarityLabel(ctx, pet.rarity)
+        val shortBadge = UiLocaleMapper.petBuffShortBadge(ctx, pet.petType, pet.buffType)
 
         binding.tvModernHeroTitle.text = cleanName
         if (pet.isSleeping) {
-            binding.tvModernHeroSubtitle.text = "$rarityLabel · Resting ($affVal% Bond)"
+            binding.tvModernHeroSubtitle.text = ctx.getString(R.string.home_pet_resting_sub_fmt, rarityLabel, affVal)
             binding.tvModernHeroSubtitle.setTextColor(
                 ContextCompat.getColor(ctx, R.color.modern_text_secondary)
             )
-            binding.tvTileSanctuarySub.text = "Sleeping · $affVal%"
+            binding.tvTileSanctuarySub.text = ctx.getString(R.string.home_tile_sanctuary_sleeping_fmt, affVal)
         } else {
-            binding.tvModernHeroSubtitle.text = "$affVal% Bond · ${spec.shortBadge}"
+            binding.tvModernHeroSubtitle.text = ctx.getString(R.string.home_pet_active_sub_fmt, affVal, shortBadge)
             binding.tvModernHeroSubtitle.setTextColor(
                 ContextCompat.getColor(ctx, R.color.modern_jade)
             )
-            binding.tvTileSanctuarySub.text = "Affection $affVal%"
+            binding.tvTileSanctuarySub.text = ctx.getString(R.string.home_tile_sanctuary_affection_fmt, affVal)
         }
 
         val drawableRes = SpriteAnimator.resolvePetDrawable(ctx, pet.petType, pet.spriteKey)
@@ -438,16 +444,22 @@ class ModernHomeController(
             binding.cardModernDaily.visibility = View.GONE
             return
         }
+        val ctx = fragment.requireContext()
         binding.cardModernDaily.visibility = View.VISIBLE
-        binding.tvModernDailyTitle.text = "Daily Check-in · Day ${status.streak}"
-        binding.tvModernDailyReward.text = "+${status.coinsReward} Coins available"
+        binding.tvModernDailyTitle.text = ctx.getString(R.string.home_daily_checkin_day_fmt, status.streak)
+        binding.tvModernDailyReward.text = ctx.getString(R.string.home_daily_coins_available_fmt, status.coinsReward)
         binding.btnModernClaimDaily.isEnabled = !viewModel.isClaimingDaily.value
     }
 
     private fun renderInventorySummary(items: List<InventoryItem>) {
+        val ctx = fragment.requireContext()
         val valid = items.filter { it.quantity > 0 }
         val total = valid.sumOf { it.quantity }
-        binding.tvTileBagSub.text = if (total > 0) "$total items ready" else "Empty satchel"
+        binding.tvTileBagSub.text = if (total > 0) {
+            ctx.getString(R.string.home_tile_bag_items_fmt, total)
+        } else {
+            ctx.getString(R.string.home_tile_bag_empty)
+        }
         onPlayerUpdated()
     }
 

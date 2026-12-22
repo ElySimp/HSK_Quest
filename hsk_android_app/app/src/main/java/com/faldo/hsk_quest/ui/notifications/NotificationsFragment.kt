@@ -71,7 +71,7 @@ class NotificationsFragment : Fragment() {
 
         binding.btnSyncPendingNow.setOnClickListener {
             if (!appContainer.networkMonitor.isOnline()) {
-                showHqToast("Please connect to the internet first")
+                showHqToast(getString(R.string.notif_connect_first))
                 return@setOnClickListener
             }
             binding.btnSyncPendingNow.isEnabled = false
@@ -80,7 +80,7 @@ class NotificationsFragment : Fragment() {
                 appContainer.battleSyncManager.flushPendingQueue(username)
                 if (_binding != null) {
                     binding.btnSyncPendingNow.isEnabled = true
-                    showHqToast("Background sync check complete")
+                    showHqToast(getString(R.string.notif_sync_done))
                 }
             }
         }
@@ -88,10 +88,10 @@ class NotificationsFragment : Fragment() {
         binding.btnClearNotifications.setOnClickListener {
             ModernDialogHelper.createConfirmDialog(
                 context = requireContext(),
-                title = "Clear Notifications?",
-                message = "This will permanently remove all sync alerts and battle verification logs.",
-                positiveText = "Clear All",
-                negativeText = "Cancel",
+                title = getString(R.string.notif_clear_title),
+                message = getString(R.string.notif_clear_msg),
+                positiveText = getString(R.string.notif_clear_all),
+                negativeText = getString(R.string.common_cancel),
                 iconRes = R.drawable.ic_modern_bell_crest,
                 iconTintRes = R.color.modern_crimson,
                 isDestructive = true,
@@ -99,7 +99,7 @@ class NotificationsFragment : Fragment() {
                     viewLifecycleOwner.lifecycleScope.launch {
                         val username = appContainer.tokenManager.getUsername() ?: "guest"
                         appContainer.appNotificationDao.clearForUser(username)
-                        showHqToast("Notifications cleared")
+                        showHqToast(getString(R.string.notif_cleared_toast))
                     }
                 },
             ).show()
@@ -122,9 +122,9 @@ class NotificationsFragment : Fragment() {
                     appContainer.pendingBattleSyncDao.observePendingCount(username).collect { pendingCount ->
                         binding.btnSyncPendingNow.isEnabled = pendingCount > 0
                         binding.tvPendingSyncStatus.text = if (pendingCount > 0) {
-                            "Queued Offline Battles: $pendingCount waiting for verification"
+                            getString(R.string.notif_pending_fmt, pendingCount)
                         } else {
-                            "All battles synced cleanly (0 pending)"
+                            getString(R.string.notif_all_synced)
                         }
                         binding.tvPendingSyncStatus.setTextColor(
                             ContextCompat.getColor(
@@ -202,15 +202,15 @@ class NotificationsFragment : Fragment() {
 
                 val (pillText, accentColor) = when (item.type) {
                     BattleSyncManager.TYPE_SESSION_INVALIDATED -> {
-                        (if (isModern) "INVALIDATED" else "⚠️ INVALIDATED") to crimson
+                        (if (isModern) ctx.getString(R.string.notif_pill_invalidated) else "⚠️ ${ctx.getString(R.string.notif_pill_invalidated)}") to crimson
                     }
                     BattleSyncManager.TYPE_SYNC_OK -> {
-                        (if (isModern) "VERIFIED" else "✅ VERIFIED") to jade
+                        (if (isModern) ctx.getString(R.string.notif_pill_verified) else "✅ ${ctx.getString(R.string.notif_pill_verified)}") to jade
                     }
                     BattleSyncManager.TYPE_SYNC_PENDING -> {
-                        (if (isModern) "QUEUED" else "🕒 QUEUED") to gold
+                        (if (isModern) ctx.getString(R.string.notif_pill_queued) else "🕒 ${ctx.getString(R.string.notif_pill_queued)}") to gold
                     }
-                    else -> (if (isModern) "NOTICE" else "ℹ️ NOTICE") to secondary
+                    else -> (if (isModern) ctx.getString(R.string.notif_pill_notice) else "ℹ️ ${ctx.getString(R.string.notif_pill_notice)}") to secondary
                 }
                 b.tvNotifTypePill.text = pillText
                 b.tvNotifTypePill.setTextColor(accentColor)

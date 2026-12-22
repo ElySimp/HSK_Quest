@@ -149,7 +149,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="XP"
+                    android:text="@string/battle_xp_earned"
                     android:textColor="@color/modern_text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -185,7 +185,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Coins"
+                    android:text="@string/battle_coins"
                     android:textColor="@color/modern_text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -222,7 +222,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Damage"
+                    android:text="@string/battle_damage"
                     android:textColor="@color/modern_text_muted"
                     android:textSize="11sp" />
             </LinearLayout>

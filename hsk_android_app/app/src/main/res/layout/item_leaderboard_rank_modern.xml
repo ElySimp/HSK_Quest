@@ -102,7 +102,7 @@
                 android:background="@drawable/bg_modern_pill"
                 android:paddingHorizontal="7dp"
                 android:paddingVertical="2dp"
-                android:text="YOU"
+                android:text="@string/lb_you_badge"
                 android:textColor="@color/modern_accent_ivory"
                 android:textSize="9sp"
                 android:textStyle="bold"

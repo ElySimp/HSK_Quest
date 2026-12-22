@@ -15,6 +15,7 @@ import com.faldo.hsk_quest.engine.PetBuffCatalog
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.rarityCardRes
 import com.faldo.hsk_quest.util.SpriteAnimator
+import com.faldo.hsk_quest.util.UiLocaleMapper
 
 /**
  * Adapter for browsing and equipping rarity-sorted companions in the Sanctuary roster grid.
@@ -45,37 +46,39 @@ class PetAdapter(
         fun bind(pet: PetItem) {
             val ctx = binding.root.context
             val isModern = ctx.isModernTheme()
-            binding.tvPetThumbName.text = pet.name
+            binding.tvPetThumbName.text = UiLocaleMapper.petSpeciesName(ctx, pet.petType, pet.name)
 
+            val rarityText = UiLocaleMapper.rarityLabel(ctx, pet.rarity)
             val (rarityLabel, rarityColorRes) = when (pet.rarity.lowercase()) {
-                "secret" -> (if (isModern) "SECRET" else "🔮 SECRET") to
+                "secret" -> (if (isModern) rarityText else "🔮 $rarityText") to
                     (if (isModern) R.color.modern_crimson else R.color.hq_crimson)
-                "legendary" -> (if (isModern) "LEGENDARY" else "🟡 LEGENDARY") to
+                "legendary" -> (if (isModern) rarityText else "🟡 $rarityText") to
                     (if (isModern) R.color.modern_accent_ivory else R.color.hq_gold)
-                "epic" -> (if (isModern) "EPIC" else "🟣 EPIC") to
+                "epic" -> (if (isModern) rarityText else "🟣 $rarityText") to
                     (if (isModern) R.color.modern_violet else R.color.hq_violet)
-                "rare" -> (if (isModern) "RARE" else "🔵 RARE") to
+                "rare" -> (if (isModern) rarityText else "🔵 $rarityText") to
                     (if (isModern) R.color.modern_sky else R.color.hq_sky)
-                else -> (if (isModern) "COMMON" else "🟢 COMMON") to
+                else -> (if (isModern) rarityText else "🟢 $rarityText") to
                     (if (isModern) R.color.modern_jade else R.color.hq_jade)
             }
             binding.tvPetThumbRarity.text = rarityLabel
             binding.tvPetThumbRarity.setTextColor(ContextCompat.getColor(ctx, rarityColorRes))
             binding.cardPetRoot.setBackgroundResource(ctx.rarityCardRes(pet.rarity))
 
-            val spec = PetBuffCatalog.resolveSpec(pet)
-            binding.tvPetThumbBuffTitle.text = if (isModern) spec.title else "✨ ${spec.title}"
+            val buffTitle = UiLocaleMapper.petBuffTitle(ctx, pet.petType, pet.buffType)
+            val buffSummary = UiLocaleMapper.petBuffSummary(ctx, pet.petType, pet.buffType)
+            binding.tvPetThumbBuffTitle.text = if (isModern) buffTitle else "✨ $buffTitle"
             if (pet.isSleeping) {
                 binding.tvPetThumbBuff.text = if (isModern) {
-                    "Inactive below 25% · ${spec.summary}"
+                    ctx.getString(R.string.pet_inactive_fmt, buffSummary)
                 } else {
-                    "💤 Inactive below 25❤️ · ${spec.summary}"
+                    "💤 ${ctx.getString(R.string.pet_inactive_fmt, buffSummary)}"
                 }
                 binding.tvPetThumbBuff.setTextColor(
                     ContextCompat.getColor(ctx, if (isModern) R.color.modern_text_muted else R.color.hq_text_muted)
                 )
             } else {
-                binding.tvPetThumbBuff.text = spec.summary
+                binding.tvPetThumbBuff.text = buffSummary
                 binding.tvPetThumbBuff.setTextColor(
                     ContextCompat.getColor(ctx, if (isModern) R.color.modern_text_secondary else R.color.hq_text_secondary)
                 )
@@ -102,10 +105,10 @@ class PetAdapter(
                 pet.isActive -> {
                     binding.tvPetThumbStatus.visibility = View.VISIBLE
                     binding.tvPetThumbStatus.text = when {
-                        pet.isSleeping && isModern -> "SLEEP"
-                        pet.isSleeping -> "★ SLEEP"
-                        isModern -> "ACTIVE"
-                        else -> "★ ACTIVE"
+                        pet.isSleeping && isModern -> ctx.getString(R.string.pet_status_sleep)
+                        pet.isSleeping -> "★ ${ctx.getString(R.string.pet_status_sleep)}"
+                        isModern -> ctx.getString(R.string.common_active)
+                        else -> "★ ${ctx.getString(R.string.common_active)}"
                     }
                     binding.tvPetThumbStatus.setTextColor(
                         ContextCompat.getColor(ctx, if (pet.isSleeping) sleepBadgeColor else activeBadgeColor)
@@ -113,7 +116,7 @@ class PetAdapter(
                 }
                 pet.isSleeping -> {
                     binding.tvPetThumbStatus.visibility = View.VISIBLE
-                    binding.tvPetThumbStatus.text = if (isModern) "REST" else "💤 REST"
+                    binding.tvPetThumbStatus.text = if (isModern) ctx.getString(R.string.pet_status_rest) else "💤 ${ctx.getString(R.string.pet_status_rest)}"
                     binding.tvPetThumbStatus.setTextColor(ContextCompat.getColor(ctx, sleepBadgeColor))
                 }
                 else -> {
@@ -137,7 +140,7 @@ class PetAdapter(
             }
 
             if (pet.isActive) {
-                binding.btnEquipThumb.text = if (isModern) "Equipped" else "Equipped ★"
+                binding.btnEquipThumb.text = if (isModern) ctx.getString(R.string.pet_equipped) else "${ctx.getString(R.string.pet_equipped)} ★"
                 binding.btnEquipThumb.isEnabled = false
                 binding.btnEquipThumb.setOnClickListener(null)
                 binding.cardPetRoot.setOnClickListener(null)
@@ -148,7 +151,7 @@ class PetAdapter(
                     ContextCompat.getColor(ctx, if (isModern) R.color.modern_hairline_strong else R.color.hq_stroke_gold)
                 )
             } else {
-                binding.btnEquipThumb.text = "Equip"
+                binding.btnEquipThumb.text = ctx.getString(R.string.pet_equip)
                 binding.btnEquipThumb.isEnabled = true
                 binding.btnEquipThumb.setTextColor(
                     ContextCompat.getColor(ctx, if (isModern) R.color.modern_text_primary else R.color.hq_text_primary)

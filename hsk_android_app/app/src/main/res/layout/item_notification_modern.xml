@@ -35,7 +35,7 @@
             android:layout_marginStart="8dp"
             android:fontFamily="@font/google_sans_bold"
             android:includeFontPadding="false"
-            android:text="NEW"
+            android:text="@string/notif_new_badge"
             android:textColor="@color/modern_crimson"
             android:textSize="10sp"
             android:visibility="gone"

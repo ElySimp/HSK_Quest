@@ -1,0 +1,677 @@
+<resources>
+    <string name="app_name">MaoCAT</string>
+    <string name="app_tagline">击败怪物，精通汉字。</string>
+    <string name="app_logo_hanzi">汉语</string>
+
+    <!-- Common Actions & Status -->
+    <string name="common_ok">确定</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_close">关闭</string>
+    <string name="common_retry">重试</string>
+    <string name="common_save">保存</string>
+    <string name="common_apply">应用</string>
+    <string name="common_reset">重置</string>
+    <string name="common_clear">清空</string>
+    <string name="common_copy">复制</string>
+    <string name="common_later">稍后</string>
+    <string name="common_got_it">知道了</string>
+    <string name="common_offline">离线</string>
+    <string name="common_connecting">连接中…</string>
+    <string name="common_all_caught_up">已全部查看</string>
+    <string name="common_no_internet_title">无网络连接</string>
+    <string name="common_continue_offline">离线继续</string>
+    <string name="common_sign_out">退出登录</string>
+    <string name="common_log_out">退出登录</string>
+    <string name="common_loading">加载中…</string>
+    <string name="common_active">已启用</string>
+    <string name="common_select">选择</string>
+    <string name="common_ready">就绪</string>
+    <string name="common_test">试听</string>
+    <string name="common_preview">预览</string>
+    <string name="common_sync_now">立即同步</string>
+    <string name="common_syncing">同步中…</string>
+    <string name="common_all_synced">所有本地存档已同步</string>
+    <string name="common_pending_sync_fmt">有 %1$d 项更改等待同步</string>
+    <string name="common_syncing_cloud">正在与云端同步本地存档…</string>
+    <string name="common_studio_footer">MaoCAT 工作室 · 用心打造</string>
+    <string name="pet_resting_banner">休息中：%1$s（亲密度 ≥ 25 唤醒加成）</string>
+
+    <!-- Navigation Drawer & Menus -->
+    <string name="nav_cat_adventure">冒险</string>
+    <string name="nav_cat_companions">灵宠</string>
+    <string name="nav_cat_study">学习</string>
+    <string name="nav_cat_account">账户</string>
+    <string name="nav_home">首页</string>
+    <string name="nav_world_map">关卡地图</string>
+    <string name="nav_quest">每日任务</string>
+    <string name="nav_character">角色与属性</string>
+    <string name="nav_pet">灵宠家园</string>
+    <string name="nav_shop">集市商店</string>
+    <string name="nav_gacha">灵宠召唤</string>
+    <string name="nav_leaderboard">排行榜</string>
+    <string name="nav_practice">HSK 词典</string>
+    <string name="nav_practice_lab">HSK 词典与练习</string>
+    <string name="nav_translator">AI 翻译</string>
+    <string name="nav_camera_ocr">实时汉字拍照识别</string>
+    <string name="nav_notifications">消息通知</string>
+    <string name="nav_settings">设置</string>
+    <string name="nav_logout">退出登录</string>
+    <string name="nav_header_tagline">RPG × 自适应汉语学习</string>
+
+    <!-- Modern Dock, Top Bar & Launcher Sheet -->
+    <string name="dock_home">首页</string>
+    <string name="dock_realms">关卡</string>
+    <string name="dock_studio">词典</string>
+    <string name="dock_pet">灵宠</string>
+    <string name="dock_all_spaces">全部功能</string>
+    <string name="title_realms">关卡地图</string>
+    <string name="title_study_studio">学习工坊</string>
+    <string name="title_sanctuary">灵宠家园</string>
+    <string name="title_celestial_summon">灵宠召唤</string>
+    <string name="title_market">集市</string>
+    <string name="title_weekly_league">每周联赛</string>
+    <string name="title_hero_profile">角色档案</string>
+    <string name="title_alerts">消息提醒</string>
+    <string name="launcher_header">全部功能</string>
+    <string name="launcher_quests">任务</string>
+    <string name="launcher_quests_sub">每日钻石</string>
+    <string name="launcher_summon">召唤</string>
+    <string name="launcher_summon_sub">灵兽祭坛</string>
+    <string name="launcher_market">集市</string>
+    <string name="launcher_market_sub">补给道具</string>
+    <string name="launcher_lens">拍照识字</string>
+    <string name="launcher_lens_sub">实时 OCR</string>
+    <string name="launcher_translator_sub">双向语音与文本翻译</string>
+    <string name="launcher_league">联赛</string>
+    <string name="launcher_league_sub">每周排名</string>
+    <string name="launcher_alerts">提醒</string>
+    <string name="launcher_alerts_unread_fmt">%1$d 条未读</string>
+    <string name="launcher_profile">档案</string>
+    <string name="launcher_profile_sub">属性与等级</string>
+    <string name="launcher_settings_sub">主题与语音</string>
+    <string name="dialog_logout_title">退出登录？</string>
+    <string name="dialog_logout_msg">确定要退出 MaoCAT 吗？</string>
+    <string name="dialog_signout_title">退出登录？</string>
+    <string name="dialog_signout_msg">确定要退出当前 MaoCAT 账号吗？</string>
+    <string name="toast_session_expired">登录已过期，请重新登录。</string>
+    <string name="dialog_update_title">发现新版本</string>
+    <string name="dialog_update_body_installed">当前版本：v%1$s</string>
+    <string name="dialog_update_body_latest">最新版本：%1$s%2$s</string>
+    <string name="dialog_update_whats_new">更新内容：</string>
+    <string name="dialog_update_cta">前往更新</string>
+    <string name="nav_splash_label">启动页</string>
+    <string name="nav_login_label">登录</string>
+    <string name="nav_register_label">注册</string>
+    <string name="bottom_nav_quests">任务</string>
+    <string name="bottom_nav_sanctuary">灵宠</string>
+    <string name="bottom_nav_profile">我的</string>
+
+    <!-- Auth & Splash -->
+    <string name="auth_login_title">欢迎回来，勇者</string>
+    <string name="auth_register_title">开启你的冒险</string>
+    <string name="auth_username">用户名</string>
+    <string name="auth_password">密码</string>
+    <string name="auth_hsk_target">目标 HSK 等级</string>
+    <string name="auth_login">进入世界</string>
+    <string name="auth_register">创建角色</string>
+    <string name="auth_go_register">新玩家？创建角色</string>
+    <string name="auth_go_login">已有账号？直接登录</string>
+    <string name="auth_err_username">用户名需为 3-50 位字母、数字或下划线</string>
+    <string name="auth_err_password">密码至少需要 6 位字符</string>
+    <string name="auth_err_empty">请填写所有必填项</string>
+    <string name="auth_offline_login_msg">请先连接网络后再登录。</string>
+    <string name="auth_offline_register_msg">请先连接网络后再创建账号。</string>
+    <string name="splash_offline_msg">请连接网络以同步你的 MaoCAT 进度。</string>
+    <string name="hsk_level_format">HSK %1$d</string>
+
+    <!-- Home (Focused & Modern) -->
+    <string name="home_greeting">你好，%1$s！</string>
+    <string name="home_greeting_morning">早上好</string>
+    <string name="home_greeting_afternoon">下午好</string>
+    <string name="home_greeting_evening">晚上好</string>
+    <string name="home_level_format">Lv. %1$d</string>
+    <string name="home_level_league_fmt">Lv. %1$d · %2$s</string>
+    <string name="home_nav_meta_fmt">Lv. %1$d · HSK %2$d · %3$s</string>
+    <string name="home_start_adventure">开始冒险</string>
+    <string name="home_daily_reward_title">每日悬赏</string>
+    <string name="home_daily_claim_btn">领取悬赏</string>
+    <string name="home_daily_claimed">今日已领取</string>
+    <string name="home_daily_streak_fmt">连续签到：%1$d 天</string>
+    <string name="home_daily_reward_fmt">+%1$d 金币</string>
+    <string name="home_daily_quests_title">每日任务</string>
+    <string name="home_quest_1">击败 3 只普通怪物 (0/3)</string>
+    <string name="home_quest_2">打出 5 次暴击答题 (0/5)</string>
+    <string name="home_pet_partner_title">灵宠伙伴</string>
+    <string name="home_offline">离线模式 · 已缓存档案</string>
+    <string name="home_offline_modern">离线模式 · 进度将自动同步</string>
+    <string name="home_hero_vitality">角色生命</string>
+    <string name="home_hp_value_fmt">%1$d / %2$d HP</string>
+    <string name="home_xp_value_fmt">%1$d / %2$d 经验</string>
+    <string name="home_heal">回复</string>
+    <string name="home_satchel">背包</string>
+    <string name="home_hp_status_low">生命偏低：战前请打开背包进食回复</string>
+    <string name="home_hp_status_heal">点击“回复”使用食物恢复生命值</string>
+    <string name="home_hp_status_full">生命饱满 · 随时准备出发</string>
+    <string name="home_guide_title">快速上手指南</string>
+    <string name="home_guide_tip_1">留意上方生命值条，挑战强敌前可点击“回复”。</string>
+    <string name="home_guide_tip_2">点击右下角圆球按钮打开任务、召唤、集市与联赛。</string>
+    <string name="home_daily_checkin_day_fmt">每日签到 · 第 %1$d 天</string>
+    <string name="home_daily_coins_available_fmt">可领取 +%1$d 金币</string>
+    <string name="home_claim">领取</string>
+    <string name="home_shelf_studio">学习工坊</string>
+    <string name="home_dict_title">汉英词典</string>
+    <string name="home_dict_sub">查词与手写汉字</string>
+    <string name="home_lens_sub">实时扫描与拼音</string>
+    <string name="home_translator_title">AI 语音与文本翻译</string>
+    <string name="home_translator_sub">双向轮流对话识别与拼音标注</string>
+    <string name="home_shelf_explore">探索</string>
+    <string name="home_tile_sanctuary_sub_default">灵宠伙伴</string>
+    <string name="home_tile_sanctuary_sleeping_fmt">休息中 · %1$d%%</string>
+    <string name="home_tile_sanctuary_affection_fmt">亲密度 %1$d%%</string>
+    <string name="home_tile_sanctuary_none">暂无灵宠</string>
+    <string name="home_tile_bag_items_fmt">%1$d 件可用道具</string>
+    <string name="home_tile_bag_empty">背包为空</string>
+    <string name="home_pet_calling">正在召唤灵宠…</string>
+    <string name="home_pet_adventure_title">HSK 冒险</string>
+    <string name="home_pet_preparing">正在准备灵宠家园</string>
+    <string name="home_pet_retry_label">点击重试加载灵宠</string>
+    <string name="home_pet_retry_sub">点击播放按钮进入关卡</string>
+    <string name="home_pet_summon_prompt">点击召唤你的灵宠伙伴</string>
+    <string name="home_pet_begin_quest">开启旅程</string>
+    <string name="home_pet_none_equipped">尚未装备灵宠</string>
+    <string name="home_pet_resting_sub_fmt">%1$s · 休息中（亲密度 %2$d%%）</string>
+    <string name="home_pet_active_sub_fmt">亲密度 %1$d%% · %2$s</string>
+
+    <!-- Home Inventory Sheet -->
+    <string name="bag_title_modern">背包与补给</string>
+    <string name="bag_subtitle_modern">战前使用食物回复生命值，或切换至灵宠零食。治疗药水仅限战斗中使用。</string>
+    <string name="bag_tab_meals">食物</string>
+    <string name="bag_tab_treats">灵宠零食</string>
+    <string name="bag_empty_title">背包空空如也</string>
+    <string name="bag_empty_sub">前往集市购买食物、药水和灵宠零食吧。</string>
+    <string name="bag_open_market">打开集市</string>
+    <string name="bag_hp_pill_fmt">生命 %1$d/%2$d</string>
+
+    <!-- Settings -->
+    <string name="settings_title">偏好设置</string>
+    <string name="settings_subtitle">界面主题、语言、中文语音与战斗体验</string>
+    <string name="settings_section_appearance">外观与语言</string>
+    <string name="settings_language_title">应用语言</string>
+    <string name="settings_language_sub">跟随手机系统或手动切换界面语言（不影响 HSK 题库内容）</string>
+    <string name="settings_lang_system">跟随系统</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_zh">简体中文</string>
+    <string name="settings_toast_lang_system">已设置为跟随系统语言</string>
+    <string name="settings_toast_lang_en">App language set to English</string>
+    <string name="settings_toast_lang_zh">应用语言已切换为简体中文</string>
+    <string name="settings_theme_title">视觉主题</string>
+    <string name="settings_theme_sub">在经典国风 RPG 与黑曜毛玻璃主题间即时切换</string>
+    <string name="settings_theme_legacy">经典 RPG</string>
+    <string name="settings_theme_legacy_sub">经典水墨与流金风格</string>
+    <string name="settings_theme_modern">现代毛玻璃</string>
+    <string name="settings_theme_modern_sub">暗色氛围与灵动动画</string>
+    <string name="settings_tone_colors_title">汉语声调着色</string>
+    <string name="settings_tone_colors_sub">按一至四声为汉字与拼音音节着色</string>
+    <string name="settings_section_audio">音效与中文语音</string>
+    <string name="settings_sfx_title">游戏音效</string>
+    <string name="settings_sfx_sub">战斗打击、奖励领取与卡片点击音效</string>
+    <string name="settings_sfx_volume">音效音量</string>
+    <string name="settings_tts_volume">中文语音音量</string>
+    <string name="settings_tts_speed">中文语速</string>
+    <string name="settings_tts_slow">慢速 0.7×</string>
+    <string name="settings_tts_normal">标准 0.85×</string>
+    <string name="settings_tts_fast">快速 1.0×</string>
+    <string name="settings_tts_voice_title">中文音色</string>
+    <string name="settings_tts_voice_sub">系统优化离线中文语音（即时播放，无需等待网络）</string>
+    <string name="settings_tts_female">女声</string>
+    <string name="settings_tts_male">男声</string>
+    <string name="settings_section_combat">战斗与无障碍</string>
+    <string name="settings_speaking_title">口语挑战</string>
+    <string name="settings_speaking_sub">在关卡中加入麦克风发音挑战题</string>
+    <string name="settings_autoplay_title">自动播放听力音频</string>
+    <string name="settings_autoplay_sub">进入听力回合时自动朗读中文题目</string>
+    <string name="settings_haptics_title">触觉反馈</string>
+    <string name="settings_haptics_sub">按钮弹性按压与受击时提供轻微震动</string>
+    <string name="settings_reduced_motion_title">减弱动画</string>
+    <string name="settings_reduced_motion_sub">平缓页面转场并关闭战斗震屏</string>
+    <string name="settings_snowfall_title">环境飘雪</string>
+    <string name="settings_snowfall_sub">在休闲页面显示轻柔飘雪效果</string>
+    <string name="settings_keep_awake_title">战斗时保持屏幕常亮</string>
+    <string name="settings_keep_awake_sub">阅读长句或答题时防止自动息屏</string>
+    <string name="settings_reset_btn">恢复默认设置</string>
+    <string name="settings_reset_dialog_title">恢复默认设置？</string>
+    <string name="settings_reset_dialog_msg">将所有音量、语速与战斗舒适选项恢复为默认值？</string>
+    <string name="settings_reset_done">已恢复默认设置</string>
+    <string name="settings_section_cloud_sync">云存档与同步</string>
+    <string name="settings_cloud_queue_title">云端校验队列</string>
+    <string name="settings_section_updates">应用更新</string>
+    <string name="settings_update_installed_fmt">当前版本：v%1$s</string>
+    <string name="settings_update_default_sub">检查 GitHub Releases 获取最新版 MaoCAT</string>
+    <string name="settings_update_check_btn">检查更新</string>
+    <string name="settings_update_checking_btn">检查中…</string>
+    <string name="settings_update_recheck_btn">重新检查</string>
+    <string name="settings_update_contacting">正在连接 GitHub Releases…</string>
+    <string name="settings_update_available_fmt">发现新版本 %1$s%2$s</string>
+    <string name="settings_update_install_here">在此安装</string>
+    <string name="settings_update_install_apk">安装 APK</string>
+    <string name="settings_update_retry_install">重试安装</string>
+    <string name="settings_update_open_github">打开 GitHub</string>
+    <string name="settings_update_downloading_btn">下载中…</string>
+    <string name="settings_update_downloading_fmt">正在下载 %1$d%%（%2$s / %3$s）</string>
+    <string name="settings_update_downloading_unknown_fmt">正在下载（%1$s）…</string>
+    <string name="settings_update_ready">APK 已就绪，点击“安装 APK”继续。</string>
+    <string name="settings_update_allow_install">请允许 MaoCAT 安装未知来源应用，然后再次点击“在此安装”。</string>
+    <string name="settings_update_no_apk">未附带 APK 安装包，正在打开 GitHub Releases…</string>
+    <string name="settings_tts_initializing">中文语音引擎仍在初始化或不可用。</string>
+    <string name="settings_tts_muted" formatted="false">中文语音音量为静音（0%）。</string>
+    <string name="settings_version_footer_modern">MaoCAT · v%1$s · 用心打造</string>
+    <string name="settings_version_footer_legacy">MaoCAT · v%1$s</string>
+
+    <!-- Settings Developer Mode -->
+    <string name="dev_title">研究与开发者模式</string>
+    <string name="dev_exit_btn">退出开发</string>
+    <string name="dev_already_active">研究与开发者模式已开启</string>
+    <string name="dev_more_taps_fmt">再点击 %1$d 次开启开发者模式</string>
+    <string name="dev_unlock_title">解锁开发者模式</string>
+    <string name="dev_unlock_hint">请输入服务器开发口令以在此账号解锁研究与开发工具。</string>
+    <string name="dev_passcode_hint">开发者口令</string>
+    <string name="dev_passcode_required">请输入口令</string>
+    <string name="dev_url_override_hint">自定义服务器地址（可选）</string>
+    <string name="dev_invalid_url">URL 格式无效</string>
+    <string name="dev_verify">验证</string>
+    <string name="dev_verifying">验证中…</string>
+    <string name="dev_exit_dialog_title">退出开发者模式？</string>
+    <string name="dev_exit_dialog_msg">开发工具与语音引擎覆写将被锁定，下次开启需要重新输入开发者口令。</string>
+    <string name="dev_exit_confirm">退出开发者模式</string>
+    <string name="dev_question_engine">出题调度引擎</string>
+    <string name="dev_engine_a">引擎 A：规则 Leitner 记忆盒</string>
+    <string name="dev_engine_a_sub">确定性掌握度分桶调度</string>
+    <string name="dev_engine_b">引擎 B：神经 ML 自适应 CAT</string>
+    <string name="dev_engine_b_sub">基于项目反应理论的自适应难度策略</string>
+    <string name="dev_ml_pending">待加载模型</string>
+    <string name="dev_ml_fallback_active">已回退备用</string>
+    <string name="dev_ml_fallback_notice">端侧 ML CAT 模型不可用，当前运行引擎 A 规则回退模式。</string>
+    <string name="dev_handwriting_ai">手写识别 AI</string>
+    <string name="dev_speaking_ai">声调评估 AI</string>
+    <string name="dev_voice_override_title">语音引擎（开发者覆写）</string>
+    <string name="dev_voice_auto">混合自动</string>
+    <string name="dev_voice_edge">EdgeTTS</string>
+    <string name="dev_voice_android">系统优化</string>
+    <string name="dev_voice_reset_lock">重置 EdgeTTS 锁定与缓存</string>
+    <string name="dev_voice_reset_toast">已清除 EdgeTTS 锁定、冷却与音频缓存</string>
+    <string name="dev_custom_server_hint">自定义服务器 URL</string>
+    <string name="dev_reset_url">重置 URL</string>
+    <string name="dev_apply_url">应用 URL</string>
+    <string name="dev_url_override_active_fmt">当前覆写：%1$s</string>
+    <string name="dev_url_default_active_fmt">当前默认：%1$s</string>
+
+    <!-- Character / Stats -->
+    <string name="title_character">角色属性</string>
+    <string name="stat_str_label">力量（STR）</string>
+    <string name="stat_str_desc">每点增加 +1 基础攻击（单次伤害上限为怪物生命 20%）</string>
+    <string name="stat_dex_label">敏捷（DEX）</string>
+    <string name="stat_dex_desc">提升暴击伤害倍率（渐近曲线）</string>
+    <string name="stat_def_label">防御（DEF）</string>
+    <string name="stat_def_desc">按百分比减免怪物伤害（最少承受 2 点）</string>
+    <string name="stat_vit_label">体力（VIT）</string>
+    <string name="stat_vit_desc">每点增加 +5 最大生命值</string>
+    <string name="stat_points_available">可用属性点：%1$d</string>
+
+    <!-- Battle -->
+    <string name="title_battle">战斗</string>
+    <string name="battle_flee">撤退</string>
+    <string name="battle_flee_prompt_title">低生命值警告！</string>
+    <string name="battle_flee_prompt_msg" formatted="false">当前生命值低于 20%！现在安全撤退，还是冒险继续战斗（战败可能损失 150% 关卡金币奖励与灵宠亲密度）？</string>
+    <string name="battle_flee_confirm_btn">安全撤退</string>
+    <string name="battle_continue_btn">继续战斗！</string>
+    <string name="battle_crit_ready">暴击窗口！</string>
+    <string name="battle_combo_fmt">%1$d 连击</string>
+    <string name="battle_victory">胜利！</string>
+    <string name="battle_defeat">战败</string>
+    <string name="battle_fled">已撤退</string>
+    <string name="battle_fight_again">再战一次</string>
+    <string name="battle_return_map">返回地图</string>
+
+    <!-- AI Practice (Lab) -->
+    <string name="title_practice">HSK 词典</string>
+    <string name="practice_canvas_title">汉字书写画板</string>
+    <string name="practice_canvas_desc">请在下方书写汉字笔画（至少 2 笔）：</string>
+    <string name="practice_clear_canvas">清空画板</string>
+    <string name="practice_verify_strokes">测试笔画识别</string>
+    <string name="practice_audio_title">语音发音录音</string>
+    <string name="practice_record_start">按住录音</string>
+    <string name="practice_recording">正在录音…</string>
+
+    <!-- Shop Categories -->
+    <string name="shop_cat_all">全部</string>
+    <string name="shop_cat_elixirs">药水</string>
+    <string name="shop_cat_food">食物</string>
+    <string name="shop_cat_treats">灵宠零食</string>
+
+    <!-- General / Placeholders -->
+    <string name="title_world_map">关卡地图</string>
+    <string name="title_shop">集市</string>
+    <string name="title_gacha">召唤</string>
+    <string name="title_leaderboard">排行榜</string>
+    <string name="title_pet">灵宠伙伴</string>
+    <string name="title_notifications">消息通知</string>
+    <string name="title_settings">设置</string>
+    <string name="placeholder_coming">敬请期待 %1$s</string>
+    <string name="back">返回</string>
+
+    <!-- Errors -->
+    <string name="err_network">无法连接服务器，请检查网络或后端状态。</string>
+    <string name="err_unknown">出错了，请稍后重试。</string>
+
+    <!-- Wave 2: World Map -->
+    <string name="map_cleared_fmt">已通关 %1$d / %2$d</string>
+    <string name="map_rec_level_fmt">建议等级 Lv. %1$d</string>
+    <string name="map_realm_open">秘境已开启</string>
+    <string name="map_realm_locked">未解锁</string>
+    <string name="map_sec_normal">普通关卡 · 1–4 关</string>
+    <string name="map_sec_elite">精英试炼 · 2 倍奖励</string>
+    <string name="map_sec_boss">秘境守门首领 · 直接跳关</string>
+    <string name="map_boss_badge">首领</string>
+    <string name="map_elite_badge_fmt">精英 %1$d</string>
+    <string name="map_stats_fmt">%1$d 生命 · %2$d 防御 · %3$d 伤害</string>
+    <string name="map_rewards_fmt">+%1$d 经验 · +%2$d 金币</string>
+    <string name="map_action_battle">挑战</string>
+    <string name="map_action_boss">首领战</string>
+    <string name="map_action_rematch">再次挑战</string>
+    <string name="map_action_locked">未解锁</string>
+    <string name="map_lock_prev_boss_fmt">请先击败 HSK %1$d 守门首领以解锁 HSK %2$d。</string>
+    <string name="map_lock_prev_stage_fmt">请先通关 HSK %1$d 的上一关卡。</string>
+    <string name="map_gatekeeper_title">守门首领试炼</string>
+    <string name="map_gatekeeper_msg_fmt">你正在以 Lv. %2$d 挑战 HSK %1$d 守门首领（建议等级：Lv. %3$d）。\n\n击败守门首领可立即解锁下一 HSK 秘境，但答错将触发一击必杀重击（除非被灵宠护盾抵挡）！\n\n确定要直接挑战吗？</string>
+    <string name="map_gatekeeper_cta">挑战首领</string>
+    <string name="map_gatekeeper_cancel">继续历练</string>
+
+    <!-- Wave 2: Battle HUD Chrome (Quiz data stays untouched) -->
+    <string name="battle_retreat">撤退</string>
+    <string name="battle_stage_boss_fmt">HSK %1$d · 首领</string>
+    <string name="battle_stage_fmt">HSK %1$d · %2$s %3$d</string>
+    <string name="battle_enraged" formatted="false">狂暴 · 伤害 +35%</string>
+    <string name="battle_spirit_beast">灵宠伙伴</string>
+    <string name="battle_encounter">敌方目标</string>
+    <string name="battle_vitality">生命值</string>
+    <string name="battle_bag_fmt">行囊（%1$d）</string>
+    <string name="battle_listen">播放听力</string>
+    <string name="battle_skip_audio">跳过音频</string>
+    <string name="battle_pinyin_hint" formatted="false">拼音提示（-50%）</string>
+    <string name="battle_next">下一题 ›</string>
+    <string name="battle_tap_speak">点击开口说话</string>
+    <string name="battle_cant_speak">暂不便说话（静音 15 分钟）</string>
+    <string name="battle_draw_hint">请在下方书写汉字笔画</string>
+    <string name="battle_undo">撤销</string>
+    <string name="battle_submit">提交</string>
+    <string name="battle_bag_title">战斗行囊 · 已暂停</string>
+    <string name="battle_resume">继续战斗</string>
+    <string name="battle_bag_desc" formatted="false">饮用治疗药水立即按最大生命值 % 回复：</string>
+    <string name="battle_preparing">正在进入战斗…</string>
+    <string name="battle_entering_fmt">正在进入 %1$s</string>
+    <string name="battle_study_tip">学习小贴士</string>
+    <string name="battle_tap_begin">点击任意位置开始 ›</string>
+    <string name="battle_xp_earned">获得经验</string>
+    <string name="battle_coins">获得金币</string>
+    <string name="battle_damage">造成伤害</string>
+    <string name="battle_mic_declined">麦克风权限被拒绝，已切换为听力模式。</string>
+    <string name="battle_tts_missing">设备缺少中文语音包，需要时可点击跳过音频。</string>
+    <string name="battle_tts_unavailable">当前设备中文语音不可用。</string>
+    <string name="battle_monster_normal">普通</string>
+    <string name="battle_monster_elite">精英</string>
+    <string name="battle_low_hp_title">生命值危急警告</string>
+    <string name="battle_low_hp_msg" formatted="false">你的生命值已低于 20%！若战败，将损失本关 150% 的金币奖励，且灵宠会扣除 15 点亲密度（每次答错另扣 1.5）。是否现在安全撤退？</string>
+    <string name="battle_fight_on_risk">继续战斗（承担风险）</string>
+    <string name="battle_result_victory">胜利</string>
+    <string name="battle_result_defeat">战败</string>
+    <string name="battle_result_retreat">战术撤退</string>
+    <string name="battle_level_up_fmt">升级了 · 达到 Lv. %1$d</string>
+    <string name="battle_lost_item_fmt">战败惩罚 · 遗失 %1$s</string>
+    <string-array name="battle_tips">
+        <item>小贴士：战外从行囊食用料理可享受更划算的 2 倍回血！把红药水留到战斗中按最大生命值 % 急救。</item>
+        <item>小贴士：红治疗药水可在战斗中立即回复 25%–100% 最大生命值，点击血条旁的“行囊”即可饮用。</item>
+        <item>小贴士：普通怪物侧重词汇阅读，精英与首领会考验听力、口语与选词填空，并提供更充裕的时间。</item>
+        <item>小贴士：在灵宠乐园投喂零食，让灵宠亲密度保持在 25% 以上即可持续激活战斗增益。</item>
+        <item>小贴士：战斗中答错的词汇会自动收录至词典“薄弱词”，方便集中复习与手写描红。</item>
+        <item>小贴士：首领生命值低于 30% 时会狂暴（伤害 +35%）！建议把大/极品药水留到最后阶段。</item>
+    </string-array>
+
+    <!-- Wave 2: Dictionary & Practice -->
+    <string name="dict_search_hint">搜索汉字、拼音或英文释义</string>
+    <string name="dict_cd_clear">清空搜索</string>
+    <string name="dict_cd_camera">打开相机识字</string>
+    <string name="dict_cd_translator">打开 AI 翻译</string>
+    <string name="dict_tab_dictionary">词典</string>
+    <string name="dict_tab_write">手写查字</string>
+    <string name="dict_chip_all">全部等级</string>
+    <string name="dict_chip_weak">薄弱词</string>
+    <string name="dict_count_hint">点击任意词条可查看详情与描红练习</string>
+    <string name="dict_sentence_breakdown">句子拆解</string>
+    <string name="dict_speak">朗读</string>
+    <string name="dict_empty">未找到匹配的 HSK 词汇。</string>
+    <string name="dict_hw_status">请书写一个汉字</string>
+    <string name="dict_hw_del">删字</string>
+    <string name="dict_hw_empty">请在上方画板书写汉字</string>
+    <string name="dict_mic_perm">录音评测发音需要麦克风权限。</string>
+    <string name="dict_hw_matching_fmt">笔画数：%1$d · 匹配中…</string>
+    <string name="dict_hw_keep_drawing">请继续书写笔画…</string>
+    <string name="dict_hw_ready_fmt">笔画数：%1$d · 已就绪%2$s</string>
+    <string name="dict_hw_added_fmt">已添加 %1$s</string>
+    <string name="dict_count_show_fmt">共显示 %1$d 词（%2$s）· 点击词条可朗读与描红</string>
+    <string name="dict_count_found_fmt">在 %2$s 中找到 %1$d 条匹配 · 点击词条可朗读与描红</string>
+    <string name="dict_empty_weak">暂无薄弱词，战斗中答错的词汇会自动收录于此。</string>
+    <string name="dict_speaking_fallback_fmt">正在朗读：%1$s（中文语音正在初始化或不可用）</string>
+
+    <!-- Wave 2: Camera OCR -->
+    <string name="ocr_title_modern">汉字镜头</string>
+    <string name="ocr_title_legacy">实时汉字识图</string>
+    <string name="ocr_dark_ink">深色字迹</string>
+    <string name="ocr_torch">手电筒</string>
+    <string name="ocr_retake">重拍</string>
+    <string name="ocr_lens_snapshot">镜头快照</string>
+    <string name="ocr_pinyin_on">拼音 开</string>
+    <string name="ocr_scan">扫描</string>
+    <string name="ocr_ai_roi">识别区域</string>
+    <string name="ocr_perm_title">需要相机权限</string>
+    <string name="ocr_perm_sub">请授予相机权限，以便实时识别印刷体或手写汉字。</string>
+    <string name="ocr_perm_enable">开启相机</string>
+    <string name="ocr_perm_settings">打开应用设置</string>
+    <string name="ocr_perm_toast">实时汉字识图需要相机权限。</string>
+    <string name="ocr_mode_auto">自动框选</string>
+    <string name="ocr_mode_single">单字模式</string>
+    <string name="ocr_box_m">框大小：中</string>
+    <string name="ocr_freeze">定格</string>
+    <string name="ocr_paused_badge">已暂停便于阅读 · 点击恢复实时扫描</string>
+    <string name="ocr_point_hint">将镜头对准中文文本</string>
+    <string name="ocr_meta_mlkit">Google ML Kit 中文识字（HSK 1–9）</string>
+    <string name="ocr_def_hint">实时拼音与释义将自动显示在此处。</string>
+    <string name="ocr_breakdown_label">词字拆解（点击查看详情）：</string>
+    <string name="ocr_search_dict">在词典中查询</string>
+    <string name="ocr_full_line">查询整行</string>
+
+    <!-- Wave 2: AI Translator -->
+    <string name="tr_swap_cd">互换语言</string>
+    <string name="tr_tab_voice">语音同传</string>
+    <string name="tr_tab_text">文本翻译</string>
+    <string name="tr_auto_tts">自动朗读</string>
+    <string name="tr_empty_title">双向 AI 语音翻译器</string>
+    <string name="tr_empty_desc">点击“自动 ⇄”让 AI 自动识别当前所选的两种语言，或在轮流对话时直接点击任一侧麦克风。</string>
+    <string name="tr_mic_hint_idle">点击麦克风说话 · 说完再次点击结束</string>
+    <string name="tr_mic_hint_rec">请清晰说话 · 说完点击停止</string>
+    <string name="tr_mic_hint_busy">正在处理音频并翻译…</string>
+    <string name="tr_auto_btn">自动 ⇄</string>
+    <string name="tr_stop_btn">停止 ●</string>
+    <string name="tr_thinking_btn">翻译中…</string>
+    <string name="tr_status_listening_fmt">正在聆听（%1$s / %2$s）…</string>
+    <string name="tr_status_translating">正在使用 Gemini AI 翻译语音…</string>
+    <string name="tr_status_next_fmt">下一轮：%1$s（或自动识别）</string>
+    <string name="tr_status_autodetect_fmt">自动识别：%1$s ⇄ %2$s</string>
+    <string name="tr_input_hint">请输入所选任一语言的文本（自动识别）…</string>
+    <string name="tr_translate_btn">翻译</string>
+    <string name="tr_listen_btn">🔊 朗读</string>
+    <string name="tr_pick_lang_a">选择语言 A</string>
+    <string name="tr_pick_lang_b">选择语言 B</string>
+    <string name="tr_mic_perm">实时语音翻译需要麦克风权限。</string>
+    <string name="tr_tts_init">语音播报正在初始化…</string>
+    <string name="tr_copied">已复制译文到剪贴板</string>
+    <string name="tr_input_prefix">原文：</string>
+
+    <!-- Wave 3: Character / Profile -->
+    <string name="char_load_err">无法加载角色资料。</string>
+    <string name="char_change_photo_cd">更换头像</string>
+    <string name="char_hsk_target_fmt">目标等级 HSK %1$d</string>
+    <string name="char_xp_meta_fmt">%1$d / %2$d 经验 · 点击头像自定义</string>
+    <string name="char_edit_profile">编辑资料与头像</string>
+    <string name="char_hold_plus">长按 + 每次 +5</string>
+    <string name="char_effective_power">综合战斗力</string>
+    <string name="char_combat_attrs">战斗属性</string>
+    <string name="char_atk">攻击</string>
+    <string name="char_crit">暴击</string>
+    <string name="char_def">防御</string>
+    <string name="char_hp">生命</string>
+    <string name="char_live_preview_fmt">预览分配 +%1$d 属性点后的属性</string>
+    <string name="char_no_pet_buff">未出战灵宠 · 无灵宠加成</string>
+    <string name="char_pet_resting_fmt">%1$s 正在休息（亲密度 %2$d%%）· 喂食至 25%% 以上可唤醒</string>
+    <string name="char_points_left_fmt">剩余点数：%1$d（已预分配 %2$d）</string>
+    <string name="char_cloud_sync_title">云端存档与同步</string>
+    <string name="char_all_synced">所有进度已同步至云端</string>
+    <string name="char_settings_title">设置与偏好</string>
+    <string name="char_settings_sub">音频、语速、语言与主题</string>
+    <string name="char_open_arrow">打开 ›</string>
+    <string name="char_profile_loading">正在加载角色资料…</string>
+    <string name="char_image_err">无法打开图片，请选择其他照片。</string>
+
+    <!-- Wave 3: Pet Sanctuary -->
+    <string name="pet_market">集市</string>
+    <string name="pet_summon_altar">召唤祭坛</string>
+    <string name="pet_conn_lost">与灵宠乐园连接中断</string>
+    <string name="pet_retry_conn">重试连接</string>
+    <string name="pet_none_title">尚未召唤灵宠</string>
+    <string name="pet_none_sub">前往星辰祭坛召唤你的第一位守护灵宠。</string>
+    <string name="pet_none_cta">前往星辰祭坛召唤</string>
+    <string name="pet_tap_hint">点击灵宠即可抚摸 · 随时准备玩耍 &gt;:3</string>
+    <string name="pet_affection">灵宠亲密度</string>
+    <string name="pet_care_title">照料与互动游戏</string>
+    <string name="pet_play">玩耍</string>
+    <string name="pet_feed">喂食</string>
+    <string name="pet_roster_title">灵宠名册</string>
+    <string name="pet_roster_sub">按稀有度查看已拥有的全部灵宠，并随时切换出战增益。</string>
+    <string name="pet_open_roster">打开灵宠名册 ›</string>
+    <string name="pet_equipped">已出战</string>
+    <string name="pet_equip">出战</string>
+    <string name="pet_status_sleep">休眠</string>
+    <string name="pet_status_rest">休息</string>
+    <string name="pet_inactive_fmt">低于 25%% 时暂未生效 · %1$s</string>
+    <string name="pet_asleep">沉睡中</string>
+    <string name="pet_mood_sleeping">正在熟睡 · 亲密度 &gt;= 25% 后唤醒增益</string>
+    <string name="pet_mood_happy">精力充沛，心情愉快</string>
+
+    <!-- Wave 3: Merchant Shop -->
+    <string name="shop_hub_btn">返回集市</string>
+    <string name="shop_merchant_name">莱拉 · 集市掌柜</string>
+    <string name="shop_merchant_desc">选择下方特色商铺，查看道具详情并将补给收入行囊。</string>
+    <string name="shop_specialty_wings">特色商铺</string>
+    <string name="shop_wing_potions">万灵丹坊</string>
+    <string name="shop_wing_potions_sub" formatted="false">战斗中立即回复 25%–100% 最大生命值</string>
+    <string name="shop_wing_food">御膳酒楼</string>
+    <string name="shop_wing_food_sub">高阶料理性价比高达 10.0 生命/金币</string>
+    <string name="shop_wing_treats">灵兽仙苑</string>
+    <string name="shop_wing_treats_sub">提升亲密度并保持战斗灵宠增益激活</string>
+    <string name="shop_wing_bag">行囊背包</string>
+    <string name="shop_wing_bag_sub">查看已有补给并食用料理回复生命</string>
+    <string name="shop_open_pill">打开</string>
+    <string name="shop_goto_sanctuary">前往灵宠乐园</string>
+    <string name="shop_tap_detail">点击任意物品查看详细属性</string>
+    <string name="shop_empty_title">你的行囊空空如也</string>
+    <string name="shop_empty_desc">前往集市商铺采购药水、料理与灵宠零食吧。</string>
+    <string name="shop_checkout_btn">去结算 ›</string>
+    <string name="shop_checkout_title">集市结算</string>
+    <string name="shop_checkout_sub">确认下单前请核对已选补给：</string>
+    <string name="shop_order_summary">订单汇总</string>
+    <string name="shop_clear_cart">清空购物车</string>
+    <string name="shop_confirm_pay">确认支付</string>
+    <string name="shop_preparing">正在打包补给</string>
+    <string name="shop_preparing_sub">莱拉正在为你整理行囊…</string>
+    <string name="shop_add">+ 加入</string>
+    <string name="shop_owned_fmt">拥有：%1$d</string>
+    <string name="shop_bag_qty_fmt">背包：%1$dx</string>
+    <string name="shop_battle_only">仅限战斗</string>
+    <string name="shop_use">使用</string>
+    <string name="shop_battle_heal">战斗回血</string>
+    <string name="shop_bond_fmt">+%1$d 亲密</string>
+
+    <!-- Wave 3: Celestial Gacha -->
+    <string name="gacha_title">星辰祭坛</string>
+    <string name="gacha_subtitle">神话灵宠召唤</string>
+    <string name="gacha_spotlight">精选推荐</string>
+    <string name="gacha_rates_cd">召唤概率</string>
+    <string name="gacha_blessing_fmt">祝福：%1$s</string>
+    <string name="gacha_channeling_1">正在引动星辰之力… 召唤灵宠</string>
+    <string name="gacha_channeling_10">正在引动十连星辉… 召唤灵宠</string>
+    <string name="gacha_summoning">召唤中…</string>
+    <string name="gacha_pull_1_fmt">单次召唤\n%1$d 宝石</string>
+    <string name="gacha_pull_10_fmt">十连召唤\n%1$d 宝石</string>
+    <string name="gacha_footer_hint">十连立省 100 宝石 · 重复灵宠返还金币与宝石</string>
+    <string name="gacha_offline_toast">请先连接网络后再进行召唤。</string>
+    <string name="gacha_confirm_1">确认单次召唤</string>
+    <string name="gacha_confirm_10">确认十连召唤</string>
+    <string name="gacha_confirm_msg_fmt">是否花费 %1$d 宝石召唤 %2$s？\n\n当前余额：%3$s 宝石</string>
+    <string name="gacha_1_spirit">1 只灵宠</string>
+    <string name="gacha_10_spirits">10 只灵宠</string>
+    <string name="gacha_summon_cta_fmt">召唤（%1$d 宝石）</string>
+
+    <!-- Wave 3: Daily Quests -->
+    <string name="quest_title">每日里程碑</string>
+    <string name="quest_gems_cap">每日 100–200 宝石</string>
+    <string name="quest_reset_hint">进度随战斗、灵宠互动与集市自动同步 · 每日 00:00 UTC 重置</string>
+    <string name="quest_missions_header">今日任务</string>
+    <string name="quest_summary_fmt">已完成 %1$d / %2$d 个每日任务%3$s</string>
+    <string name="quest_ready_suffix_fmt"> · %1$d 个可领取</string>
+    <string name="quest_claim_all_fmt">一键领取（+%1$d 宝石）</string>
+    <string name="quest_claiming">正在领取奖励…</string>
+    <string name="quest_all_claimed">今日任务奖励已全部领取</string>
+    <string name="quest_complete_cta">完成任务以赢取宝石</string>
+    <string name="quest_claimed">已领取</string>
+    <string name="quest_go">前往 ›</string>
+    <string name="quest_rewards_gems_fmt">+%1$d 宝石</string>
+    <string name="quest_rewards_coins_fmt">+%1$d 金币</string>
+
+    <!-- Wave 3: Weekly Leaderboard -->
+    <string name="lb_your_rank">你的排名</string>
+    <string name="lb_weekly_dmg">本周伤害</string>
+    <string name="lb_empty_title">该段位暂无人上榜</string>
+    <string name="lb_empty_sub">击败地图中的守门首领即可晋升更高段位。</string>
+    <string name="lb_refresh">刷新</string>
+    <string name="lb_league_title_fmt">%1$s段位</string>
+    <string name="lb_reset_fmt">重置倒计时 %1$d天 %2$d时 %3$d分</string>
+    <string name="lb_projected_title_fmt">预计奖励：%1$d 宝石 · “%2$s”</string>
+    <string name="lb_projected_fmt">预计奖励：%1$d 宝石</string>
+    <string name="lb_qualify_hint">赢得一场战斗即可参与本周奖励结算！</string>
+    <string name="lb_scope_own_fmt">当前所在段位（%1$s）</string>
+    <string name="lb_scope_other_fmt">正在查看 %1$s（%2$s）· 只读</string>
+    <string name="lb_chip_bronze">青铜（HSK 1–3）</string>
+    <string name="lb_chip_silver">白银（HSK 4–5）</string>
+    <string name="lb_chip_gold">黄金（HSK 6）</string>
+    <string name="lb_chip_radiant">璀璨（HSK 7–9）</string>
+    <string name="lb_you_badge">我</string>
+    <string name="lb_cleared_fmt">Lv. %1$d · 已通关 HSK %2$d</string>
+    <string name="lb_challenger_fmt">Lv. %1$d · HSK 1 挑战者</string>
+
+    <!-- Wave 3: Notifications / Alerts -->
+    <string name="notif_header">动态与同步日志</string>
+    <string name="notif_sync_pending">同步待处理项</string>
+    <string name="notif_clear_all">全部清空</string>
+    <string name="notif_empty">暂无消息通知。\n离线战斗、同步重试与校验结果将显示在此处。</string>
+    <string name="notif_clear_title">清空所有通知？</string>
+    <string name="notif_clear_msg">这将永久删除所有同步提醒与战斗校验日志。</string>
+    <string name="notif_cleared_toast">已清空通知</string>
+    <string name="notif_connect_first">请先连接网络</string>
+    <string name="notif_sync_done">后台同步检查完成</string>
+    <string name="notif_pending_fmt">待校验离线战斗：%1$d 场</string>
+    <string name="notif_all_synced">所有战斗已同步完成（0 待处理）</string>
+    <string name="notif_new_badge">新</string>
+    <string name="notif_pill_invalidated">已失效</string>
+    <string name="notif_pill_verified">已校验</string>
+    <string name="notif_pill_queued">队列中</string>
+    <string name="notif_pill_notice">通知</string>
+</resources>

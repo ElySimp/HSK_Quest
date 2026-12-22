@@ -102,7 +102,7 @@
         android:layout_marginTop="18dp"
         android:layout_marginBottom="10dp"
         android:letterSpacing="0.10"
-        android:text="ALL SPACES"
+        android:text="@string/launcher_header"
         android:textColor="@color/modern_text_muted"
         android:textSize="10.5sp"
         android:textStyle="bold" />
@@ -145,14 +145,14 @@
                     style="@style/HqText.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Quests"
+                    android:text="@string/launcher_quests"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="13.5sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Daily gems"
+                    android:text="@string/launcher_quests_sub"
                     android:textColor="@color/modern_text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -190,14 +190,14 @@
                     style="@style/HqText.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Summon"
+                    android:text="@string/launcher_summon"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="13.5sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Spirit altar"
+                    android:text="@string/launcher_summon_sub"
                     android:textColor="@color/modern_text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -243,14 +243,14 @@
                     style="@style/HqText.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Market"
+                    android:text="@string/launcher_market"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="13.5sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Provisions"
+                    android:text="@string/launcher_market_sub"
                     android:textColor="@color/modern_text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -273,7 +273,7 @@
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
-                android:contentDescription="Camera Lens"
+                android:contentDescription="@string/launcher_lens"
                 android:src="@drawable/ic_modern_camera"
                 app:tint="@color/modern_jade" />
 
@@ -288,14 +288,14 @@
                     style="@style/HqText.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Camera Lens"
+                    android:text="@string/launcher_lens"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="13.5sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Live OCR"
+                    android:text="@string/launcher_lens_sub"
                     android:textColor="@color/modern_text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -319,7 +319,7 @@
         <ImageView
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:contentDescription="AI Translator"
+            android:contentDescription="@string/nav_translator"
             android:src="@drawable/ic_modern_translate"
             app:tint="@color/modern_sky" />
 
@@ -334,14 +334,14 @@
                 style="@style/HqText.Title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="AI Translator"
+                android:text="@string/nav_translator"
                 android:textColor="@color/modern_text_primary"
                 android:textSize="13.5sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Two-way voice &amp; text interpreter"
+                android:text="@string/launcher_translator_sub"
                 android:textColor="@color/modern_text_muted"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -394,14 +394,14 @@
                     style="@style/HqText.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="League"
+                    android:text="@string/launcher_league"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="13.5sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Weekly rank"
+                    android:text="@string/launcher_league_sub"
                     android:textColor="@color/modern_text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -439,7 +439,7 @@
                     style="@style/HqText.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Alerts"
+                    android:text="@string/launcher_alerts"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="13.5sp" />
 
@@ -447,7 +447,7 @@
                     android:id="@+id/tv_launcher_notif_sub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="All caught up"
+                    android:text="@string/common_all_caught_up"
                     android:textColor="@color/modern_text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -493,14 +493,14 @@
                     style="@style/HqText.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Profile"
+                    android:text="@string/launcher_profile"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="13.5sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Stats &amp; realm"
+                    android:text="@string/launcher_profile_sub"
                     android:textColor="@color/modern_text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -538,14 +538,14 @@
                     style="@style/HqText.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Settings"
+                    android:text="@string/nav_settings"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="13.5sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Theme &amp; audio"
+                    android:text="@string/launcher_settings_sub"
                     android:textColor="@color/modern_text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -559,7 +559,7 @@
         android:layout_height="44dp"
         android:layout_marginTop="14dp"
         android:minHeight="44dp"
-        android:text="Sign Out"
+        android:text="@string/common_sign_out"
         android:textAllCaps="false"
         android:textColor="@color/modern_crimson"
         android:textSize="13sp"

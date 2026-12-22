@@ -47,6 +47,7 @@ import com.faldo.hsk_quest.util.AppUpdateInfo
 import com.faldo.hsk_quest.util.AppUpdateVersionHelper
 import com.faldo.hsk_quest.util.AvatarLoader
 import com.faldo.hsk_quest.util.DisplayScaleNormalizer
+import com.faldo.hsk_quest.util.UiLocaleMapper
 import com.faldo.hsk_quest.util.UpdateCheckState
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -234,10 +235,10 @@ class MainActivity : AppCompatActivity() {
             when (menuItem.itemId) {
                 R.id.nav_logout -> {
                     com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                        .setTitle("Log Out?")
-                        .setMessage("Are you sure you want to log out of MaoCAT?")
-                        .setNegativeButton("Cancel", null)
-                        .setPositiveButton("Log Out") { _, _ ->
+                        .setTitle(getString(R.string.dialog_logout_title))
+                        .setMessage(getString(R.string.dialog_logout_msg))
+                        .setNegativeButton(getString(R.string.common_cancel), null)
+                        .setPositiveButton(getString(R.string.common_log_out)) { _, _ ->
                             lifecycleScope.launch {
                                 performFullLogoutAndRedirectToLogin(showExpiredToast = false)
                             }
@@ -379,7 +380,12 @@ class MainActivity : AppCompatActivity() {
                         val tvSub = headerView.findViewById<TextView>(R.id.tv_nav_level_target)
                         if (player != null) {
                             tvUser?.text = player.username
-                            tvSub?.text = "Lv. ${player.stats.level} · HSK ${player.hskTarget} · ${player.stats.league.replaceFirstChar { it.uppercase() }}"
+                            tvSub?.text = getString(
+                                R.string.home_nav_meta_fmt,
+                                player.stats.level,
+                                player.hskTarget,
+                                UiLocaleMapper.leagueLabel(this@MainActivity, player.stats.league),
+                            )
                         } else {
                             tvUser?.text = getString(R.string.app_name)
                             tvSub?.text = getString(R.string.nav_header_tagline)
@@ -455,21 +461,25 @@ class MainActivity : AppCompatActivity() {
             .joinToString("\n")
             .take(240)
         val message = buildString {
-            append("Installed: v${BuildConfig.VERSION_NAME}\n")
-            append("Latest: ${info.tagName}$sizeSuffix")
+            append(getString(R.string.dialog_update_body_installed, BuildConfig.VERSION_NAME))
+            append('\n')
+            append(getString(R.string.dialog_update_body_latest, info.tagName, sizeSuffix))
             if (notesSnippet.isNotEmpty()) {
-                append("\n\nWhat's new:\n$notesSnippet")
+                append("\n\n")
+                append(getString(R.string.dialog_update_whats_new))
+                append('\n')
+                append(notesSnippet)
             }
         }
 
         val container = (application as HskQuestApp).container
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle("New Version Available")
+            .setTitle(getString(R.string.dialog_update_title))
             .setMessage(message)
-            .setNegativeButton("Later") { _, _ ->
+            .setNegativeButton(getString(R.string.common_later)) { _, _ ->
                 container.appUpdateManager.markTagDismissed(info.tagName)
             }
-            .setPositiveButton("Go to Updates") { _, _ ->
+            .setPositiveButton(getString(R.string.dialog_update_cta)) { _, _ ->
                 val args = Bundle().apply {
                     putBoolean(SettingsFragment.ARG_SCROLL_TO_UPDATES, true)
                 }
@@ -494,7 +504,7 @@ class MainActivity : AppCompatActivity() {
         SessionEventBus.resetExpiryFlag()
 
         if (showExpiredToast) {
-            Toast.makeText(this, "Session expired, please login again.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.toast_session_expired), Toast.LENGTH_LONG).show()
         }
 
         val currentId = navController.currentDestination?.id
@@ -724,17 +734,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun modernTitleFor(destinationId: Int): String = when (destinationId) {
-        R.id.worldMapFragment -> "Realms"
-        R.id.practiceFragment -> "Study Studio"
-        R.id.translatorFragment -> "AI Translator"
-        R.id.petFragment -> "Sanctuary"
-        R.id.questFragment -> "Daily Quests"
-        R.id.gachaFragment -> "Celestial Summon"
-        R.id.shopFragment -> "Market"
-        R.id.leaderboardFragment -> "Weekly League"
-        R.id.characterFragment -> "Hero Profile"
-        R.id.notificationsFragment -> "Alerts"
-        R.id.settingsFragment -> "Settings"
+        R.id.worldMapFragment -> getString(R.string.title_realms)
+        R.id.practiceFragment -> getString(R.string.title_study_studio)
+        R.id.translatorFragment -> getString(R.string.nav_translator)
+        R.id.petFragment -> getString(R.string.title_sanctuary)
+        R.id.questFragment -> getString(R.string.nav_quest)
+        R.id.gachaFragment -> getString(R.string.title_celestial_summon)
+        R.id.shopFragment -> getString(R.string.title_market)
+        R.id.leaderboardFragment -> getString(R.string.title_weekly_league)
+        R.id.characterFragment -> getString(R.string.title_hero_profile)
+        R.id.notificationsFragment -> getString(R.string.title_alerts)
+        R.id.settingsFragment -> getString(R.string.title_settings)
         else -> getString(R.string.app_name)
     }
 
@@ -747,9 +757,12 @@ class MainActivity : AppCompatActivity() {
         val player = latestPlayer
         if (player != null) {
             sb.tvLauncherUsername.text = player.username
-            sb.tvLauncherMeta.text = "Lv. ${player.stats.level} · HSK ${player.hskTarget} · ${
-                player.stats.league.replaceFirstChar { it.uppercase() }
-            }"
+            sb.tvLauncherMeta.text = getString(
+                R.string.home_nav_meta_fmt,
+                player.stats.level,
+                player.hskTarget,
+                UiLocaleMapper.leagueLabel(this, player.stats.league),
+            )
             val activePet = (application as HskQuestApp).container.petRepository.cachedActivePet
             AvatarLoader.loadAvatar(
                 imageView = sb.ivLauncherAvatar,
@@ -766,9 +779,9 @@ class MainActivity : AppCompatActivity() {
             sb.ivLauncherAvatarFallback.visibility = View.VISIBLE
         }
         sb.tvLauncherNotifSub.text = if (latestUnreadCount > 0) {
-            "$latestUnreadCount unread"
+            getString(R.string.launcher_alerts_unread_fmt, latestUnreadCount)
         } else {
-            "All caught up"
+            getString(R.string.common_all_caught_up)
         }
 
         val destinations = listOf(
@@ -798,10 +811,10 @@ class MainActivity : AppCompatActivity() {
             sheet.dismiss()
             ModernDialogHelper.createConfirmDialog(
                 context = this,
-                title = "Sign Out?",
-                message = "Are you sure you want to sign out of MaoCAT?",
-                positiveText = "Sign Out",
-                negativeText = "Cancel",
+                title = getString(R.string.dialog_signout_title),
+                message = getString(R.string.dialog_signout_msg),
+                positiveText = getString(R.string.common_sign_out),
+                negativeText = getString(R.string.common_cancel),
                 iconRes = R.drawable.ic_modern_retreat_crest,
                 isDestructive = true,
                 onPositive = {

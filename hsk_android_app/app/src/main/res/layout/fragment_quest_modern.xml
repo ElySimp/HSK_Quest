@@ -98,7 +98,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Daily Milestones"
+                    android:text="@string/quest_title"
                     android:textColor="@color/modern_text_primary"
                     android:textSize="19sp" />
 
@@ -109,7 +109,7 @@
                     android:background="@drawable/bg_modern_pill"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp"
-                    android:text="100–200 Gems/d"
+                    android:text="@string/quest_gems_cap"
                     android:textColor="@color/modern_sky"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
@@ -147,7 +147,7 @@
                 android:minHeight="48dp"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="10dp"
-                android:text="Complete Quests to Claim"
+                android:text="@string/quest_complete_cta"
                 android:textAllCaps="false"
                 android:textSize="13.5sp"
                 android:textStyle="bold"
@@ -159,7 +159,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:text="Progress syncs from Battles, Pet Care &amp; Market · Resets 00:00 UTC"
+                android:text="@string/quest_reset_hint"
                 android:textColor="@color/modern_text_muted"
                 android:textSize="10.5sp" />
         </LinearLayout>
@@ -200,7 +200,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
                 android:layout_marginTop="10dp"
-                android:text="Retry"
+                android:minHeight="40dp"
+                android:text="@string/common_retry"
                 android:textAllCaps="false"
                 app:cornerRadius="20dp" />
         </LinearLayout>
@@ -212,7 +213,7 @@
             android:layout_marginTop="20dp"
             android:layout_marginBottom="10dp"
             android:letterSpacing="0.11"
-            android:text="TODAY'S MISSIONS"
+            android:text="@string/quest_missions_header"
             android:textColor="@color/modern_text_muted"
             android:textSize="11sp"
             android:textStyle="bold" />

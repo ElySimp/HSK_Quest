@@ -28,6 +28,7 @@ from app.schemas.player import (
     DailyStatusResponse,
     DailyClaimResponse,
 )
+from app.routers.admin import verify_admin_key
 from app.services.combat import xp_to_next_level, calculate_max_hp
 from app.services.quest_service import record_quest_progress
 from app.utils.security import get_current_user_id
@@ -492,7 +493,7 @@ class AdminGrantRequest(BaseModel):
     coins: int = 5000
 
 
-@router.post("/admin/grant", tags=["Admin / Testing"])
+@router.post("/admin/grant", tags=["Admin / Testing"], dependencies=[Depends(verify_admin_key)])
 async def admin_grant_resources(
     body: AdminGrantRequest,
     db: AsyncSession = Depends(get_db),
@@ -528,7 +529,7 @@ async def admin_grant_resources(
     }
 
 
-@router.get("/admin/vocab-analytics", tags=["Admin / Testing"])
+@router.get("/admin/vocab-analytics", tags=["Admin / Testing"], dependencies=[Depends(verify_admin_key)])
 async def admin_vocab_analytics(
     username: str | None = None,
     hsk_level: int | None = None,

@@ -89,9 +89,9 @@ class LoginFragment : Fragment() {
             offlineDialog?.dismiss()
             offlineDialog = ModernDialogHelper.createConfirmDialog(
                 context = requireContext(),
-                title = "No Internet Connection",
-                message = "Please connect to the internet to log in.",
-                positiveText = "OK",
+                title = getString(R.string.common_no_internet_title),
+                message = getString(R.string.auth_offline_login_msg),
+                positiveText = getString(R.string.common_ok),
                 negativeText = null,
                 iconRes = R.drawable.ic_modern_info,
                 iconTintRes = R.color.modern_sky,

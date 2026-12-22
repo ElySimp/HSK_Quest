@@ -144,12 +144,11 @@ class LeaderboardAdapter :
             )
             binding.tvYouBadge.visibility = if (entry.isMe) View.VISIBLE else View.GONE
 
-            val areaLabel = if (entry.highestAreaCleared > 0) {
-                "HSK ${entry.highestAreaCleared} Cleared"
+            binding.tvRankSubtitle.text = if (entry.highestAreaCleared > 0) {
+                ctx.getString(R.string.lb_cleared_fmt, entry.level, entry.highestAreaCleared)
             } else {
-                "HSK 1 Challenger"
+                ctx.getString(R.string.lb_challenger_fmt, entry.level)
             }
-            binding.tvRankSubtitle.text = "Lv. ${entry.level} · $areaLabel"
 
             binding.tvRankDamage.text = if (isModern) {
                 numFmt.format(entry.weeklyDamage)

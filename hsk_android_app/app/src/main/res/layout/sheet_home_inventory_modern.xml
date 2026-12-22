@@ -37,7 +37,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Satchel &amp; Provisions"
+            android:text="@string/bag_title_modern"
             android:textColor="@color/modern_text_primary"
             android:textSize="18sp" />
 
@@ -60,7 +60,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="Eat meals to restore HP before battle, or swap to Pet Treats. Battle Potions are reserved for combat."
+        android:text="@string/bag_subtitle_modern"
         android:textColor="@color/modern_text_secondary"
         android:textSize="12sp" />
 
@@ -79,7 +79,7 @@
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:minHeight="36dp"
-            android:text="Meals"
+            android:text="@string/bag_tab_meals"
             android:textAllCaps="false"
             android:textSize="12.5sp"
             app:cornerRadius="18dp" />
@@ -92,7 +92,7 @@
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:minHeight="36dp"
-            android:text="Pet Treats"
+            android:text="@string/bag_tab_treats"
             android:textAllCaps="false"
             android:textSize="12.5sp"
             app:cornerRadius="18dp" />
@@ -142,7 +142,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Satchel is Empty"
+            android:text="@string/bag_empty_title"
             android:textColor="@color/modern_text_primary"
             android:textSize="15.5sp" />
 
@@ -152,7 +152,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
-            android:text="Visit the Imperial Market to stock up on meals, potions, and spirit treats."
+            android:text="@string/bag_empty_sub"
             android:textColor="@color/modern_text_secondary"
             android:textSize="12sp" />
     </LinearLayout>
@@ -172,7 +172,7 @@
             android:layout_height="46dp"
             android:layout_marginEnd="8dp"
             android:layout_weight="1.35"
-            android:text="Open Market"
+            android:text="@string/bag_open_market"
             android:textAllCaps="false"
             android:textSize="13sp"
             app:cornerRadius="23dp" />
@@ -183,7 +183,7 @@
             android:layout_width="0dp"
             android:layout_height="46dp"
             android:layout_weight="0.75"
-            android:text="Close"
+            android:text="@string/common_close"
             android:textAllCaps="false"
             android:textColor="@color/modern_text_secondary"
             android:textSize="13sp"

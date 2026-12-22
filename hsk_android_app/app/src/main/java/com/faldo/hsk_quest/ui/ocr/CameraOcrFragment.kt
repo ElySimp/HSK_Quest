@@ -159,11 +159,11 @@ class CameraOcrFragment : Fragment() {
                 binding.layoutOcrPermissionDenied.visibility = View.VISIBLE
                 val permanentlyDenied = !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
                 binding.btnGrantCameraPermission.text = if (permanentlyDenied) {
-                    "⚙️ Open App Settings"
+                    getString(R.string.ocr_perm_settings)
                 } else {
-                    "Enable Camera"
+                    getString(R.string.ocr_perm_enable)
                 }
-                showHqToast("Camera permission is required for live Hanzi OCR.")
+                showHqToast(getString(R.string.ocr_perm_toast))
             }
         }
 

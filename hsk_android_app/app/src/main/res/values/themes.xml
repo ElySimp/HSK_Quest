@@ -203,11 +203,11 @@
     <style name="HqButton.Primary" parent="Widget.Material3.Button">
         <item name="android:minHeight">52dp</item>
         <item name="android:gravity">center</item>
-        <item name="android:includeFontPadding">false</item>
+        <item name="android:includeFontPadding">true</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingTop">0dp</item>
-        <item name="android:paddingBottom">0dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
         <item name="android:fontFamily">@font/google_sans_bold</item>
         <item name="fontFamily">@font/google_sans_bold</item>
         <item name="android:letterSpacing">0.03</item>
@@ -220,11 +220,11 @@
     <style name="HqButton.Primary.Compact" parent="HqButton.Primary">
         <item name="android:minHeight">40dp</item>
         <item name="android:gravity">center</item>
-        <item name="android:includeFontPadding">false</item>
+        <item name="android:includeFontPadding">true</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingTop">0dp</item>
-        <item name="android:paddingBottom">0dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
         <item name="cornerRadius">?attr/hqBtnCompactRadius</item>
     </style>
 
@@ -233,11 +233,11 @@
     <style name="HqButton.Outlined" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:minHeight">48dp</item>
         <item name="android:gravity">center</item>
-        <item name="android:includeFontPadding">false</item>
+        <item name="android:includeFontPadding">true</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingTop">0dp</item>
-        <item name="android:paddingBottom">0dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
         <item name="android:fontFamily">@font/font_google_sans</item>
         <item name="fontFamily">@font/font_google_sans</item>
         <item name="android:textColor">@color/hq_text_primary</item>
@@ -250,11 +250,11 @@
     <style name="HqButton.Outlined.Compact" parent="HqButton.Outlined">
         <item name="android:minHeight">40dp</item>
         <item name="android:gravity">center</item>
-        <item name="android:includeFontPadding">false</item>
+        <item name="android:includeFontPadding">true</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingTop">0dp</item>
-        <item name="android:paddingBottom">0dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
         <item name="cornerRadius">?attr/hqBtnCompactRadius</item>
     </style>
 

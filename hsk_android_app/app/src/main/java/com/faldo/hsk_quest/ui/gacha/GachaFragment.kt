@@ -42,6 +42,7 @@ import com.faldo.hsk_quest.ui.theme.ThemeTokens.rarityCardRes
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.resolveAttrRes
 import com.faldo.hsk_quest.util.Sfx
 import com.faldo.hsk_quest.util.SpriteAnimator
+import com.faldo.hsk_quest.util.UiLocaleMapper
 import com.faldo.hsk_quest.util.appContainer
 import com.faldo.hsk_quest.util.showHqToast
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -152,14 +153,14 @@ class GachaFragment : Fragment() {
                     viewModel.summoningMode.collect { mode ->
                         when (mode) {
                             1 -> binding.tvSummonStatus.text = if (isModern) {
-                                "Channeling Celestial Jade... Summoning Spirit"
+                                getString(R.string.gacha_channeling_1)
                             } else {
-                                "✨ Channeling Celestial Jade... Summoning Spirit..."
+                                "✨ ${getString(R.string.gacha_channeling_1)}"
                             }
                             10 -> binding.tvSummonStatus.text = if (isModern) {
-                                "Channeling 10x Convergence... Summoning Spirits"
+                                getString(R.string.gacha_channeling_10)
                             } else {
-                                "🌟 Channeling 10x Celestial Convergence... Summoning Spirits..."
+                                "🌟 ${getString(R.string.gacha_channeling_10)}"
                             }
                         }
                     }
@@ -172,8 +173,8 @@ class GachaFragment : Fragment() {
                         if (loading) {
                             binding.layoutFeaturedDots.visibility = View.GONE
                             binding.layoutSummonRitual.visibility = View.VISIBLE
-                            binding.btnPullSingle.text = if (isModern) "Summoning..." else "✨ Summoning..."
-                            binding.btnPullTen.text = if (isModern) "Summoning..." else "✨ Summoning..."
+                            binding.btnPullSingle.text = if (isModern) getString(R.string.gacha_summoning) else "✨ ${getString(R.string.gacha_summoning)}"
+                            binding.btnPullTen.text = if (isModern) getString(R.string.gacha_summoning) else "✨ ${getString(R.string.gacha_summoning)}"
                             startRitualPulseAnimation()
                         } else {
                             stopRitualPulseAnimation()
@@ -213,7 +214,7 @@ class GachaFragment : Fragment() {
     private fun confirmPull(count: Int) {
         if (viewModel.isLoading.value) return
         if (!appContainer.networkMonitor.isOnline()) {
-            showHqToast("Connect to the internet to summon spirits.")
+            showHqToast(getString(R.string.gacha_offline_toast))
             return
         }
         val rates = viewModel.rates.value
@@ -225,16 +226,14 @@ class GachaFragment : Fragment() {
         }
         confirmPullDialog?.dismiss()
         val isModern = requireContext().isModernTheme()
+        val countLabel = getString(if (count == 10) R.string.gacha_10_spirits else R.string.gacha_1_spirit)
+        val balStr = "%,d".format(balance)
         val dialog = ModernDialogHelper.createConfirmDialog(
             context = requireContext(),
-            title = if (count == 10) "Confirm 10x Summon" else "Confirm 1x Summon",
-            message = if (isModern) {
-                "Spend $cost Gems to summon ${if (count == 10) "10 Spirits" else "1 Spirit"}?\n\nCurrent Balance: %,d Gems".format(balance)
-            } else {
-                "Spend $cost 💎 Gems to summon ${if (count == 10) "10 Spirits" else "1 Spirit"}?\n\nCurrent Balance: %,d 💎".format(balance)
-            },
-            positiveText = if (isModern) "Summon ($cost Gems)" else "Summon ($cost 💎)",
-            negativeText = "Cancel",
+            title = getString(if (count == 10) R.string.gacha_confirm_10 else R.string.gacha_confirm_1),
+            message = getString(R.string.gacha_confirm_msg_fmt, cost, countLabel, balStr),
+            positiveText = getString(R.string.gacha_summon_cta_fmt, cost),
+            negativeText = getString(R.string.common_cancel),
             iconRes = R.drawable.ic_modern_gem_faceted,
             onPositive = {
                 if (count == 10) viewModel.pullTen() else viewModel.pullSingle()
@@ -252,8 +251,8 @@ class GachaFragment : Fragment() {
         val tenCost = rates.costTen
         val saved = (singleCost * 10 - tenCost).coerceAtLeast(0)
         if (requireContext().isModernTheme()) {
-            binding.btnPullSingle.text = "1x Summon\n$singleCost Gems"
-            binding.btnPullTen.text = "10x Summon\n$tenCost Gems"
+            binding.btnPullSingle.text = getString(R.string.gacha_pull_1_fmt, singleCost)
+            binding.btnPullTen.text = getString(R.string.gacha_pull_10_fmt, tenCost)
         } else {
             binding.btnPullSingle.text = "✨ 1x Summon\n$singleCost 💎"
             binding.btnPullTen.text = if (saved > 0) {
@@ -278,12 +277,17 @@ class GachaFragment : Fragment() {
             else -> rates.commonRate
         }
 
+        val ctx = requireContext()
         binding.cardFeaturedBanner.setBackgroundResource(getRarityBorderDrawable(spec.rarity))
-        binding.tvFeaturedRarityPill.text = "${formatRarityLabel(spec.rarity)} · ${formatPercent(tierRate)}"
+        binding.tvFeaturedRarityPill.text = "${UiLocaleMapper.rarityLabel(ctx, spec.rarity)} · ${formatPercent(tierRate)}"
         binding.tvFeaturedRarityPill.setTextColor(getRarityColor(spec.rarity))
-        binding.tvFeaturedName.text = "${featured.displayName} • ${featured.chineseName}"
-        binding.tvFeaturedBuffTitle.text = "Blessing: ${spec.title}"
-        binding.tvFeaturedBuffSummary.text = spec.summary
+        val dispName = UiLocaleMapper.petSpeciesName(ctx, featured.petType, featured.displayName)
+        binding.tvFeaturedName.text = "$dispName • ${featured.chineseName}"
+        binding.tvFeaturedBuffTitle.text = getString(
+            R.string.gacha_blessing_fmt,
+            UiLocaleMapper.petBuffTitle(ctx, featured.petType),
+        )
+        binding.tvFeaturedBuffSummary.text = UiLocaleMapper.petBuffSummary(ctx, featured.petType)
 
         if (activePreviewPetType != featured.petType) {
             activePreviewPetType = featured.petType

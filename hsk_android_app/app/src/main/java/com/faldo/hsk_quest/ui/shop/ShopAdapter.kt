@@ -13,6 +13,7 @@ import com.faldo.hsk_quest.databinding.ItemShopCardBinding
 import com.faldo.hsk_quest.ui.theme.ModernMotion.attachSpringPress
 import com.faldo.hsk_quest.ui.theme.ThemeTokens.isModernTheme
 import com.faldo.hsk_quest.util.SpriteAnimator
+import com.faldo.hsk_quest.util.UiLocaleMapper
 
 sealed class ShopUiItem {
     data class CatalogEntry(
@@ -163,7 +164,7 @@ class ShopAdapter(
                 }
                 item.hpRestorePct > 0 -> {
                     binding.tvValueBadge.visibility = View.VISIBLE
-                    binding.tvValueBadge.text = if (isModern) "Battle Heal" else "⚡ Instant Battle Heal"
+                    binding.tvValueBadge.text = if (isModern) binding.root.context.getString(R.string.shop_battle_heal) else "⚡ ${binding.root.context.getString(R.string.shop_battle_heal)}"
                 }
                 item.affectionBoost > 0 && item.priceCoins > 0 -> {
                     binding.tvValueBadge.visibility = View.VISIBLE
@@ -192,9 +193,9 @@ class ShopAdapter(
                 is ShopUiItem.CatalogEntry -> {
                     val item = uiItem.item
                     bindIconOrSprite(item.spriteRes, item.id, item.iconEmoji)
-                    binding.tvItemName.text = item.name
+                    binding.tvItemName.text = UiLocaleMapper.shopItemName(ctx, item.id, item.name, item.nameZh)
                     binding.tvItemNameZh.text = item.nameZh
-                    binding.tvItemDesc.text = item.description
+                    binding.tvItemDesc.text = UiLocaleMapper.shopItemDesc(ctx, item.id, item.description)
 
                     // HP badge
                     bindHpBadge(item.hpRestorePct, item.hpRestore)
@@ -203,7 +204,7 @@ class ShopAdapter(
                     val isModern = ctx.isModernTheme()
                     if (item.affectionBoost > 0) {
                         binding.tvAffectionBadge.visibility = View.VISIBLE
-                        binding.tvAffectionBadge.text = if (isModern) "+${item.affectionBoost} Bond" else "+${item.affectionBoost} ❤️"
+                        binding.tvAffectionBadge.text = if (isModern) ctx.getString(R.string.shop_bond_fmt, item.affectionBoost) else "+${item.affectionBoost} ❤️"
                     } else {
                         binding.tvAffectionBadge.visibility = View.GONE
                     }
@@ -223,7 +224,7 @@ class ShopAdapter(
                     // Owned count
                     if (uiItem.ownedQuantity > 0) {
                         binding.tvItemOwnedCount.visibility = View.VISIBLE
-                        binding.tvItemOwnedCount.text = "Owned: ${uiItem.ownedQuantity}"
+                        binding.tvItemOwnedCount.text = ctx.getString(R.string.shop_owned_fmt, uiItem.ownedQuantity)
                     } else {
                         binding.tvItemOwnedCount.visibility = View.GONE
                     }
@@ -243,7 +244,7 @@ class ShopAdapter(
                         if (uiItem.cartQuantity <= 0) {
                             binding.layoutCartStepper.visibility = View.GONE
                             binding.btnItemAction.visibility = View.VISIBLE
-                            binding.btnItemAction.text = "+ Add"
+                            binding.btnItemAction.text = ctx.getString(R.string.shop_add)
                             binding.btnItemAction.isEnabled = true
                             binding.btnItemAction.setOnClickListener {
                                 onCartDeltaClicked.invoke(item, 1)
@@ -277,9 +278,9 @@ class ShopAdapter(
                 is ShopUiItem.BagEntry -> {
                     val inv = uiItem.item
                     bindIconOrSprite(inv.spriteRes, inv.itemId, inv.iconEmoji)
-                    binding.tvItemName.text = inv.name
+                    binding.tvItemName.text = UiLocaleMapper.shopItemName(ctx, inv.itemId, inv.name, inv.nameZh)
                     binding.tvItemNameZh.text = inv.nameZh
-                    binding.tvItemDesc.text = inv.description
+                    binding.tvItemDesc.text = UiLocaleMapper.shopItemDesc(ctx, inv.itemId, inv.description)
 
                     // HP badge
                     bindHpBadge(inv.hpRestorePct, inv.hpRestore)
@@ -287,7 +288,7 @@ class ShopAdapter(
                     // Affection badge
                     if (inv.affectionBoost > 0) {
                         binding.tvAffectionBadge.visibility = View.VISIBLE
-                        binding.tvAffectionBadge.text = if (ctx.isModernTheme()) "+${inv.affectionBoost} Bond" else "+${inv.affectionBoost} ❤️"
+                        binding.tvAffectionBadge.text = if (ctx.isModernTheme()) ctx.getString(R.string.shop_bond_fmt, inv.affectionBoost) else "+${inv.affectionBoost} ❤️"
                     } else {
                         binding.tvAffectionBadge.visibility = View.GONE
                     }
@@ -299,7 +300,7 @@ class ShopAdapter(
 
                     // Quantity in bag
                     binding.tvItemOwnedCount.visibility = View.VISIBLE
-                    binding.tvItemOwnedCount.text = "Bag: ${inv.quantity}x"
+                    binding.tvItemOwnedCount.text = ctx.getString(R.string.shop_bag_qty_fmt, inv.quantity)
 
                     // Use, Battle-Only guard, or Sanctuary redirect button
                     binding.btnItemAction.visibility = View.VISIBLE
@@ -311,19 +312,19 @@ class ShopAdapter(
                     binding.btnItemAction.apply {
                         when {
                             isBattlePotion -> {
-                                text = "Battle Only"
+                                text = ctx.getString(R.string.shop_battle_only)
                                 isEnabled = false
                                 alpha = 0.5f
                                 setOnClickListener(null)
                             }
                             isPetTreat && onBagTreatClicked != null -> {
-                                text = "Sanctuary ›"
+                                text = "${ctx.getString(R.string.title_sanctuary)} ›"
                                 isEnabled = true
                                 alpha = 1.0f
                                 setOnClickListener { onBagTreatClicked.invoke(inv) }
                             }
                             else -> {
-                                text = "Use"
+                                text = ctx.getString(R.string.shop_use)
                                 isEnabled = true
                                 alpha = 1.0f
                                 setOnClickListener { onUseClicked(inv) }

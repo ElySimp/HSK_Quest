@@ -3,7 +3,40 @@
     <string name="app_tagline">Defeat monsters. Master Hanzi.</string>
     <string name="app_logo_hanzi">汉语</string>
 
-    <!-- Navigation Drawer -->
+    <!-- Common Actions & Status -->
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_close">Close</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_save">Save</string>
+    <string name="common_apply">Apply</string>
+    <string name="common_reset">Reset</string>
+    <string name="common_clear">Clear</string>
+    <string name="common_copy">Copy</string>
+    <string name="common_later">Later</string>
+    <string name="common_got_it">Got it</string>
+    <string name="common_offline">Offline</string>
+    <string name="common_connecting">Connecting…</string>
+    <string name="common_all_caught_up">All caught up</string>
+    <string name="common_no_internet_title">No Internet Connection</string>
+    <string name="common_continue_offline">Continue Offline</string>
+    <string name="common_sign_out">Sign Out</string>
+    <string name="common_log_out">Log Out</string>
+    <string name="common_loading">Loading…</string>
+    <string name="common_active">ACTIVE</string>
+    <string name="common_select">SELECT</string>
+    <string name="common_ready">READY</string>
+    <string name="common_test">Test</string>
+    <string name="common_preview">Preview</string>
+    <string name="common_sync_now">Sync Now</string>
+    <string name="common_syncing">Syncing…</string>
+    <string name="common_all_synced">All local saves synced</string>
+    <string name="common_pending_sync_fmt">%1$d pending change(s) waiting to sync</string>
+    <string name="common_syncing_cloud">Syncing local saves with cloud…</string>
+    <string name="common_studio_footer">MaoCAT Studio · made with &lt;3</string>
+    <string name="pet_resting_banner">Resting: %1$s (Feed &gt;= 25 Affection to awaken buff)</string>
+
+    <!-- Navigation Drawer & Menus -->
     <string name="nav_cat_adventure">ADVENTURE</string>
     <string name="nav_cat_companions">COMPANIONS</string>
     <string name="nav_cat_study">STUDY</string>
@@ -17,12 +50,63 @@
     <string name="nav_gacha">Pet Gacha</string>
     <string name="nav_leaderboard">Leaderboard</string>
     <string name="nav_practice">HSK Dictionary</string>
+    <string name="nav_practice_lab">HSK Dictionary &amp; Lab</string>
+    <string name="nav_translator">AI Translator</string>
+    <string name="nav_camera_ocr">Live Hanzi Camera OCR</string>
     <string name="nav_notifications">Notifications</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_logout">Log out</string>
     <string name="nav_header_tagline">RPG × Adaptive Chinese</string>
 
-    <!-- Auth -->
+    <!-- Modern Dock, Top Bar & Launcher Sheet -->
+    <string name="dock_home">Home</string>
+    <string name="dock_realms">Realms</string>
+    <string name="dock_studio">Studio</string>
+    <string name="dock_pet">Pet</string>
+    <string name="dock_all_spaces">All Spaces</string>
+    <string name="title_realms">Realms</string>
+    <string name="title_study_studio">Study Studio</string>
+    <string name="title_sanctuary">Sanctuary</string>
+    <string name="title_celestial_summon">Celestial Summon</string>
+    <string name="title_market">Market</string>
+    <string name="title_weekly_league">Weekly League</string>
+    <string name="title_hero_profile">Hero Profile</string>
+    <string name="title_alerts">Alerts</string>
+    <string name="launcher_header">ALL SPACES</string>
+    <string name="launcher_quests">Quests</string>
+    <string name="launcher_quests_sub">Daily gems</string>
+    <string name="launcher_summon">Summon</string>
+    <string name="launcher_summon_sub">Spirit altar</string>
+    <string name="launcher_market">Market</string>
+    <string name="launcher_market_sub">Provisions</string>
+    <string name="launcher_lens">Camera Lens</string>
+    <string name="launcher_lens_sub">Live OCR</string>
+    <string name="launcher_translator_sub">Two-way voice &amp; text interpreter</string>
+    <string name="launcher_league">League</string>
+    <string name="launcher_league_sub">Weekly rank</string>
+    <string name="launcher_alerts">Alerts</string>
+    <string name="launcher_alerts_unread_fmt">%1$d unread</string>
+    <string name="launcher_profile">Profile</string>
+    <string name="launcher_profile_sub">Stats &amp; realm</string>
+    <string name="launcher_settings_sub">Theme &amp; audio</string>
+    <string name="dialog_logout_title">Log Out?</string>
+    <string name="dialog_logout_msg">Are you sure you want to log out of MaoCAT?</string>
+    <string name="dialog_signout_title">Sign Out?</string>
+    <string name="dialog_signout_msg">Are you sure you want to sign out of MaoCAT?</string>
+    <string name="toast_session_expired">Session expired, please login again.</string>
+    <string name="dialog_update_title">New Version Available</string>
+    <string name="dialog_update_body_installed">Installed: v%1$s</string>
+    <string name="dialog_update_body_latest">Latest: %1$s%2$s</string>
+    <string name="dialog_update_whats_new">What\'s new:</string>
+    <string name="dialog_update_cta">Go to Updates</string>
+    <string name="nav_splash_label">Splash</string>
+    <string name="nav_login_label">Login</string>
+    <string name="nav_register_label">Register</string>
+    <string name="bottom_nav_quests">Quests</string>
+    <string name="bottom_nav_sanctuary">Sanctuary</string>
+    <string name="bottom_nav_profile">Profile</string>
+
+    <!-- Auth & Splash -->
     <string name="auth_login_title">Welcome back, Hero</string>
     <string name="auth_register_title">Begin your quest</string>
     <string name="auth_username">Username</string>
@@ -35,11 +119,19 @@
     <string name="auth_err_username">Username: 3-50 chars, letters/numbers/_ only</string>
     <string name="auth_err_password">Password must be at least 6 characters</string>
     <string name="auth_err_empty">Please fill in all fields</string>
+    <string name="auth_offline_login_msg">Please connect to the internet to log in.</string>
+    <string name="auth_offline_register_msg">Please connect to the internet to create a hero account.</string>
+    <string name="splash_offline_msg">Please connect to the internet to sync your MaoCAT progress.</string>
     <string name="hsk_level_format">HSK %1$d</string>
 
-    <!-- Home (Focused) -->
+    <!-- Home (Focused & Modern) -->
     <string name="home_greeting">你好, %1$s!</string>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
     <string name="home_level_format">Lv. %1$d</string>
+    <string name="home_level_league_fmt">Lv. %1$d · %2$s</string>
+    <string name="home_nav_meta_fmt">Lv. %1$d · HSK %2$d · %3$s</string>
     <string name="home_start_adventure">Start Adventure</string>
     <string name="home_daily_reward_title">Daily Bounty</string>
     <string name="home_daily_claim_btn">Claim Bounty</string>
@@ -51,6 +143,167 @@
     <string name="home_quest_2">Answer 5 Questions with Critical Hit (0/5)</string>
     <string name="home_pet_partner_title">Companion Pet</string>
     <string name="home_offline">Offline - cached profile</string>
+    <string name="home_offline_modern">Offline Mode · Progress syncs automatically</string>
+    <string name="home_hero_vitality">Hero Vitality</string>
+    <string name="home_hp_value_fmt">%1$d / %2$d HP</string>
+    <string name="home_xp_value_fmt">%1$d / %2$d XP</string>
+    <string name="home_heal">Heal</string>
+    <string name="home_satchel">Satchel</string>
+    <string name="home_hp_status_low">Low HP: heal from your Satchel before battling</string>
+    <string name="home_hp_status_heal">Tap Heal to restore HP from owned meals</string>
+    <string name="home_hp_status_full">Full vitality · Ready for adventure</string>
+    <string name="home_guide_title">Quick Studio Guide</string>
+    <string name="home_guide_tip_1">Watch your Hero Vitality bar above &amp; tap Heal before tough fights.</string>
+    <string name="home_guide_tip_2">Tap the grid orb at bottom-right to open Quests, Summon, Market &amp; League.</string>
+    <string name="home_daily_checkin_day_fmt">Daily Check-in · Day %1$d</string>
+    <string name="home_daily_coins_available_fmt">+%1$d Coins available</string>
+    <string name="home_claim">Claim</string>
+    <string name="home_shelf_studio">STUDY STUDIO</string>
+    <string name="home_dict_title">Dictionary</string>
+    <string name="home_dict_sub">Search &amp; write Hanzi</string>
+    <string name="home_lens_sub">Live scan &amp; Pinyin</string>
+    <string name="home_translator_title">AI Voice &amp; Text Translator</string>
+    <string name="home_translator_sub">Auto-detect turn-taking voice &amp; Pinyin</string>
+    <string name="home_shelf_explore">EXPLORE</string>
+    <string name="home_tile_sanctuary_sub_default">Companion</string>
+    <string name="home_tile_sanctuary_sleeping_fmt">Sleeping · %1$d%%</string>
+    <string name="home_tile_sanctuary_affection_fmt">Affection %1$d%%</string>
+    <string name="home_tile_sanctuary_none">No companion</string>
+    <string name="home_tile_bag_items_fmt">%1$d items ready</string>
+    <string name="home_tile_bag_empty">Empty satchel</string>
+    <string name="home_pet_calling">Calling companion…</string>
+    <string name="home_pet_adventure_title">HSK Adventure</string>
+    <string name="home_pet_preparing">Preparing your sanctuary</string>
+    <string name="home_pet_retry_label">Tap to retry sanctuary</string>
+    <string name="home_pet_retry_sub">Tap Continue to enter realms</string>
+    <string name="home_pet_summon_prompt">Tap to summon a companion</string>
+    <string name="home_pet_begin_quest">Begin Your Quest</string>
+    <string name="home_pet_none_equipped">No companion equipped yet</string>
+    <string name="home_pet_resting_sub_fmt">%1$s · Resting (%2$d%% Bond)</string>
+    <string name="home_pet_active_sub_fmt">%1$d%% Bond · %2$s</string>
+
+    <!-- Home Inventory Sheet -->
+    <string name="bag_title_modern">Satchel &amp; Provisions</string>
+    <string name="bag_subtitle_modern">Eat meals to restore HP before battle, or swap to Pet Treats. Battle Potions are reserved for combat.</string>
+    <string name="bag_tab_meals">Meals</string>
+    <string name="bag_tab_treats">Pet Treats</string>
+    <string name="bag_empty_title">Satchel is Empty</string>
+    <string name="bag_empty_sub">Visit the Imperial Market to stock up on meals, potions, and spirit treats.</string>
+    <string name="bag_open_market">Open Market</string>
+    <string name="bag_hp_pill_fmt">HP %1$d/%2$d</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Studio Preferences</string>
+    <string name="settings_subtitle">Theme atmosphere, language, Mandarin audio, and battle comfort</string>
+    <string name="settings_section_appearance">APPEARANCE</string>
+    <string name="settings_language_title">App Language</string>
+    <string name="settings_language_sub">Follow phone language or switch UI manually (HSK quiz data stays intact)</string>
+    <string name="settings_lang_system">System</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_zh">简体中文</string>
+    <string name="settings_toast_lang_system">Following system language</string>
+    <string name="settings_toast_lang_en">App language set to English</string>
+    <string name="settings_toast_lang_zh">应用语言已切换为简体中文</string>
+    <string name="settings_theme_title">Visual Theme</string>
+    <string name="settings_theme_sub">Switch immediately between Imperial RPG and Obsidian Glass</string>
+    <string name="settings_theme_legacy">Legacy RPG</string>
+    <string name="settings_theme_legacy_sub">Classic Imperial ink &amp; gold</string>
+    <string name="settings_theme_modern">Modern Glass</string>
+    <string name="settings_theme_modern_sub">Obsidian blur &amp; motion</string>
+    <string name="settings_tone_colors_title">Mandarin Tone Color Coding</string>
+    <string name="settings_tone_colors_sub">Tint Hanzi and Pinyin syllables by vocal tone (1-4)</string>
+    <string name="settings_section_audio">AUDIO &amp; MANDARIN VOICE</string>
+    <string name="settings_sfx_title">Sound Effects</string>
+    <string name="settings_sfx_sub">Combat strikes, rewards, and card taps</string>
+    <string name="settings_sfx_volume">SFX Volume</string>
+    <string name="settings_tts_volume">Mandarin Voice Volume</string>
+    <string name="settings_tts_speed">Mandarin Speech Speed</string>
+    <string name="settings_tts_slow">Slow 0.7×</string>
+    <string name="settings_tts_normal">Normal 0.85×</string>
+    <string name="settings_tts_fast">Fast 1.0×</string>
+    <string name="settings_tts_voice_title">Mandarin Voice</string>
+    <string name="settings_tts_voice_sub">Upgraded offline Android Mandarin voice (instant playback)</string>
+    <string name="settings_tts_female">Female Voice</string>
+    <string name="settings_tts_male">Male Voice</string>
+    <string name="settings_section_combat">COMBAT &amp; ACCESSIBILITY</string>
+    <string name="settings_speaking_title">Speaking Challenges</string>
+    <string name="settings_speaking_sub">Include microphone pronunciation turns in quests</string>
+    <string name="settings_autoplay_title">Auto-Play Listening Prompts</string>
+    <string name="settings_autoplay_sub">Play Mandarin audio automatically when listening turns start</string>
+    <string name="settings_haptics_title">Tactile Haptics</string>
+    <string name="settings_haptics_sub">Subtle vibration feedback on button springs &amp; hits</string>
+    <string name="settings_reduced_motion_title">Reduced Motion</string>
+    <string name="settings_reduced_motion_sub">Calm screen transitions and disable battle shake</string>
+    <string name="settings_snowfall_title">Ambient Snowfall</string>
+    <string name="settings_snowfall_sub">Gentle drifting snow across relaxed Modern screens</string>
+    <string name="settings_keep_awake_title">Keep Screen Awake During Battle</string>
+    <string name="settings_keep_awake_sub">Prevent display sleep while reading long sentences</string>
+    <string name="settings_reset_btn">Reset Preferences to Defaults</string>
+    <string name="settings_reset_dialog_title">Reset Settings?</string>
+    <string name="settings_reset_dialog_msg">Restore all audio volumes, Mandarin voice speed, and battle comfort toggles to defaults?</string>
+    <string name="settings_reset_done">Settings reset to default</string>
+    <string name="settings_section_cloud_sync">CLOUD SAVE &amp; SYNC</string>
+    <string name="settings_cloud_queue_title">Cloud Verification Queue</string>
+    <string name="settings_section_updates">APP UPDATES</string>
+    <string name="settings_update_installed_fmt">Installed: v%1$s</string>
+    <string name="settings_update_default_sub">Check GitHub Releases for newer MaoCAT builds</string>
+    <string name="settings_update_check_btn">Check Update</string>
+    <string name="settings_update_checking_btn">Checking…</string>
+    <string name="settings_update_recheck_btn">Recheck</string>
+    <string name="settings_update_contacting">Contacting GitHub Releases…</string>
+    <string name="settings_update_available_fmt">New version %1$s available%2$s</string>
+    <string name="settings_update_install_here">Install Here</string>
+    <string name="settings_update_install_apk">Install APK</string>
+    <string name="settings_update_retry_install">Retry Install</string>
+    <string name="settings_update_open_github">Open GitHub</string>
+    <string name="settings_update_downloading_btn">Downloading…</string>
+    <string name="settings_update_downloading_fmt">Downloading %1$d%% (%2$s / %3$s)</string>
+    <string name="settings_update_downloading_unknown_fmt">Downloading (%1$s)…</string>
+    <string name="settings_update_ready">APK ready. Tap Install APK to continue.</string>
+    <string name="settings_update_allow_install">Allow MaoCAT to install unknown apps, then tap Install Here again.</string>
+    <string name="settings_update_no_apk">No APK asset attached. Opening GitHub Releases…</string>
+    <string name="settings_tts_initializing">Mandarin TTS voice is still initializing or unavailable.</string>
+    <string name="settings_tts_muted" formatted="false">Mandarin voice volume is muted (0%).</string>
+    <string name="settings_version_footer_modern">MaoCAT · v%1$s · made with &lt;3</string>
+    <string name="settings_version_footer_legacy">MaoCAT · v%1$s</string>
+
+    <!-- Settings Developer Mode -->
+    <string name="dev_title">Research &amp; Developer Mode</string>
+    <string name="dev_exit_btn">Exit Dev</string>
+    <string name="dev_already_active">Research &amp; Developer Mode is already active</string>
+    <string name="dev_more_taps_fmt">%1$d more taps for Developer Mode</string>
+    <string name="dev_unlock_title">Unlock Developer Mode</string>
+    <string name="dev_unlock_hint">Enter the server passcode to unlock Research &amp; Developer tools on this account.</string>
+    <string name="dev_passcode_hint">Developer Passcode</string>
+    <string name="dev_passcode_required">Passcode required</string>
+    <string name="dev_url_override_hint">Server URL Override (optional)</string>
+    <string name="dev_invalid_url">Invalid URL</string>
+    <string name="dev_verify">Verify</string>
+    <string name="dev_verifying">Verifying…</string>
+    <string name="dev_exit_dialog_title">Exit Developer Mode?</string>
+    <string name="dev_exit_dialog_msg">Developer tools and TTS engine overrides will be locked. You will need to enter the developer passcode again to re-enable Dev Mode.</string>
+    <string name="dev_exit_confirm">Exit Dev Mode</string>
+    <string name="dev_question_engine">Question Selection Engine</string>
+    <string name="dev_engine_a">Engine A: Rule-Based Leitner</string>
+    <string name="dev_engine_a_sub">Deterministic mastery bucket scheduling</string>
+    <string name="dev_engine_b">Engine B: Neural ML CAT</string>
+    <string name="dev_engine_b_sub">Adaptive item-response difficulty policy</string>
+    <string name="dev_ml_pending">PENDING MODEL</string>
+    <string name="dev_ml_fallback_active">FALLBACK ACTIVE</string>
+    <string name="dev_ml_fallback_notice">On-device ML CAT model unavailable; running Engine A Rule-Based fallback.</string>
+    <string name="dev_handwriting_ai">Handwriting AI</string>
+    <string name="dev_speaking_ai">Speaking Tone AI</string>
+    <string name="dev_voice_override_title">Voice Engine (Dev Override)</string>
+    <string name="dev_voice_auto">Hybrid</string>
+    <string name="dev_voice_edge">EdgeTTS</string>
+    <string name="dev_voice_android">Upgraded</string>
+    <string name="dev_voice_reset_lock">Reset EdgeTTS Lock &amp; Cache</string>
+    <string name="dev_voice_reset_toast">EdgeTTS lock, cooldown, and audio cache cleared</string>
+    <string name="dev_custom_server_hint">Custom Server URL</string>
+    <string name="dev_reset_url">Reset URL</string>
+    <string name="dev_apply_url">Apply URL</string>
+    <string name="dev_url_override_active_fmt">Active Override: %1$s</string>
+    <string name="dev_url_default_active_fmt">Active Default: %1$s</string>
 
     <!-- Character / Stats -->
     <string name="title_character">Hero Stats</string>
@@ -87,7 +340,13 @@
     <string name="practice_verify_strokes">Test Stroke Detection</string>
     <string name="practice_audio_title">Voice Pronunciation Recorder</string>
     <string name="practice_record_start">Hold to Record Voice</string>
-    <string name="practice_recording">Recording in progress...</string>
+    <string name="practice_recording">Recording in progress…</string>
+
+    <!-- Shop Categories -->
+    <string name="shop_cat_all">All</string>
+    <string name="shop_cat_elixirs">Elixirs</string>
+    <string name="shop_cat_food">Meals</string>
+    <string name="shop_cat_treats">Pet Treats</string>
 
     <!-- General / Placeholders -->
     <string name="title_world_map">World Map</string>
@@ -103,4 +362,316 @@
     <!-- Errors -->
     <string name="err_network">Cannot reach the server. Is the backend running?</string>
     <string name="err_unknown">Something went wrong</string>
+
+    <!-- Wave 2: World Map -->
+    <string name="map_cleared_fmt">%1$d / %2$d Cleared</string>
+    <string name="map_rec_level_fmt">Rec. Lv. %1$d</string>
+    <string name="map_realm_open">Realm Open</string>
+    <string name="map_realm_locked">Locked</string>
+    <string name="map_sec_normal">NORMAL ENCOUNTERS · STAGES 1–4</string>
+    <string name="map_sec_elite">ELITE TRIALS · 2× REWARDS</string>
+    <string name="map_sec_boss">REALM GATEKEEPER · DIRECT SKIP</string>
+    <string name="map_boss_badge">BOSS</string>
+    <string name="map_elite_badge_fmt">ELITE %1$d</string>
+    <string name="map_stats_fmt">%1$d HP · %2$d DEF · %3$d DMG</string>
+    <string name="map_rewards_fmt">+%1$d XP · +%2$d Coins</string>
+    <string name="map_action_battle">Battle</string>
+    <string name="map_action_boss">Boss</string>
+    <string name="map_action_rematch">Rematch</string>
+    <string name="map_action_locked">Locked</string>
+    <string name="map_lock_prev_boss_fmt">Defeat the HSK %1$d Gatekeeper Boss first to unlock HSK %2$d.</string>
+    <string name="map_lock_prev_stage_fmt">Clear the previous stage in HSK %1$d to unlock this encounter.</string>
+    <string name="map_gatekeeper_title">Gatekeeper Boss Trial</string>
+    <string name="map_gatekeeper_msg_fmt">You are challenging the HSK %1$d Gatekeeper Boss at Lv. %2$d (Recommended: Lv. %3$d).\n\nGatekeepers allow skilled scholars to unlock the next HSK realm immediately, but wrong answers trigger a 1-Hit KO Crushing Blow unless absorbed by a Pet Shield!\n\nDo you dare proceed?</string>
+    <string name="map_gatekeeper_cta">Challenge Boss</string>
+    <string name="map_gatekeeper_cancel">Train More</string>
+
+    <!-- Wave 2: Battle HUD Chrome (Quiz data stays untouched) -->
+    <string name="battle_retreat">Retreat</string>
+    <string name="battle_stage_boss_fmt">HSK %1$d · Boss</string>
+    <string name="battle_stage_fmt">HSK %1$d · %2$s %3$d</string>
+    <string name="battle_enraged" formatted="false">Enraged · +35% DMG</string>
+    <string name="battle_spirit_beast">Spirit Beast</string>
+    <string name="battle_encounter">Encounter</string>
+    <string name="battle_vitality">Vitality</string>
+    <string name="battle_bag_fmt">Bag (%1$d)</string>
+    <string name="battle_listen">Listen</string>
+    <string name="battle_skip_audio">Skip Audio</string>
+    <string name="battle_pinyin_hint" formatted="false">Pinyin (-50%)</string>
+    <string name="battle_next">Next ›</string>
+    <string name="battle_tap_speak">Tap to Speak</string>
+    <string name="battle_cant_speak">Can\'t speak right now (Mute 15m)</string>
+    <string name="battle_draw_hint">Draw Hanzi strokes below</string>
+    <string name="battle_undo">Undo</string>
+    <string name="battle_submit">Submit</string>
+    <string name="battle_bag_title">Battle Satchel · Paused</string>
+    <string name="battle_resume">Resume</string>
+    <string name="battle_bag_desc" formatted="false">Drink a Healing Potion for instant % Max HP recovery:</string>
+    <string name="battle_preparing">Preparing Encounter…</string>
+    <string name="battle_entering_fmt">Entering %1$s</string>
+    <string name="battle_study_tip">STUDY TIP</string>
+    <string name="battle_tap_begin">Tap anywhere to begin ›</string>
+    <string name="battle_xp_earned">XP Earned</string>
+    <string name="battle_coins">Coins</string>
+    <string name="battle_damage">Damage</string>
+    <string name="battle_mic_declined">Microphone permission declined. Switched to Listening mode.</string>
+    <string name="battle_tts_missing">Mandarin voice data missing on device. Use Skip Audio if needed.</string>
+    <string name="battle_tts_unavailable">Mandarin TTS voice unavailable on this device.</string>
+    <string name="battle_monster_normal">Normal</string>
+    <string name="battle_monster_elite">Elite</string>
+    <string name="battle_low_hp_title">Critical Health Warning</string>
+    <string name="battle_low_hp_msg" formatted="false">Your HP has dropped below 20%! If you are defeated, you will lose 150% of this stage\'s Coins reward and your Pet will lose 15 Affection (plus 1.5 per wrong answer). Would you like to flee safely now?</string>
+    <string name="battle_fight_on_risk">Fight On (Risk Loss)</string>
+    <string name="battle_result_victory">Victory</string>
+    <string name="battle_result_defeat">Defeated</string>
+    <string name="battle_result_retreat">Tactical Retreat</string>
+    <string name="battle_level_up_fmt">Level Up · Reached Level %1$d</string>
+    <string name="battle_lost_item_fmt">Defeat Penalty · Lost %1$s</string>
+    <string-array name="battle_tips">
+        <item>Tip: Eat Human Food from your Satchel outside battle for cheap 2x HP recovery! Save Red Potions for emergency % Max HP healing mid-battle.</item>
+        <item>Tip: Red Healing Potions restore 25% to 100% of your Max HP instantly during combat. Tap the Bag button on your HP bar to drink one.</item>
+        <item>Tip: Normal monsters test pure Flashwords (Reading), while Elites &amp; Bosses test Listening, Speaking, and Fill-in-the-Blank sentences with extra time.</item>
+        <item>Tip: Feed Pet Treats (Bones, Biscuits, Dried Koi) in the Sanctuary so your companion stays above 25% Affection and keeps its combat buff active.</item>
+        <item>Tip: Words you miss in battle are automatically saved to Weak Words in the HSK Dictionary for focused review &amp; Hanzi writing practice.</item>
+        <item>Tip: Bosses Enrage below 30% HP (+35% DMG)! Save a Greater or Supreme Healing Potion for the final phase of a Boss fight.</item>
+    </string-array>
+
+    <!-- Wave 2: Dictionary & Practice -->
+    <string name="dict_search_hint">Search Hanzi, Pinyin, or English</string>
+    <string name="dict_cd_clear">Clear search</string>
+    <string name="dict_cd_camera">Open Camera Lens</string>
+    <string name="dict_cd_translator">Open AI Translator</string>
+    <string name="dict_tab_dictionary">Dictionary</string>
+    <string name="dict_tab_write">Write Hanzi</string>
+    <string name="dict_chip_all">All HSK</string>
+    <string name="dict_chip_weak">Weak Words</string>
+    <string name="dict_count_hint">Showing words · Tap any word to evaluate &amp; trace</string>
+    <string name="dict_sentence_breakdown">Sentence Breakdown</string>
+    <string name="dict_speak">Speak</string>
+    <string name="dict_empty">No matching HSK vocabulary found.</string>
+    <string name="dict_hw_status">Draw a Hanzi</string>
+    <string name="dict_hw_del">Del</string>
+    <string name="dict_hw_empty">Draw a Hanzi above</string>
+    <string name="dict_mic_perm">Microphone permission is required to record pronunciation.</string>
+    <string name="dict_hw_matching_fmt">Strokes: %1$d · Matching…</string>
+    <string name="dict_hw_keep_drawing">Keep drawing strokes…</string>
+    <string name="dict_hw_ready_fmt">Strokes: %1$d · Ready%2$s</string>
+    <string name="dict_hw_added_fmt">Added %1$s</string>
+    <string name="dict_count_show_fmt">Showing %1$d words (%2$s) · Tap any word to listen &amp; trace</string>
+    <string name="dict_count_found_fmt">Found %1$d matches in %2$s · Tap any word to listen &amp; trace</string>
+    <string name="dict_empty_weak">No weak words yet. Words missed in battle appear here.</string>
+    <string name="dict_speaking_fallback_fmt">Speaking: %1$s (Mandarin TTS initializing or unavailable)</string>
+
+    <!-- Wave 2: Camera OCR -->
+    <string name="ocr_title_modern">Hanzi Lens</string>
+    <string name="ocr_title_legacy">Live Hanzi OCR</string>
+    <string name="ocr_dark_ink">Dark Ink</string>
+    <string name="ocr_torch">Torch</string>
+    <string name="ocr_retake">Retake</string>
+    <string name="ocr_lens_snapshot">Lens Snapshot</string>
+    <string name="ocr_pinyin_on">Aa ON</string>
+    <string name="ocr_scan">SCAN</string>
+    <string name="ocr_ai_roi">AI ROI</string>
+    <string name="ocr_perm_title">Camera Access Needed</string>
+    <string name="ocr_perm_sub">Grant Camera permission to scan printed or handwritten Hanzi in real time.</string>
+    <string name="ocr_perm_enable">Enable Camera</string>
+    <string name="ocr_perm_settings">Open App Settings</string>
+    <string name="ocr_perm_toast">Camera permission is required for live Hanzi OCR.</string>
+    <string name="ocr_mode_auto">Auto</string>
+    <string name="ocr_mode_single">1 Hanzi</string>
+    <string name="ocr_box_m">Box: M</string>
+    <string name="ocr_freeze">Freeze</string>
+    <string name="ocr_paused_badge">Paused while reading · Tap Live to resume</string>
+    <string name="ocr_point_hint">Point camera at Chinese text</string>
+    <string name="ocr_meta_mlkit">Google ML Kit Chinese OCR (HSK 1-9)</string>
+    <string name="ocr_def_hint">Real-time Pinyin and definition will appear here automatically.</string>
+    <string name="ocr_breakdown_label">Word &amp; character breakdown (tap to inspect):</string>
+    <string name="ocr_search_dict">Search Dictionary</string>
+    <string name="ocr_full_line">Full Line</string>
+
+    <!-- Wave 2: AI Translator -->
+    <string name="tr_swap_cd">Swap languages</string>
+    <string name="tr_tab_voice">Voice Live</string>
+    <string name="tr_tab_text">Text Translate</string>
+    <string name="tr_auto_tts">Auto TTS</string>
+    <string name="tr_empty_title">Two-Way AI Voice Interpreter</string>
+    <string name="tr_empty_desc">Tap Auto Mic to let AI detect which of your two selected languages is spoken, or tap either side mic directly during turn-taking.</string>
+    <string name="tr_mic_hint_idle">Tap a mic to speak · Tap again when finished</string>
+    <string name="tr_mic_hint_rec">Speak clearly now · Tap Stop when done</string>
+    <string name="tr_mic_hint_busy">Processing audio and translating…</string>
+    <string name="tr_auto_btn">Auto ⇄</string>
+    <string name="tr_stop_btn">Stop ●</string>
+    <string name="tr_thinking_btn">Thinking…</string>
+    <string name="tr_status_listening_fmt">Listening (%1$s / %2$s)…</string>
+    <string name="tr_status_translating">Translating speech with Gemini AI…</string>
+    <string name="tr_status_next_fmt">Next turn: %1$s (or Auto)</string>
+    <string name="tr_status_autodetect_fmt">Auto-detect: %1$s ⇄ %2$s</string>
+    <string name="tr_input_hint">Type in either selected language (auto-detected)…</string>
+    <string name="tr_translate_btn">Translate</string>
+    <string name="tr_listen_btn">🔊 Listen</string>
+    <string name="tr_pick_lang_a">Select Language A</string>
+    <string name="tr_pick_lang_b">Select Language B</string>
+    <string name="tr_mic_perm">Microphone permission is needed for live voice translation.</string>
+    <string name="tr_tts_init">Voice playback is initializing…</string>
+    <string name="tr_copied">Copied translation to clipboard</string>
+    <string name="tr_input_prefix">Input: </string>
+
+    <!-- Wave 3: Character / Profile -->
+    <string name="char_load_err">Could not load hero profile.</string>
+    <string name="char_change_photo_cd">Change profile photo</string>
+    <string name="char_hsk_target_fmt">HSK Target %1$d</string>
+    <string name="char_xp_meta_fmt">%1$d / %2$d XP · Tap photo to customize</string>
+    <string name="char_edit_profile">Edit Profile &amp; Photo</string>
+    <string name="char_hold_plus">Hold + for +5</string>
+    <string name="char_effective_power">EFFECTIVE COMBAT POWER</string>
+    <string name="char_combat_attrs">COMBAT ATTRIBUTES</string>
+    <string name="char_atk">ATK</string>
+    <string name="char_crit">CRIT</string>
+    <string name="char_def">DEF</string>
+    <string name="char_hp">HP</string>
+    <string name="char_live_preview_fmt">Live preview with +%1$d staged point(s)</string>
+    <string name="char_no_pet_buff">No companion equipped · 0% pet buff</string>
+    <string name="char_pet_resting_fmt">%1$s is resting (%2$d%% Bond) · Feed &gt;= 25%% to awaken</string>
+    <string name="char_points_left_fmt">Points left: %1$d (%2$d staged)</string>
+    <string name="char_cloud_sync_title">Cloud Save &amp; Sync</string>
+    <string name="char_all_synced">All progress synced with cloud</string>
+    <string name="char_settings_title">Settings &amp; Preferences</string>
+    <string name="char_settings_sub">Audio, Speech Speed &amp; Theme</string>
+    <string name="char_open_arrow">Open ›</string>
+    <string name="char_profile_loading">Profile is still loading…</string>
+    <string name="char_image_err">Could not open image. Please choose a different photo.</string>
+
+    <!-- Wave 3: Pet Sanctuary -->
+    <string name="pet_market">Market</string>
+    <string name="pet_summon_altar">Summon Altar</string>
+    <string name="pet_conn_lost">Sanctuary Connection Lost</string>
+    <string name="pet_retry_conn">Retry Connection</string>
+    <string name="pet_none_title">No Companion Summoned</string>
+    <string name="pet_none_sub">Visit the Celestial Altar to summon your first guardian spirit.</string>
+    <string name="pet_none_cta">Summon at Celestial Altar</string>
+    <string name="pet_tap_hint">Tap companion to pet · Ready to play &gt;:3</string>
+    <string name="pet_affection">Companion Affection</string>
+    <string name="pet_care_title">Sanctuary Care &amp; Play</string>
+    <string name="pet_play">Play</string>
+    <string name="pet_feed">Feed</string>
+    <string name="pet_roster_title">Companion Roster</string>
+    <string name="pet_roster_sub">View all owned companions sorted by rarity and swap active buffs.</string>
+    <string name="pet_open_roster">Open Companion Roster ›</string>
+    <string name="pet_equipped">Equipped</string>
+    <string name="pet_equip">Equip</string>
+    <string name="pet_status_sleep">SLEEP</string>
+    <string name="pet_status_rest">REST</string>
+    <string name="pet_inactive_fmt">Inactive below 25%% · %1$s</string>
+    <string name="pet_asleep">Asleep</string>
+    <string name="pet_mood_sleeping">Sleeping soundly · Feed &gt;= 25% to awaken buff</string>
+    <string name="pet_mood_happy">Feeling energetic and happy</string>
+
+    <!-- Wave 3: Merchant Shop -->
+    <string name="shop_hub_btn">Hub</string>
+    <string name="shop_merchant_name">Lyra · Market Quartermaster</string>
+    <string name="shop_merchant_desc">Select a specialty wing below, inspect item lore, and pack provisions into your satchel.</string>
+    <string name="shop_specialty_wings">SPECIALTY WINGS</string>
+    <string name="shop_wing_potions">Crimson Apothecary</string>
+    <string name="shop_wing_potions_sub" formatted="false">Instant 25%–100% Max HP recovery in battle</string>
+    <string name="shop_wing_food">Imperial Pavilion Tavern</string>
+    <string name="shop_wing_food_sub">Higher-tier dishes reach 10.0 HP per Coin</string>
+    <string name="shop_wing_treats">Spirit Beast Menagerie</string>
+    <string name="shop_wing_treats_sub">Boosts bond affection and keeps combat auras active</string>
+    <string name="shop_wing_bag">Adventurer\'s Satchel</string>
+    <string name="shop_wing_bag_sub">Inspect provisions &amp; eat meals to recover HP</string>
+    <string name="shop_open_pill">Open</string>
+    <string name="shop_goto_sanctuary">Go to Pet Sanctuary</string>
+    <string name="shop_tap_detail">Tap any item for full stats &amp; lore</string>
+    <string name="shop_empty_title">Your satchel is empty</string>
+    <string name="shop_empty_desc">Visit the Market wings to stock up on potions, meals, and delicacies.</string>
+    <string name="shop_checkout_btn">Checkout ›</string>
+    <string name="shop_checkout_title">Market Checkout</string>
+    <string name="shop_checkout_sub">Review your selected provisions before confirming:</string>
+    <string name="shop_order_summary">Order Summary</string>
+    <string name="shop_clear_cart">Clear Cart</string>
+    <string name="shop_confirm_pay">Confirm &amp; Pay</string>
+    <string name="shop_preparing">Preparing Provisions</string>
+    <string name="shop_preparing_sub">Quartermaster Lyra is packing your satchel</string>
+    <string name="shop_add">+ Add</string>
+    <string name="shop_owned_fmt">Owned: %1$d</string>
+    <string name="shop_bag_qty_fmt">Bag: %1$dx</string>
+    <string name="shop_battle_only">Battle Only</string>
+    <string name="shop_use">Use</string>
+    <string name="shop_battle_heal">Battle Heal</string>
+    <string name="shop_bond_fmt">+%1$d Bond</string>
+
+    <!-- Wave 3: Celestial Gacha -->
+    <string name="gacha_title">Celestial Shrine</string>
+    <string name="gacha_subtitle">Mythical Spirit Summoning</string>
+    <string name="gacha_spotlight">SPOTLIGHT</string>
+    <string name="gacha_rates_cd">Summon Rates</string>
+    <string name="gacha_blessing_fmt">Blessing: %1$s</string>
+    <string name="gacha_channeling_1">Channeling Celestial Jade… Summoning Spirit</string>
+    <string name="gacha_channeling_10">Channeling 10x Convergence… Summoning Spirits</string>
+    <string name="gacha_summoning">Summoning…</string>
+    <string name="gacha_pull_1_fmt">1x Summon\n%1$d Gems</string>
+    <string name="gacha_pull_10_fmt">10x Summon\n%1$d Gems</string>
+    <string name="gacha_footer_hint">Save 100 Gems with 10x · Tiered duplicate Coins &amp; Gems</string>
+    <string name="gacha_offline_toast">Connect to the internet to summon spirits.</string>
+    <string name="gacha_confirm_1">Confirm 1x Summon</string>
+    <string name="gacha_confirm_10">Confirm 10x Summon</string>
+    <string name="gacha_confirm_msg_fmt">Spend %1$d Gems to summon %2$s?\n\nCurrent Balance: %3$s Gems</string>
+    <string name="gacha_1_spirit">1 Spirit</string>
+    <string name="gacha_10_spirits">10 Spirits</string>
+    <string name="gacha_summon_cta_fmt">Summon (%1$d Gems)</string>
+
+    <!-- Wave 3: Daily Quests -->
+    <string name="quest_title">Daily Milestones</string>
+    <string name="quest_gems_cap">100–200 Gems/d</string>
+    <string name="quest_reset_hint">Progress syncs from Battles, Pet Care &amp; Market · Resets 00:00 UTC</string>
+    <string name="quest_missions_header">TODAY\'S MISSIONS</string>
+    <string name="quest_summary_fmt">%1$d / %2$d Daily Quests Completed%3$s</string>
+    <string name="quest_ready_suffix_fmt"> · %1$d Ready to Claim</string>
+    <string name="quest_claim_all_fmt">Claim All (+%1$d Gems)</string>
+    <string name="quest_claiming">Claiming Rewards…</string>
+    <string name="quest_all_claimed">All Daily Quests Claimed</string>
+    <string name="quest_complete_cta">Complete Quests to Earn Gems</string>
+    <string name="quest_claimed">Claimed</string>
+    <string name="quest_go">Go ›</string>
+    <string name="quest_rewards_gems_fmt">+%1$d Gems</string>
+    <string name="quest_rewards_coins_fmt">+%1$d Coins</string>
+
+    <!-- Wave 3: Weekly Leaderboard -->
+    <string name="lb_your_rank">YOUR RANK</string>
+    <string name="lb_weekly_dmg">WEEKLY DAMAGE</string>
+    <string name="lb_empty_title">No Scholars in This League Yet</string>
+    <string name="lb_empty_sub">Defeat Gatekeeper Bosses on the World Map to advance into higher leagues.</string>
+    <string name="lb_refresh">Refresh</string>
+    <string name="lb_league_title_fmt">%1$s League</string>
+    <string name="lb_reset_fmt">Resets in %1$dd %2$dh %3$dm</string>
+    <string name="lb_projected_title_fmt">Projected: %1$d Gems · \"%2$s\"</string>
+    <string name="lb_projected_fmt">Projected: %1$d Gems</string>
+    <string name="lb_qualify_hint">Win a battle to qualify for weekly rewards!</string>
+    <string name="lb_scope_own_fmt">Competing in your tier (%1$s)</string>
+    <string name="lb_scope_other_fmt">Viewing %1$s (%2$s) · Read-only</string>
+    <string name="lb_chip_bronze">Bronze (HSK 1–3)</string>
+    <string name="lb_chip_silver">Silver (HSK 4–5)</string>
+    <string name="lb_chip_gold">Gold (HSK 6)</string>
+    <string name="lb_chip_radiant">Radiant (HSK 7–9)</string>
+    <string name="lb_you_badge">YOU</string>
+    <string name="lb_cleared_fmt">Lv. %1$d · HSK %2$d Cleared</string>
+    <string name="lb_challenger_fmt">Lv. %1$d · HSK 1 Challenger</string>
+
+    <!-- Wave 3: Notifications / Alerts -->
+    <string name="notif_header">Activity &amp; Sync Log</string>
+    <string name="notif_sync_pending">Sync Pending</string>
+    <string name="notif_clear_all">Clear All</string>
+    <string name="notif_empty">No alerts yet.\nOffline battles, sync retries, and verification notices will appear here.</string>
+    <string name="notif_clear_title">Clear Notifications?</string>
+    <string name="notif_clear_msg">This will permanently remove all sync alerts and battle verification logs.</string>
+    <string name="notif_cleared_toast">Notifications cleared</string>
+    <string name="notif_connect_first">Please connect to the internet first</string>
+    <string name="notif_sync_done">Background sync check complete</string>
+    <string name="notif_pending_fmt">Queued Offline Battles: %1$d waiting for verification</string>
+    <string name="notif_all_synced">All battles synced cleanly (0 pending)</string>
+    <string name="notif_new_badge">NEW</string>
+    <string name="notif_pill_invalidated">INVALIDATED</string>
+    <string name="notif_pill_verified">VERIFIED</string>
+    <string name="notif_pill_queued">QUEUED</string>
+    <string name="notif_pill_notice">NOTICE</string>
 </resources>
