@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Coordinates local-first optimistic saving for battles, pet equipment, and quest claims,
@@ -250,6 +251,7 @@ class BattleSyncManager(
     }
 
     private val syncMutex = Mutex()
+    private val freshOnlineBattleIds = ConcurrentHashMap.newKeySet<String>()
     @Volatile
     private var autoSyncStarted = false
 
@@ -321,6 +323,7 @@ class BattleSyncManager(
                 reason = "Verifying battle in background.",
                 recordPendingNotification = false,
             )
+            freshOnlineBattleIds.add(clientId)
             backgroundScope.launch {
                 flushPendingQueue(usernameOverride = username)
             }
@@ -448,23 +451,28 @@ class BattleSyncManager(
 
                 when (val outcome = syncGateway.submitBattleResult(request, applyCacheUpdate = false)) {
                     is BattleSubmitOutcome.Verified -> {
+                        val wasFreshOnline = freshOnlineBattleIds.remove(item.clientBattleId)
                         outboxStore.deleteById(item.clientBattleId)
                         syncedCount += 1
                         syncGateway.saveLocalPetAffection(outcome.response.petAffection?.toFloat())
-                        notificationStore.insert(
-                            AppNotificationEntity(
-                                username = username,
-                                type = TYPE_SYNC_OK,
-                                title = "Battle Synced",
-                                message = "${item.monsterLabel} verified! +${outcome.response.xpEarned} XP, +${outcome.response.coinsEarned} Coins confirmed.",
-                                xpDelta = outcome.response.xpEarned,
-                                coinsDelta = outcome.response.coinsEarned,
-                                isRead = false,
-                                createdAt = clock(),
+                        // Skip unread "Battle Synced" notifications for normal online battles; keep them for deferred/retried syncs.
+                        if (!wasFreshOnline || item.retryCount > 0) {
+                            notificationStore.insert(
+                                AppNotificationEntity(
+                                    username = username,
+                                    type = TYPE_SYNC_OK,
+                                    title = "Battle Synced",
+                                    message = "${item.monsterLabel} verified! +${outcome.response.xpEarned} XP, +${outcome.response.coinsEarned} Coins confirmed.",
+                                    xpDelta = outcome.response.xpEarned,
+                                    coinsDelta = outcome.response.coinsEarned,
+                                    isRead = false,
+                                    createdAt = clock(),
+                                )
                             )
-                        )
+                        }
                     }
                     is BattleSubmitOutcome.RejectedInvalid -> {
+                        freshOnlineBattleIds.remove(item.clientBattleId)
                         outboxStore.deleteById(item.clientBattleId)
                         rejectedCount += 1
                         notificationStore.insert(
@@ -481,10 +489,12 @@ class BattleSyncManager(
                         )
                     }
                     BattleSubmitOutcome.Unauthorized -> {
+                        freshOnlineBattleIds.remove(item.clientBattleId)
                         haltedOnError = true
                         break
                     }
                     is BattleSubmitOutcome.TransientFailure -> {
+                        freshOnlineBattleIds.remove(item.clientBattleId)
                         outboxStore.markRetryFailure(item.clientBattleId, outcome.reason)
                         haltedOnError = true
                         break

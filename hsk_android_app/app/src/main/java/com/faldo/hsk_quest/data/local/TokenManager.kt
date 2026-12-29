@@ -24,10 +24,15 @@ class TokenManager(context: Context) {
     var cachedToken: String? = null
         private set
 
+    @Volatile
+    var hasLoadedFromDisk: Boolean = false
+        private set
+
     /** Loads the persisted token into memory. Call once before the first API request. */
     suspend fun load(): String? {
         val token = dataStore.data.map { it[KEY_TOKEN] }.first()
         cachedToken = token
+        hasLoadedFromDisk = true
         return token
     }
 
@@ -39,6 +44,7 @@ class TokenManager(context: Context) {
             it[KEY_USERNAME] = username
         }
         cachedToken = token
+        hasLoadedFromDisk = true
     }
 
     suspend fun updateUsername(username: String) {
@@ -75,6 +81,7 @@ class TokenManager(context: Context) {
     suspend fun clear() {
         dataStore.edit { it.clear() }
         cachedToken = null
+        hasLoadedFromDisk = true
     }
 
     private companion object {

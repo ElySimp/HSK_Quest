@@ -61,10 +61,6 @@ class NotificationsFragment : Fragment() {
         binding.rvNotifications.adapter = adapter
         binding.rvNotifications.applyModernFloatingDockPadding()
         (activity as? MainActivity)?.attachScrollListener(binding.rvNotifications)
-        binding.btnSyncPendingNow.attachSpringPress(appContainer.engineSettingsManager)
-        binding.btnClearNotifications.attachSpringPress(appContainer.engineSettingsManager)
-        binding.rvNotifications.applyModernFloatingDockPadding()
-
         val settings = appContainer.engineSettingsManager
         binding.btnSyncPendingNow.attachSpringPress(settings)
         binding.btnClearNotifications.attachSpringPress(settings)
@@ -119,7 +115,7 @@ class NotificationsFragment : Fragment() {
                     }
                 }
                 launch {
-                    appContainer.pendingBattleSyncDao.observePendingCount(username).collect { pendingCount ->
+                    appContainer.battleSyncManager.observeTotalPendingCount(username).collect { pendingCount ->
                         binding.btnSyncPendingNow.isEnabled = pendingCount > 0
                         binding.tvPendingSyncStatus.text = if (pendingCount > 0) {
                             getString(R.string.notif_pending_fmt, pendingCount)

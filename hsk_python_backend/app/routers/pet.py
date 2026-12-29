@@ -674,7 +674,19 @@ async def feed_pet(
             detail="Player stats not found",
         )
 
+    snack_meta = SHOP_ITEMS["pet_bone_snack"]
+    snack_price = int(snack_meta["price_coins"])
+    snack_affection = float(snack_meta["affection_boost"])
+    snack_hp = int(snack_meta.get("hp_restore", 0))
+    snack_name = f"{snack_meta['name']} ({snack_meta['name_zh']})"
+
     if request.food_id and request.food_id != "quick_snack":
+        catalog = get_item_meta(request.food_id)
+        if not catalog or catalog.get("affection_boost", 0) <= 0:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="This item cannot be fed to your pet. Choose a pet treat instead!",
+            )
         inv_res = await db.execute(
             select(Inventory).where(
                 Inventory.user_id == user_id,
@@ -692,62 +704,64 @@ async def feed_pet(
         if food_item.quantity <= 0:
             await db.delete(food_item)
 
-        catalog = get_item_meta(request.food_id) or {}
-        affection_gain = float(catalog.get("affection_boost", 15))
+        affection_gain = float(catalog.get("affection_boost", 0))
         hp_gain = int(catalog.get("hp_restore", 0))
         fallback_name = getattr(food_item, "item_name", food_item.item_id.replace("_", " ").title())
         food_name = catalog.get("name", fallback_name)
     elif request.food_id == "quick_snack":
-        if stats.coins < 15:
+        if stats.coins < snack_price:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Need 15 Coins for a Crispy Spirit Bone!",
+                detail=f"Need {snack_price} Coins for a {snack_meta['name']}!",
             )
-        stats.coins -= 15
-        affection_gain = 15.0
-        hp_gain = 0
-        food_name = "Crispy Spirit Bone (灵骨棒)"
+        stats.coins -= snack_price
+        affection_gain = snack_affection
+        hp_gain = snack_hp
+        food_name = snack_name
     else:
         inv_res = await db.execute(
             select(Inventory).where(
                 Inventory.user_id == user_id,
-                Inventory.item_type.in_(["pet_food", "food"]),
+                Inventory.item_type == "pet_food",
                 Inventory.quantity > 0,
             )
         )
         bag_items = list(inv_res.scalars().all())
-        # Prioritize exclusive pet_food items first
-        bag_items.sort(key=lambda row: 0 if row.item_type == "pet_food" else 1)
-        food_item = bag_items[0] if bag_items else None
+        food_item = next(
+            (
+                row for row in bag_items
+                if (get_item_meta(row.item_id) or {}).get("affection_boost", 0) > 0
+            ),
+            None,
+        )
         if food_item:
             food_item.quantity -= 1
             if food_item.quantity <= 0:
                 await db.delete(food_item)
             catalog = get_item_meta(food_item.item_id) or {}
-            affection_gain = float(catalog.get("affection_boost", 15))
+            affection_gain = float(catalog.get("affection_boost", 0))
             hp_gain = int(catalog.get("hp_restore", 0))
             fallback_name = getattr(food_item, "item_name", food_item.item_id.replace("_", " ").title())
             food_name = catalog.get("name", fallback_name)
         else:
-            if stats.coins >= 15:
-                stats.coins -= 15
-                affection_gain = 15.0
-                hp_gain = 0
-                food_name = "Crispy Spirit Bone (灵骨棒)"
+            if stats.coins >= snack_price:
+                stats.coins -= snack_price
+                affection_gain = snack_affection
+                hp_gain = snack_hp
+                food_name = snack_name
             else:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="No pet treats in your bag and not enough coins (15) for a Crispy Spirit Bone!",
+                    detail=f"No pet treats in your bag and not enough coins ({snack_price}) for a {snack_meta['name']}!",
                 )
 
     pet.affection = min(100.0, pet.affection + affection_gain)
-    pet.last_fed = datetime.now(timezone.utc)
     await record_quest_progress(db, user_id, {"pet_care": 1, "pet_feed": 1})
 
-    # Heal player HP and survival_hp if item also restores HP
+    # Heal player HP and sync survival_hp if item also restores HP
     if hp_gain > 0:
         stats.hp = min(stats.max_hp, stats.hp + hp_gain)
-        stats.survival_hp = min(stats.max_hp, stats.survival_hp + hp_gain)
+        stats.survival_hp = stats.hp
 
     msg = f"Fed {food_name} to {pet.name}! +{int(affection_gain)} Affection"
     if hp_gain > 0:

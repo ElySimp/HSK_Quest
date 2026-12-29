@@ -221,7 +221,7 @@ async def pull_ten_gacha(
             duplicate_count += 1
             result_pets.append(p)
         else:
-            is_first = (not has_active_pet and len(result_pets) == 0)
+            is_first = not has_active_pet
             p = Pet(
                 user_id=user_id,
                 name=template["name"],

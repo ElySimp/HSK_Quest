@@ -422,26 +422,27 @@ class PlayerRepository(
                 playerDao.upsert(PlayerEntity.fromModel(body))
                 Resource.Success(body)
             } else if (response.code() == 404) {
-                Resource.Error("Saved preview locally — restart backend server to sync avatar.")
+                Resource.Error("Avatar upload endpoint unavailable on server. Please update backend and try again.")
             } else {
                 Resource.Error(ApiErrorParser.parse(response))
             }
         } catch (e: IOException) {
-            Resource.Error("Saved preview locally — will sync when server is reachable.")
+            Resource.Error("Upload failed while offline. Please retry when you are back online.")
         }
     }
 
     suspend fun deleteAvatar(localCacheFile: File?): Resource<PlayerProfileResponse> {
-        runCatching { localCacheFile?.delete() }
         return try {
             val response = api.deleteAvatar()
             val body = response.body()
             if (response.isSuccessful && body != null) {
+                runCatching { localCacheFile?.delete() }
                 cachedMemoryPlayer = body
                 localMutationEpoch.incrementAndGet()
                 playerDao.upsert(PlayerEntity.fromModel(body))
                 Resource.Success(body)
             } else if (response.code() == 404) {
+                runCatching { localCacheFile?.delete() }
                 val local = getLocalPlayerSnapshot()
                 if (local != null) {
                     val cleared = local.copy(avatarUrl = null)

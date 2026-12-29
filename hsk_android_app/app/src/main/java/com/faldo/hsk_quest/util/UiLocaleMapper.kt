@@ -209,15 +209,15 @@ object UiLocaleMapper {
     fun realmTitle(context: Context, areaId: Int, fallbackTitle: String): String {
         if (!isChineseUi(context)) return fallbackTitle
         return when (areaId) {
-            1 -> "竹影村落"
-            2 -> "迷雾茶园"
-            3 -> "玉河古镇"
-            4 -> "赤灯市集"
-            5 -> "云端学府"
-            6 -> "青岚山隘"
-            7 -> "紫禁外城"
-            8 -> "星辰书阁"
-            9 -> "天穹龙殿"
+            1 -> "竹林幽径"
+            2 -> "桃花源谷"
+            3 -> "云雾古刹"
+            4 -> "龙门飞瀑"
+            5 -> "凤凰天顶"
+            6 -> "玉虚古殿"
+            7 -> "九幽渊薮"
+            8 -> "通天浮屠"
+            9 -> "太虚归一"
             else -> fallbackTitle
         }
     }

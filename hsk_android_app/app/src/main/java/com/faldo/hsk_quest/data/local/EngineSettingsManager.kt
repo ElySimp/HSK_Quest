@@ -79,7 +79,7 @@ class EngineSettingsManager private constructor(
 
     constructor(context: Context) : this(
         prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE),
-        mlModelReadyProvider = { hasBundledAsset(context.applicationContext, ML_CAT_ASSET_PATH) },
+        mlModelReadyProvider = cachedAssetProbe(context.applicationContext, ML_CAT_ASSET_PATH),
     )
 
     constructor(
@@ -406,6 +406,7 @@ class EngineSettingsManager private constructor(
         prefs?.edit()?.putBoolean("$KEY_DEV_MODE_REVOKED_PREFIX$normalized", true)?.apply()
         setDevModeUnlocked(normalized, false)
         setDevTtsEngineMode(DevTtsEngineMode.FORCE_ANDROID)
+        setCustomBaseUrl("")
     }
 
     fun clearDevModeRevoked(username: String) {
@@ -544,6 +545,12 @@ class EngineSettingsManager private constructor(
         const val DEFAULT_TTS_VOLUME = 0.95f
         const val DEFAULT_TTS_RATE = 0.85f
         const val ML_CAT_ASSET_PATH = "ml/cat_scheduler.tflite"
+
+        private fun cachedAssetProbe(context: Context, assetPath: String): () -> Boolean {
+            val appCtx = context.applicationContext
+            val cached = lazy { hasBundledAsset(appCtx, assetPath) }
+            return { cached.value }
+        }
 
         private fun hasBundledAsset(context: Context, assetPath: String): Boolean {
             return runCatching {

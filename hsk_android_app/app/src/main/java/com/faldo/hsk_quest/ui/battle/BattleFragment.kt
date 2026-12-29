@@ -295,7 +295,7 @@ class BattleFragment : Fragment() {
     }
 
     private fun initTextToSpeech() {
-        tts = TextToSpeech(requireContext()) { status ->
+        tts = TextToSpeech(requireContext().applicationContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 val res = tts?.setLanguage(Locale.SIMPLIFIED_CHINESE)
                 isChineseTtsSupported = res != TextToSpeech.LANG_MISSING_DATA &&
@@ -316,6 +316,18 @@ class BattleFragment : Fragment() {
                                 b.btnSkipListeningTts.visibility = View.VISIBLE
                             }
                             showHqToast(getString(R.string.battle_tts_missing))
+                        }
+                    }
+                }
+            } else {
+                isTtsReady = false
+                isChineseTtsSupported = false
+                pendingTtsText = null
+                if (!TtsHelper.canAttemptEdgeTts(appContainer.engineSettingsManager)) {
+                    _binding?.root?.post {
+                        val b = _binding ?: return@post
+                        if (currentQuestion?.type?.isListening == true) {
+                            b.btnSkipListeningTts.visibility = View.VISIBLE
                         }
                     }
                 }

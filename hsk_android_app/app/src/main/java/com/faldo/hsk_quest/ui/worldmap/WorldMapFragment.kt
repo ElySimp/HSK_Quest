@@ -193,10 +193,14 @@ class WorldMapFragment : Fragment() {
         val ctx = requireContext()
         val isModern = ctx.isModernTheme()
         with(binding) {
+            val localizedTitle = UiLocaleMapper.realmTitle(ctx, info.areaId, info.title)
             if (isModern) {
                 val accent = ctx.resolveAttrColor(R.attr.hqAccentColor)
-                root.findViewById<TextView>(R.id.tv_realm_zh)?.text = info.chineseTitle
-                tvAreaTitle.text = UiLocaleMapper.realmTitle(ctx, info.areaId, info.title)
+                root.findViewById<TextView>(R.id.tv_realm_zh)?.let { zhView ->
+                    zhView.text = info.chineseTitle
+                    zhView.visibility = if (localizedTitle == info.chineseTitle) View.GONE else View.VISIBLE
+                }
+                tvAreaTitle.text = localizedTitle
                 tvAreaTitle.setTextColor(ContextCompat.getColor(ctx, R.color.modern_text_primary))
                 tvAreaClearedStars.text = getString(R.string.map_cleared_fmt, info.clearedCount, info.totalCount)
                 tvAreaClearedStars.setTextColor(accent)
@@ -209,7 +213,11 @@ class WorldMapFragment : Fragment() {
                     tvAreaLockStatus.setTextColor(ContextCompat.getColor(ctx, R.color.modern_crimson))
                 }
             } else {
-                tvAreaTitle.text = "HSK ${info.areaId} · ${UiLocaleMapper.realmTitle(ctx, info.areaId, info.title)} (${info.chineseTitle})"
+                tvAreaTitle.text = if (localizedTitle == info.chineseTitle) {
+                    "HSK ${info.areaId} · $localizedTitle"
+                } else {
+                    "HSK ${info.areaId} · $localizedTitle (${info.chineseTitle})"
+                }
                 tvAreaClearedStars.text = "⭐ ${info.clearedCount}/${info.totalCount}"
                 tvAreaRecLevel.text = "🛡️ ${getString(R.string.map_rec_level_fmt, info.recommendedLevel)}"
                 if (info.isUnlocked) {

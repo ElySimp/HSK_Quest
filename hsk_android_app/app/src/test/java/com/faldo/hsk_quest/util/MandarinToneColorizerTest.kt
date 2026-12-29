@@ -36,7 +36,12 @@ class MandarinToneColorizerTest {
         assertEquals(listOf(2, 2), MandarinToneColorizer.extractTones("xuéxí"))
         assertEquals(listOf(1, 5), MandarinToneColorizer.extractTones("māma"))
         assertEquals(listOf(1, 1), MandarinToneColorizer.extractTones("Xī'ān"))
-        assertEquals(listOf(1, 4, 2, 5), MandarinToneColorizer.extractTones("tīngshuō, zěnme?"))
+        assertEquals(listOf(1, 1, 3, 5), MandarinToneColorizer.extractTones("tīngshuō, zěnme?"))
+        assertEquals(listOf(4, 1), MandarinToneColorizer.extractTones("dàngāo"))
+        assertEquals(
+            listOf("Zhōng", "guó", "cài"),
+            MandarinToneColorizer.splitPinyinTokens("Zhōngguócài").filter { it.isSyllable }.map { it.text },
+        )
     }
 
     @Test

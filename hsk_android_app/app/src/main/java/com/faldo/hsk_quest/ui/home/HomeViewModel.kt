@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 
 class HomeViewModel(
     private val playerRepository: PlayerRepository,
@@ -117,6 +118,7 @@ class HomeViewModel(
                 PlayerRepository.ProfileResult.Unauthorized -> {
                     playerRepository.clearMemoryCache()
                     petRepository.clearMemoryCache()
+                    shopRepository.clearMemoryCache()
                     authRepository.logout()
                     _state.value = UiState.LoggedOut
                 }
@@ -155,108 +157,106 @@ class HomeViewModel(
                 return@launch
             }
 
-            val currentLoaded = _state.value as? UiState.Loaded
-            val currentPlayer = currentLoaded?.player
-            val currentStats = currentPlayer?.stats
-            val prevInventory = _inventoryItems.value
-
-            val currentInBag = prevInventory.firstOrNull { it.itemId == item.itemId }
-            if (currentInBag == null || currentInBag.quantity <= 0) return@launch
-
-            if (currentStats != null &&
-                (item.hpRestore > 0 || item.hpRestorePct > 0) &&
-                currentStats.hp >= currentStats.maxHp
-            ) {
-                _homeMessage.emit("❤️ Your HP is already full (${currentStats.hp}/${currentStats.maxHp})!")
-                return@launch
-            }
-
-            val nextHp: Int
-            val healedAmt: Int
-            if (currentStats != null) {
-                val targetHeal = if (item.hpRestorePct > 0) {
-                    maxOf(1, kotlin.math.round(currentStats.maxHp * item.hpRestorePct / 100.0).toInt())
-                } else {
-                    item.hpRestore
-                }
-                nextHp = (currentStats.hp + targetHeal).coerceAtMost(currentStats.maxHp)
-                healedAmt = (nextHp - currentStats.hp).coerceAtLeast(0)
-            } else {
-                nextHp = 0
-                healedAmt = 0
-            }
-
-            // Optimistic UI & local Room update for 0ms perceived latency
-            val nextBag = prevInventory.mapNotNull {
-                when {
-                    it.itemId != item.itemId -> it
-                    it.quantity > 1 -> it.copy(quantity = it.quantity - 1)
-                    else -> null
-                }
-            }
-            _inventoryItems.value = nextBag
-            shopRepository.updateInventoryCache(nextBag)
-            if (currentPlayer != null && currentStats != null) {
-                val optimisticPlayer = currentPlayer.copy(
-                    stats = currentStats.copy(
-                        hp = nextHp,
-                        survivalHp = nextHp,
-                    )
-                )
-                _state.value = UiState.Loaded(optimisticPlayer, isCached = false)
-                playerRepository.applyLocalStatsPatch(hp = nextHp, maxHp = currentStats.maxHp)
-            }
-            val instantMsg = buildString {
-                append("🍲 Used ${item.name}.")
-                if (healedAmt > 0) append(" Restored $healedAmt HP!")
-            }
-            _homeMessage.emit(instantMsg)
-
             pendingUseOps++
             try {
-                useItemMutex.lock()
-                val res = shopRepository.useItem(item.itemId)
-                res.onSuccess { resp ->
-                    if (pendingUseOps <= 1) {
-                        val latest = (_state.value as? UiState.Loaded)?.player
-                        if (latest != null) {
-                            _state.value = UiState.Loaded(
-                                latest.copy(
-                                    stats = latest.stats.copy(
-                                        hp = resp.currentHp,
-                                        maxHp = resp.maxHp,
-                                        survivalHp = resp.currentHp,
-                                    )
-                                ),
-                                isCached = false,
-                            )
-                        }
-                        playerRepository.applyLocalStatsPatch(hp = resp.currentHp, maxHp = resp.maxHp)
-                        val settledBag = if (resp.remainingQuantity <= 0) {
-                            _inventoryItems.value.filterNot { it.itemId == item.itemId }
+                useItemMutex.withLock {
+                    val currentLoaded = _state.value as? UiState.Loaded
+                    val currentPlayer = currentLoaded?.player
+                    val currentStats = currentPlayer?.stats
+                    val prevInventory = _inventoryItems.value
+
+                    val currentInBag = prevInventory.firstOrNull { it.itemId == item.itemId }
+                    if (currentInBag == null || currentInBag.quantity <= 0) return@withLock
+
+                    if (currentStats != null &&
+                        (item.hpRestore > 0 || item.hpRestorePct > 0) &&
+                        currentStats.hp >= currentStats.maxHp
+                    ) {
+                        _homeMessage.emit("❤️ Your HP is already full (${currentStats.hp}/${currentStats.maxHp})!")
+                        return@withLock
+                    }
+
+                    val nextHp: Int
+                    val healedAmt: Int
+                    if (currentStats != null) {
+                        val targetHeal = if (item.hpRestorePct > 0) {
+                            maxOf(1, kotlin.math.round(currentStats.maxHp * item.hpRestorePct / 100.0).toInt())
                         } else {
-                            _inventoryItems.value.map {
-                                if (it.itemId == item.itemId) it.copy(quantity = resp.remainingQuantity) else it
-                            }
+                            item.hpRestore
                         }
-                        _inventoryItems.value = settledBag
-                        shopRepository.updateInventoryCache(settledBag)
+                        nextHp = (currentStats.hp + targetHeal).coerceAtMost(currentStats.maxHp)
+                        healedAmt = (nextHp - currentStats.hp).coerceAtLeast(0)
+                    } else {
+                        nextHp = 0
+                        healedAmt = 0
                     }
-                }.onFailure { err ->
-                    // Rollback local state on rejection/failure
-                    _inventoryItems.value = prevInventory
-                    shopRepository.updateInventoryCache(prevInventory)
+
+                    // Optimistic UI & local Room update for 0ms perceived latency
+                    val nextBag = prevInventory.mapNotNull {
+                        when {
+                            it.itemId != item.itemId -> it
+                            it.quantity > 1 -> it.copy(quantity = it.quantity - 1)
+                            else -> null
+                        }
+                    }
+                    _inventoryItems.value = nextBag
+                    shopRepository.updateInventoryCache(nextBag)
                     if (currentPlayer != null && currentStats != null) {
-                        _state.value = UiState.Loaded(currentPlayer, isCached = currentLoaded.isCached)
-                        playerRepository.applyLocalStatsPatch(hp = currentStats.hp, maxHp = currentStats.maxHp)
+                        val optimisticPlayer = currentPlayer.copy(
+                            stats = currentStats.copy(
+                                hp = nextHp,
+                                survivalHp = nextHp,
+                            )
+                        )
+                        _state.value = UiState.Loaded(optimisticPlayer, isCached = false)
+                        playerRepository.applyLocalStatsPatch(hp = nextHp, maxHp = currentStats.maxHp)
                     }
-                    _homeMessage.emit("❌ ${err.message ?: "Failed to use item"}")
+                    val instantMsg = buildString {
+                        append("🍲 Used ${item.name}.")
+                        if (healedAmt > 0) append(" Restored $healedAmt HP!")
+                    }
+                    _homeMessage.emit(instantMsg)
+
+                    val res = shopRepository.useItem(item.itemId)
+                    res.onSuccess { resp ->
+                        if (pendingUseOps <= 1) {
+                            val latest = (_state.value as? UiState.Loaded)?.player
+                            if (latest != null) {
+                                _state.value = UiState.Loaded(
+                                    latest.copy(
+                                        stats = latest.stats.copy(
+                                            hp = resp.currentHp,
+                                            maxHp = resp.maxHp,
+                                            survivalHp = resp.currentHp,
+                                        )
+                                    ),
+                                    isCached = false,
+                                )
+                            }
+                            playerRepository.applyLocalStatsPatch(hp = resp.currentHp, maxHp = resp.maxHp)
+                            val settledBag = if (resp.remainingQuantity <= 0) {
+                                _inventoryItems.value.filterNot { it.itemId == item.itemId }
+                            } else {
+                                _inventoryItems.value.map {
+                                    if (it.itemId == item.itemId) it.copy(quantity = resp.remainingQuantity) else it
+                                }
+                            }
+                            _inventoryItems.value = settledBag
+                            shopRepository.updateInventoryCache(settledBag)
+                        }
+                    }.onFailure { err ->
+                        // Rollback local state on rejection/failure
+                        _inventoryItems.value = prevInventory
+                        shopRepository.updateInventoryCache(prevInventory)
+                        if (currentPlayer != null && currentStats != null) {
+                            _state.value = UiState.Loaded(currentPlayer, isCached = currentLoaded.isCached)
+                            playerRepository.applyLocalStatsPatch(hp = currentStats.hp, maxHp = currentStats.maxHp)
+                        }
+                        _homeMessage.emit("❌ ${err.message ?: "Failed to use item"}")
+                    }
                 }
             } finally {
                 pendingUseOps = (pendingUseOps - 1).coerceAtLeast(0)
-                if (useItemMutex.isLocked) {
-                    useItemMutex.unlock()
-                }
             }
         }
     }
@@ -342,6 +342,7 @@ class HomeViewModel(
         viewModelScope.launch {
             playerRepository.clearMemoryCache()
             petRepository.clearMemoryCache()
+            shopRepository.clearMemoryCache()
             authRepository.logout()
             _state.value = UiState.LoggedOut
         }

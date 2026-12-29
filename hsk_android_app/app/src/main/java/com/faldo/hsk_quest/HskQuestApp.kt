@@ -89,7 +89,12 @@ class AppContainer(context: Context) {
     }
 
     val authRepository: AuthRepository by lazy {
-        AuthRepository(apiService, tokenManager, database.playerDao())
+        AuthRepository(
+            api = apiService,
+            tokenManager = tokenManager,
+            playerDao = database.playerDao(),
+            onAccountCleared = ::clearAllUserCaches,
+        )
     }
     val playerRepository: PlayerRepository by lazy {
         PlayerRepository(
@@ -168,10 +173,24 @@ class AppContainer(context: Context) {
     }
 
     /**
+     * Clears in-memory and scoped caches across user-bound repositories on logout or account switch.
+     */
+    fun clearAllUserCaches() {
+        playerRepository.clearMemoryCache()
+        petRepository.clearMemoryCache()
+        shopRepository.clearMemoryCache()
+        questRepository.clearMemoryCache()
+    }
+
+    /**
      * Initializes TFLite interpreters, HSK-1 assets, and background queue synchronization
      * off the main thread so cold app startup stays instantaneous.
      */
     fun warmUpAsync() {
+        // Hydrate auth token immediately so restored screens do not race behind TFLite initialization.
+        appScope.launch(Dispatchers.IO) {
+            runCatching { tokenManager.load() }
+        }
         appScope.launch {
             runCatching {
                 tfliteRecognizer?.let { tflite ->

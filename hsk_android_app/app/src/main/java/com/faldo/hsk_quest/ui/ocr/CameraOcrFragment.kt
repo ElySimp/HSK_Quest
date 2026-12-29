@@ -125,6 +125,7 @@ class CameraOcrFragment : Fragment() {
     private val isCapturingLensSnapshot = AtomicBoolean(false)
 
     private var isTorchOn: Boolean = false
+    private var isPermissionPermanentlyDenied: Boolean = false
     private var boxSizeStep: Int = 1 // 0 = S, 1 = M, 2 = L
     private var activeDetectedText: String = ""
     private var activeDetectedPinyin: String = ""
@@ -153,12 +154,13 @@ class CameraOcrFragment : Fragment() {
     private val requestCameraPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) {
+                isPermissionPermanentlyDenied = false
                 binding.layoutOcrPermissionDenied.visibility = View.GONE
                 startCamera()
             } else {
                 binding.layoutOcrPermissionDenied.visibility = View.VISIBLE
-                val permanentlyDenied = !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
-                binding.btnGrantCameraPermission.text = if (permanentlyDenied) {
+                isPermissionPermanentlyDenied = !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
+                binding.btnGrantCameraPermission.text = if (isPermissionPermanentlyDenied) {
                     getString(R.string.ocr_perm_settings)
                 } else {
                     getString(R.string.ocr_perm_enable)
@@ -186,7 +188,11 @@ class CameraOcrFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         analysisExecutor = Executors.newSingleThreadExecutor()
-        textRecognizer = TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+        textRecognizer = runCatching {
+            TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+        }.onFailure { err ->
+            showHqToast("OCR engine failed to initialize: ${err.localizedMessage ?: err.javaClass.simpleName}")
+        }.getOrNull()
         initTextToSpeech()
         setupControls()
         observeSettings()
@@ -263,9 +269,9 @@ class CameraOcrFragment : Fragment() {
         }
 
         binding.btnGrantCameraPermission.setOnClickListener {
-            val permanentlyDenied = !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) &&
+            if (isPermissionPermanentlyDenied &&
                 ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
-            if (permanentlyDenied && binding.btnGrantCameraPermission.text.toString().contains("Settings")) {
+            ) {
                 val intent = Intent(
                     Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.fromParts("package", requireContext().packageName, null),
@@ -296,6 +302,10 @@ class CameraOcrFragment : Fragment() {
             HapticHelper.light(it, appContainer.engineSettingsManager)
             if (boundCamera == null) {
                 showHqToast("Camera is not ready yet.")
+                return@setOnClickListener
+            }
+            if (textRecognizer == null) {
+                showHqToast("OCR engine is unavailable.")
                 return@setOnClickListener
             }
             binding.btnOcrSnapLens.isEnabled = false
@@ -619,6 +629,13 @@ class CameraOcrFragment : Fragment() {
 
                 if (recognizer == null || currentBinding == null) {
                     imageProxy.close()
+                    if (snapRequested) {
+                        activity?.runOnUiThread {
+                            val bNow = _binding ?: return@runOnUiThread
+                            bNow.btnOcrSnapLens.isEnabled = true
+                            bNow.btnOcrSnapLens.alpha = 1.0f
+                        }
+                    }
                     return@setAnalyzer
                 }
 
@@ -638,11 +655,10 @@ class CameraOcrFragment : Fragment() {
                         imageProxy.close()
                     }
                     if (snapBmp == null) {
-                        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
-                            _binding?.btnOcrSnapLens?.apply {
-                                isEnabled = true
-                                alpha = 1.0f
-                            }
+                        activity?.runOnUiThread {
+                            val bNow = _binding ?: return@runOnUiThread
+                            bNow.btnOcrSnapLens.isEnabled = true
+                            bNow.btnOcrSnapLens.alpha = 1.0f
                             showHqToast("Could not capture frame. Try again.")
                         }
                         return@setAnalyzer
@@ -730,6 +746,7 @@ class CameraOcrFragment : Fragment() {
                             }
                         } else {
                             viewLifecycleOwner.lifecycleScope.launch {
+                                var deliveredToView = false
                                 try {
                                     val (result, mappedCharBox) = withContext(Dispatchers.Default) {
                                         buildSingleCharRoiResult(
@@ -747,9 +764,13 @@ class CameraOcrFragment : Fragment() {
                                             if (result.hasSignal) result.pinyin else "",
                                         )
                                         activeFullLineText = ""
+                                        deliveredToView = true
                                         renderOcrResult(result)
                                     }
                                 } finally {
+                                    if (!deliveredToView && !frameBitmap.isRecycled) {
+                                        frameBitmap.recycle()
+                                    }
                                     isAnalyzing.set(false)
                                 }
                             }
@@ -808,12 +829,21 @@ class CameraOcrFragment : Fragment() {
             }
             .addOnFailureListener {
                 snapBmp.recycle()
+                if (view == null || _binding == null) return@addOnFailureListener
                 viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
                     _binding?.btnOcrSnapLens?.apply {
                         isEnabled = true
                         alpha = 1.0f
                     }
                     showHqToast("Could not analyze snapshot.")
+                }
+            }
+            .addOnCanceledListener {
+                snapBmp.recycle()
+                if (view == null || _binding == null) return@addOnCanceledListener
+                _binding?.btnOcrSnapLens?.apply {
+                    isEnabled = true
+                    alpha = 1.0f
                 }
             }
     }
@@ -1648,7 +1678,7 @@ class CameraOcrFragment : Fragment() {
     }
 
     private fun initTextToSpeech() {
-        tts = TextToSpeech(requireContext()) { status ->
+        tts = TextToSpeech(requireContext().applicationContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 val res = tts?.setLanguage(Locale.SIMPLIFIED_CHINESE)
                 isTtsReady = res != TextToSpeech.LANG_MISSING_DATA &&
@@ -1693,6 +1723,7 @@ class CameraOcrFragment : Fragment() {
         textRecognizer = null
         analysisExecutor?.shutdownNow()
         analysisExecutor = null
+        _binding?.lensPhotoOverlay?.clearSnapshot()
         lensBitmap?.let { if (!it.isRecycled) it.recycle() }
         lensBitmap = null
         TtsHelper.stopAll(tts)

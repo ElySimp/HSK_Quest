@@ -1,6 +1,7 @@
 package com.faldo.hsk_quest.data.remote
 
 import com.faldo.hsk_quest.data.local.TokenManager
+import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
 
@@ -12,8 +13,15 @@ class AuthInterceptor(private val tokenManager: TokenManager) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
+        if (request.url.encodedPath.contains("/api/auth/")) {
+            return chain.proceed(request)
+        }
+        // Hydrate lazily on OkHttp's worker thread if process death restored a screen before warm-up finished.
+        if (!tokenManager.hasLoadedFromDisk && tokenManager.cachedToken == null) {
+            runCatching { runBlocking { tokenManager.load() } }
+        }
         val token = tokenManager.cachedToken
-        if (token.isNullOrBlank() || request.url.encodedPath.contains("/api/auth/")) {
+        if (token.isNullOrBlank()) {
             return chain.proceed(request)
         }
         val authed = request.newBuilder()

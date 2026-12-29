@@ -1,7 +1,6 @@
 """
 Shop router — /api/shop endpoints for the catalog, buying items, inventory bag, and item consumption.
 """
-from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -605,7 +604,6 @@ async def use_inventory_item(
     if active_pet and affection_boost > 0:
         old_affection = active_pet.affection
         active_pet.affection = min(100, active_pet.affection + affection_boost)
-        active_pet.last_interaction = datetime.utcnow()
         affection_gained = int(round(active_pet.affection - old_affection))
         current_affection = int(round(active_pet.affection))
 

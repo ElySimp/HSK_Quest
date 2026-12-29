@@ -208,6 +208,25 @@ class AppUpdateManager(context: Context) {
         if (result is UpdateCheckState.UpdateAvailable || result is UpdateCheckState.UpToDate) {
             prefs.edit().putLong(KEY_LAST_CHECK_MS, System.currentTimeMillis()).apply()
         }
+        when (result) {
+            is UpdateCheckState.UpToDate -> {
+                if (_downloadState.value !is DownloadState.Downloading) {
+                    _downloadState.value = DownloadState.Idle
+                }
+            }
+            is UpdateCheckState.UpdateAvailable -> {
+                val dl = _downloadState.value
+                val expectedSafeName = result.info.apkAsset?.name
+                    ?.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                    ?.ifBlank { "maocat-update.apk" }
+                if (dl is DownloadState.ReadyToInstall &&
+                    (!dl.apkFile.exists() || (expectedSafeName != null && dl.apkFile.name != expectedSafeName))
+                ) {
+                    _downloadState.value = DownloadState.Idle
+                }
+            }
+            else -> Unit
+        }
         _updateState.value = result
         return result
     }
@@ -341,6 +360,7 @@ class AppUpdateManager(context: Context) {
                 }
             } catch (e: CancellationException) {
                 targetFile.delete()
+                _downloadState.value = DownloadState.Idle
                 throw e
             } catch (e: Exception) {
                 targetFile.delete()
@@ -363,17 +383,18 @@ class AppUpdateManager(context: Context) {
             return false
         }
 
-        val apkUri = FileProvider.getUriForFile(
-            context,
-            "${context.packageName}.fileprovider",
-            apkFile,
-        )
-        val installIntent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(apkUri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        context.startActivity(installIntent)
-        return true
+        return runCatching {
+            val apkUri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                apkFile,
+            )
+            val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(apkUri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(installIntent)
+        }.isSuccess
     }
 
     fun openGitHubReleases(

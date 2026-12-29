@@ -686,8 +686,10 @@ object TtsHelper {
             else -> 0
         }
 
+        // Prioritize local offline voices above gender preference (+1000/-500) so devices behind
+        // firewalls (e.g., China) never stall on unreachable Google network voices when offline data exists.
         if (!voice.isNetworkConnectionRequired) {
-            score += 25
+            score += 2500
         }
         return score
     }

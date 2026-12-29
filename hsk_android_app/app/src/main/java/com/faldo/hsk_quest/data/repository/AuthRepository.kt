@@ -17,6 +17,7 @@ class AuthRepository(
     private val api: ApiService,
     private val tokenManager: TokenManager,
     private val playerDao: PlayerDao,
+    private val onAccountCleared: () -> Unit = {},
 ) {
 
     /** Returns true if a stored token exists (session can be restored). */
@@ -28,6 +29,7 @@ class AuthRepository(
             val body = response.body()
             if (response.isSuccessful && body != null) {
                 playerDao.clear()
+                onAccountCleared()
                 tokenManager.save(body.accessToken, body.user.username)
                 SessionEventBus.resetExpiryFlag()
                 Resource.Success(Unit)
@@ -43,6 +45,7 @@ class AuthRepository(
             if (response.isSuccessful && body != null) {
                 if (tokenManager.getUsername() != username) {
                     playerDao.clear()
+                    onAccountCleared()
                 }
                 tokenManager.save(body.accessToken, username)
                 SessionEventBus.resetExpiryFlag()
@@ -55,6 +58,7 @@ class AuthRepository(
     suspend fun logout() {
         tokenManager.clear()
         playerDao.clear()
+        onAccountCleared()
     }
 
     private inline fun <T> safeCall(block: () -> Resource<T>): Resource<T> =

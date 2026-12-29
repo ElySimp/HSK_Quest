@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 
 enum class ShopFilter {
     ALL, ELIXIR, FOOD, PET_FOOD, BAG
@@ -472,64 +473,62 @@ class ShopViewModel(
                 return@launch
             }
 
-            val prevInventory = _inventory.value
-            val currentItem = prevInventory.firstOrNull { it.itemId == item.itemId }
-            if (currentItem == null || currentItem.quantity <= 0) return@launch
-
-            val prevHp = _hp.value
-            val maxHp = _maxHp.value
-            if ((item.hpRestore > 0 || item.hpRestorePct > 0) && prevHp >= maxHp) {
-                _message.emit("❤️ Your HP is already full ($prevHp/$maxHp)!")
-                return@launch
-            }
-            val targetHeal = if (item.hpRestorePct > 0) {
-                maxOf(1, kotlin.math.round(maxHp * item.hpRestorePct / 100.0).toInt())
-            } else {
-                item.hpRestore
-            }
-            val nextHp = (prevHp + targetHeal).coerceAtMost(maxHp)
-            val restoredAmt = (nextHp - prevHp).coerceAtLeast(0)
-
-            // Optimistic UI & local Room patch for instant response without blocking spinner
-            _hp.value = nextHp
-            updateInventoryExactQuantity(item.itemId, currentItem.quantity - 1)
-            updateUiItems()
-            playerRepository.applyLocalStatsPatch(hp = nextHp, maxHp = maxHp)
-
-            val instantMsg = buildString {
-                append("🍲 Used ${item.name}.")
-                if (restoredAmt > 0) append(" Restored $restoredAmt HP!")
-            }
-            _message.emit(instantMsg)
-
             pendingUseOps++
             try {
-                useItemMutex.lock()
-                val res = shopRepository.useItem(item.itemId)
-                res.onSuccess { useResp ->
-                    if (pendingUseOps <= 1) {
-                        _hp.value = useResp.currentHp
-                        _maxHp.value = useResp.maxHp
-                        updateInventoryExactQuantity(item.itemId, useResp.remainingQuantity)
-                        updateUiItems()
-                        playerRepository.applyLocalStatsPatch(
-                            hp = useResp.currentHp,
-                            maxHp = useResp.maxHp,
-                        )
+                useItemMutex.withLock {
+                    val prevInventory = _inventory.value
+                    val currentItem = prevInventory.firstOrNull { it.itemId == item.itemId }
+                    if (currentItem == null || currentItem.quantity <= 0) return@withLock
+
+                    val prevHp = _hp.value
+                    val maxHp = _maxHp.value
+                    if ((item.hpRestore > 0 || item.hpRestorePct > 0) && prevHp >= maxHp) {
+                        _message.emit("❤️ Your HP is already full ($prevHp/$maxHp)!")
+                        return@withLock
                     }
-                }.onFailure { err ->
-                    _hp.value = prevHp
-                    _inventory.value = prevInventory
-                    shopRepository.updateInventoryCache(prevInventory)
+                    val targetHeal = if (item.hpRestorePct > 0) {
+                        maxOf(1, kotlin.math.round(maxHp * item.hpRestorePct / 100.0).toInt())
+                    } else {
+                        item.hpRestore
+                    }
+                    val nextHp = (prevHp + targetHeal).coerceAtMost(maxHp)
+                    val restoredAmt = (nextHp - prevHp).coerceAtLeast(0)
+
+                    // Optimistic UI & local Room patch for instant response without blocking spinner
+                    _hp.value = nextHp
+                    updateInventoryExactQuantity(item.itemId, currentItem.quantity - 1)
                     updateUiItems()
-                    playerRepository.applyLocalStatsPatch(hp = prevHp, maxHp = maxHp)
-                    _message.emit("❌ ${err.message ?: "Failed to use item"}")
+                    playerRepository.applyLocalStatsPatch(hp = nextHp, maxHp = maxHp)
+
+                    val instantMsg = buildString {
+                        append("🍲 Used ${item.name}.")
+                        if (restoredAmt > 0) append(" Restored $restoredAmt HP!")
+                    }
+                    _message.emit(instantMsg)
+
+                    val res = shopRepository.useItem(item.itemId)
+                    res.onSuccess { useResp ->
+                        if (pendingUseOps <= 1) {
+                            _hp.value = useResp.currentHp
+                            _maxHp.value = useResp.maxHp
+                            updateInventoryExactQuantity(item.itemId, useResp.remainingQuantity)
+                            updateUiItems()
+                            playerRepository.applyLocalStatsPatch(
+                                hp = useResp.currentHp,
+                                maxHp = useResp.maxHp,
+                            )
+                        }
+                    }.onFailure { err ->
+                        _hp.value = prevHp
+                        _inventory.value = prevInventory
+                        shopRepository.updateInventoryCache(prevInventory)
+                        updateUiItems()
+                        playerRepository.applyLocalStatsPatch(hp = prevHp, maxHp = maxHp)
+                        _message.emit("❌ ${err.message ?: "Failed to use item"}")
+                    }
                 }
             } finally {
                 pendingUseOps = (pendingUseOps - 1).coerceAtLeast(0)
-                if (useItemMutex.isLocked) {
-                    useItemMutex.unlock()
-                }
             }
         }
     }

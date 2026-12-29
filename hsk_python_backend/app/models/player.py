@@ -40,8 +40,8 @@ class PlayerStats(Base):
     diamonds: Mapped[int] = mapped_column(Integer, default=0)
 
     # --- League (leaderboard tier) ---
-    # bronze_5..bronze_1, silver_5..silver_1, gold_5..gold_1, radiant
-    league: Mapped[str] = mapped_column(String(20), default="bronze_5")
+    # bronze, silver, gold, radiant
+    league: Mapped[str] = mapped_column(String(20), default="bronze")
 
     # --- Current area progression ---
     highest_area_cleared: Mapped[int] = mapped_column(Integer, default=0)  # 0-9

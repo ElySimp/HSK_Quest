@@ -268,10 +268,12 @@ async def update_player_stats(
 
     if body.league is not None:
         cleaned_league = body.league.strip().lower()
-        if cleaned_league in ("bronze", "silver", "gold", "radiant"):
-            stats.league = cleaned_league
-        else:
-            stats.league = cleaned_league[:20]
+        if cleaned_league not in ("bronze", "silver", "gold", "radiant"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid league. Must be one of: bronze, silver, gold, radiant.",
+            )
+        stats.league = cleaned_league
 
     if body.highest_area_cleared is not None:
         stats.highest_area_cleared = max(0, min(9, body.highest_area_cleared))

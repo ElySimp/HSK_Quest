@@ -187,7 +187,8 @@ async def update_profile(
     await db.commit()
     await db.refresh(current_user)
 
-    return _build_profile_response(current_user, stats)
+    cleared_stages = await _load_cleared_stages(db, current_user.id)
+    return _build_profile_response(current_user, stats, cleared_stages)
 
 
 @router.post("/avatar", response_model=PlayerProfileResponse)
@@ -228,7 +229,8 @@ async def upload_avatar(
     current_user.avatar_url = f"/api/player/avatar/{current_user.id}?v={int(time.time())}"
     await db.commit()
     await db.refresh(current_user)
-    return _build_profile_response(current_user, stats)
+    cleared_stages = await _load_cleared_stages(db, current_user.id)
+    return _build_profile_response(current_user, stats, cleared_stages)
 
 
 @router.delete("/avatar", response_model=PlayerProfileResponse)
@@ -252,7 +254,8 @@ async def delete_avatar(
     current_user.avatar_url = None
     await db.commit()
     await db.refresh(current_user)
-    return _build_profile_response(current_user, stats)
+    cleared_stages = await _load_cleared_stages(db, current_user.id)
+    return _build_profile_response(current_user, stats, cleared_stages)
 
 
 @router.get("/avatar/{target_user_id}")
